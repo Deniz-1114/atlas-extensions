@@ -266,6 +266,52 @@ class ReducedCoreTests(unittest.TestCase):
             ts.ytdl_gc()
             self.assertFalse(old_job.exists())
 
+    def test_download_cleanup_allows_canonical_short_name_aliases(self) -> None:
+        root = self.temp / "downloads"
+        job = root / "job"
+        job.mkdir(parents=True)
+        (job / "partial").write_bytes(b"partial")
+        real_realpath = os.path.realpath
+        calls = 0
+
+        def canonical_alias(value):
+            nonlocal calls
+            calls += 1
+            if calls > 2:
+                return real_realpath(value)
+            text = os.fspath(value)
+            drive, tail = os.path.splitdrive(text)
+            return drive + os.sep + "canonical" + tail if drive else os.sep + "canonical" + text
+
+        # The old per-component realpath==abspath comparison rejects this valid
+        # alias. Canonical containment must compare both sides consistently.
+        with mock.patch.object(ts, "YTDL_DIR", str(root)), \
+                mock.patch.object(ts.os.path, "realpath", side_effect=canonical_alias):
+            ts.remove_download_tree(str(job))
+        self.assertGreaterEqual(calls, 2)
+        self.assertFalse(job.exists())
+        self.assertTrue(root.exists())
+
+    def test_download_cleanup_rejects_a_reparse_point_without_deleting_it(self) -> None:
+        root = self.temp / "downloads"
+        job = root / "job"
+        job.mkdir(parents=True)
+        (job / "partial").write_bytes(b"partial")
+        real_lstat = os.lstat
+
+        def reparse_at_job(value):
+            info = real_lstat(value)
+            if os.path.abspath(value) == os.path.abspath(job):
+                return mock.Mock(st_mode=info.st_mode, st_reparse_tag=1, st_file_attributes=0x400)
+            return info
+
+        with mock.patch.object(ts, "YTDL_DIR", str(root)), \
+                mock.patch.object(ts.os, "lstat", side_effect=reparse_at_job):
+            with self.assertRaisesRegex(ValueError, "unsafe download cleanup link"):
+                ts.remove_download_tree(str(job))
+        self.assertTrue(job.exists())
+        self.assertEqual((job / "partial").read_bytes(), b"partial")
+
     @unittest.skipIf(os.name == "nt", "creating a symlink can require additional Windows privilege")
     def test_download_cleanup_refuses_symlinks_without_touching_the_target(self) -> None:
         root = self.temp / "downloads"

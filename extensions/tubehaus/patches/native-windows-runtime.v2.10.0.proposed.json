@@ -11,7 +11,7 @@
       "path": "tubehaus/server/parts/base.py",
       "upstreamPath": "server/parts/base.py",
       "expectedSha256": "6548d10b8474d34c45c2a8319abb9ff158925ba54374144a0e71d4b0dac54f86",
-      "adaptedSha256": "005a06d5b9a1e85c4036d8f330996d9b6e517a59d840851c2a904e423d1221fe",
+      "adaptedSha256": "3b85927580fc5ceb1644705a77d6c2378b5de15ce5902f91c9df77809bd227d7",
       "reason": "Use per-user state/download defaults, direct egress, explicit absolute-path feature gates, and contained Python cleanup.",
       "replacements": [
         {
@@ -40,7 +40,7 @@
         },
         {
           "old": "YTDL_DIR = env(\"HT_DOWNLOAD_DIR\", \"/var/tmp/tubehaus-dl\")",
-          "new": "YTDL_DIR = env(\"HT_DOWNLOAD_DIR\", os.path.join(STATE, \"downloads\"))\n\ndef remove_download_tree(path):\n    \"\"\"Remove one lexical child of YTDL_DIR without following a link or escaping its root.\"\"\"\n    root = os.path.abspath(YTDL_DIR)\n    candidate = os.path.abspath(path)\n    if (os.path.islink(root) or os.path.normcase(candidate) == os.path.normcase(root)\n            or os.path.normcase(os.path.commonpath((root, candidate))) != os.path.normcase(root)):\n        raise ValueError(\"unsafe download cleanup root\")\n    relative = os.path.relpath(candidate, root)\n    current = root\n    for part in relative.split(os.sep):\n        current = os.path.join(current, part)\n        if os.path.islink(current) or os.path.normcase(os.path.realpath(current)) != os.path.normcase(os.path.abspath(current)):\n            raise ValueError(\"unsafe download cleanup link\")\n    shutil.rmtree(candidate)"
+          "new": "YTDL_DIR = env(\"HT_DOWNLOAD_DIR\", os.path.join(STATE, \"downloads\"))\n\ndef remove_download_tree(path):\n    \"\"\"Remove one lexical child without following links or escaping its root.\"\"\"\n    root = os.path.abspath(YTDL_DIR)\n    candidate = os.path.abspath(path)\n    if (os.path.islink(root) or os.path.normcase(candidate) == os.path.normcase(root)\n            or os.path.normcase(os.path.commonpath((root, candidate))) != os.path.normcase(root)):\n        raise ValueError(\"unsafe download cleanup root\")\n    # Canonicalize both sides together: Windows short names may make realpath\n    # differ textually from abspath without any link being present.\n    real_root = os.path.normcase(os.path.realpath(root))\n    real_candidate = os.path.normcase(os.path.realpath(candidate))\n    if (real_candidate == real_root\n            or os.path.normcase(os.path.commonpath((real_root, real_candidate))) != real_root):\n        raise ValueError(\"unsafe download cleanup root\")\n    # Check every component, including parents above YTDL_DIR. Reparse points\n    # are not all reported by islink, notably on Windows.\n    drive, tail = os.path.splitdrive(candidate)\n    current = drive + os.sep\n    for part in tail.split(os.sep):\n        if not part:\n            continue\n        current = os.path.join(current, part)\n        info = os.lstat(current)\n        if (os.path.islink(current) or getattr(info, \"st_reparse_tag\", 0)\n                or getattr(info, \"st_file_attributes\", 0) & 0x400):\n            raise ValueError(\"unsafe download cleanup link\")\n    shutil.rmtree(candidate)"
         }
       ]
     },
