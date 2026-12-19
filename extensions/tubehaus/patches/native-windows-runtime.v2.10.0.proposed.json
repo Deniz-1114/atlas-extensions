@@ -8,15 +8,81 @@
   "tracking": "Rebase manually for every upstream commit; never carry these hashes forward automatically. Submit the changes upstream and retire this adaptation when the pinned upstream contains a reviewed equivalent.",
   "targets": [
     {
+      "path": "tubehaus/server/parts/base.py",
+      "upstreamPath": "server/parts/base.py",
+      "expectedSha256": "6548d10b8474d34c45c2a8319abb9ff158925ba54374144a0e71d4b0dac54f86",
+      "adaptedSha256": "005a06d5b9a1e85c4036d8f330996d9b6e517a59d840851c2a904e423d1221fe",
+      "reason": "Use per-user state/download defaults, direct egress, explicit absolute-path feature gates, and contained Python cleanup.",
+      "replacements": [
+        {
+          "old": "BIND = (env(\"HT_BIND\", \"127.0.0.1\"), int(env(\"HT_PORT\", \"3010\")))\nHIST_MAX",
+          "new": "BIND = (env(\"HT_BIND\", \"127.0.0.1\"), int(env(\"HT_PORT\", \"3010\")))\nif BIND[0] != \"127.0.0.1\":\n    raise ValueError(\"reduced core requires HT_BIND=127.0.0.1\")\nHIST_MAX"
+        },
+        {
+          "old": "import collections, datetime, secrets",
+          "new": "import collections, datetime, secrets, shutil"
+        },
+        {
+          "old": "STATE = env(\"HT_STATE\", \"./state\")                       # library, subtitle cache",
+          "new": "STATE = env(\"HT_STATE\", os.path.join(os.path.expanduser(\"~\"), \"AppData\", \"Local\", \"TubeHaus\", \"state\")\n           if os.name == \"nt\" else os.path.join(os.path.expanduser(\"~\"), \".local\", \"state\", \"tubehaus\"))  # per-user library, subtitle cache"
+        },
+        {
+          "old": "YT_PROXY = env(\"HT_YT_PROXY\", \"127.0.0.1:40000\")        # \"\" = connect to YouTube directly\nWARP_ROTATE = env(\"HT_WARP_ROTATE\", \"1\") == \"1\"         # get a new WARP address when YouTube blocks us\nSABR = env(\"HT_SABR\", \"1\")                               # \"1\": SABR when no other client plays a video, \"first\": before them, \"only\": SABR for every video but live and age-restricted ones, \"0\": never",
+          "new": "YT_PROXY = env(\"HT_YT_PROXY\", \"\")                  # empty = direct egress; never assume a WARP proxy\nWARP_CLI = env(\"HT_WARP_CLI\", \"\")\ndef _absolute_file(path):\n    return (bool(path) and os.path.isabs(path) and os.path.isfile(path) and os.access(path, os.X_OK)\n            and (os.name != \"nt\" or path.lower().endswith(\".exe\")))\nWARP_ENABLED = env(\"HT_WARP\", \"0\") == \"1\" and _absolute_file(WARP_CLI)  # optional, never bundled\nWARP_ROTATE = WARP_ENABLED and env(\"HT_WARP_ROTATE\", \"0\") == \"1\"\nSABR = env(\"HT_SABR\", \"0\")                           # default off; upstream --allow-all opt-in is not approved\nif SABR not in (\"0\", \"1\", \"first\", \"only\"):\n    raise ValueError(\"HT_SABR must be 0, 1, first, or only\")"
+        },
+        {
+          "old": "# YouTube refuses most cloud/VPS addresses (\"Sign in to confirm you're not a bot\").\n# Sending YouTube traffic out through Cloudflare WARP (warp-cli in proxy mode,\n# which listens on 127.0.0.1:40000 and speaks HTTP CONNECT) is what makes this work.",
+          "new": "# Reduced core uses direct egress by default. WARP and SABR are not bundled;\n# their optional upstream helpers remain disabled and require separate review."
+        },
+        {
+          "old": "YTDLP = env(\"HT_YTDLP\", \"yt-dlp\")",
+          "new": "YTDLP = env(\"HT_YTDLP\", \"\")\nYTDLP_ENABLED = env(\"HT_YTDLP_ENABLED\", \"0\") == \"1\" and _absolute_file(YTDLP)\nLIVE_STREAMS = YTDLP_ENABLED or SABR != \"0\"\nFFMPEG = env(\"HT_FFMPEG\", \"\")\nOFFLINE_SAVE = env(\"HT_OFFLINE_SAVE\", \"0\") == \"1\" and _absolute_file(FFMPEG)\nLIVE_CAPTIONS = env(\"HT_LIVE_CAPTIONS\", \"0\") == \"1\" and _absolute_file(FFMPEG) and YTDLP_ENABLED\nJS_RUNTIME = env(\"HT_JS\", \"\")\nEJS_ENABLED = env(\"HT_EJS\", \"0\") == \"1\" and _absolute_file(JS_RUNTIME) and \"deno\" in os.path.basename(JS_RUNTIME).lower()"
+        },
+        {
+          "old": "YTDL_DIR = env(\"HT_DOWNLOAD_DIR\", \"/var/tmp/tubehaus-dl\")",
+          "new": "YTDL_DIR = env(\"HT_DOWNLOAD_DIR\", os.path.join(STATE, \"downloads\"))\n\ndef remove_download_tree(path):\n    \"\"\"Remove one lexical child of YTDL_DIR without following a link or escaping its root.\"\"\"\n    root = os.path.abspath(YTDL_DIR)\n    candidate = os.path.abspath(path)\n    if (os.path.islink(root) or os.path.normcase(candidate) == os.path.normcase(root)\n            or os.path.normcase(os.path.commonpath((root, candidate))) != os.path.normcase(root)):\n        raise ValueError(\"unsafe download cleanup root\")\n    relative = os.path.relpath(candidate, root)\n    current = root\n    for part in relative.split(os.sep):\n        current = os.path.join(current, part)\n        if os.path.islink(current) or os.path.normcase(os.path.realpath(current)) != os.path.normcase(os.path.abspath(current)):\n            raise ValueError(\"unsafe download cleanup link\")\n    shutil.rmtree(candidate)"
+        }
+      ]
+    },
+    {
       "path": "tubehaus/server/parts/offline_save.py",
       "upstreamPath": "server/parts/offline_save.py",
       "expectedSha256": "86da8d681f9482ee4eff326c3d6d93219e379e40d50af9e9242ac5a4a6d9cf18",
-      "adaptedSha256": "1ae6e6735afd07ed4be1ddd5f379024c4275aa3af35627834def8d3e15154b87",
-      "reason": "Replace POSIX rm failure cleanup with Python shutil on native Windows. This affects the exception cleanup path only.",
+      "adaptedSha256": "aca422d6a36a524e8c3100eb1de5b03f00066c5b62318b9bcce9cfeddbe33a24",
+      "reason": "Disable offline save unless explicitly configured with an absolute FFmpeg path; use contained cleanup and no shell/POSIX tools.",
       "replacements": [
         {
           "old": "        subprocess.run([\"rm\", \"-rf\", d])",
-          "new": "        import shutil\n        shutil.rmtree(d, ignore_errors=True)"
+          "new": "        try:\n            remove_download_tree(d)\n        except Exception as cleanup_error:\n            log(\"ytdl\", \"cleanup FAIL %s\" % repr(cleanup_error)[:120], every=0)"
+        },
+        {
+          "old": "    j = ytdl_jobs[jid]\n    d = f\"{YTDL_DIR}/{jid}\"",
+          "new": "    if not OFFLINE_SAVE:\n        raise RuntimeError(\"Offline save is disabled\")\n    j = ytdl_jobs[jid]\n    d = f\"{YTDL_DIR}/{jid}\""
+        },
+        {
+          "old": "            return 200, {\"job\": same}\n        if len(busy) >= 2:",
+          "new": "            return 200, {\"job\": same}\n        if not OFFLINE_SAVE:\n            return 404, {\"error\": \"Offline save is disabled\"}\n        if len(busy) >= 2:"
+        },
+        {
+          "old": "            cmd = [\"ffmpeg\", \"-v\", \"error\", \"-y\", \"-i\", vp, \"-i\", ap] + ([\"-i\", sp] if sub else []) + \\",
+          "new": "            cmd = [FFMPEG, \"-v\", \"error\", \"-y\", \"-i\", vp, \"-i\", ap] + ([\"-i\", sp] if sub else []) + \\"
+        },
+        {
+          "old": "            cmd = [\"ffmpeg\", \"-v\", \"error\", \"-y\", \"-i\", ap, \"-map\", \"0:a:0\", \"-c\", \"copy\"]",
+          "new": "            cmd = [FFMPEG, \"-v\", \"error\", \"-y\", \"-i\", ap, \"-map\", \"0:a:0\", \"-c\", \"copy\"]"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/saved.py",
+      "upstreamPath": "server/parts/saved.py",
+      "expectedSha256": "bcd4e0e294ce36c9567139da9d6939eada0553ad7567ca8453c74157e2c1f69d",
+      "adaptedSha256": "bc4215636a3296ac7a8be0051936c83e87e10c87ef82b36b8943e5a2da571c47",
+      "reason": "Replace saved-job GC POSIX deletion with the same contained per-user cleanup helper.",
+      "replacements": [
+        {
+          "old": "            subprocess.run([\"rm\", \"-rf\", d])",
+          "new": "            remove_download_tree(d)"
         }
       ]
     },
@@ -24,16 +90,254 @@
       "path": "tubehaus/server/parts/live_captions.py",
       "upstreamPath": "server/parts/live_captions.py",
       "expectedSha256": "7c6dee3a55da5d37a7c5e15e22e8e37103bb53cdc5bc4004c64aae18a0f6d369",
-      "adaptedSha256": "3f37c5ccb26c9f052a3078ac20812bb84611258c2d7f7e10941aad849e89b911",
-      "reason": "Place caption temporary files under HT_STATE and replace POSIX nice with Windows below-normal priority. Runtime behavior is unverified.",
+      "adaptedSha256": "d349f019df563bf5a797ddeacf467029fb394bc28ce34b279fc1e7798a2a484a",
+      "reason": "Keep live captions disabled by default; require absolute verified tools/model, per-user temporary state, absolute FFmpeg, and Windows priority flags.",
       "replacements": [
+        {
+          "old": "def _livecc_engines():\n    out = {}",
+          "new": "def _livecc_engines():\n    out = {}\n    if not LIVE_CAPTIONS:\n        return out"
+        },
+        {
+          "old": "    if WHISPER_BIN and WHISPER_MODEL:\n        out[\"whisper\"] = WHISPER_BIN",
+          "new": "    if _absolute_file(WHISPER_BIN) and WHISPER_MODEL and os.path.isabs(WHISPER_MODEL) and os.path.isfile(WHISPER_MODEL):\n        out[\"whisper\"] = WHISPER_BIN"
+        },
+        {
+          "old": "        if re.fullmatch(r\"[a-z0-9_-]{1,20}\", name.strip()) and path.strip():\n            out[name.strip()] = path.strip()",
+          "new": "        if re.fullmatch(r\"[a-z0-9_-]{1,20}\", name.strip()) and _absolute_file(path.strip()):\n            out[name.strip()] = path.strip()"
+        },
+        {
+          "old": "    def __init__(self, vid, engine=\"whisper\"):\n        self.vid = vid",
+          "new": "    def __init__(self, vid, engine=\"whisper\"):\n        if not LIVE_CAPTIONS or not YTDLP_ENABLED or not re.fullmatch(r\"[\\w-]{11}\", vid) or engine not in LIVECC_ENGINES:\n            raise RuntimeError(\"Live captions are disabled or invalid\")\n        self.vid = vid"
+        },
+        {
+          "old": "def live_cc(vid, engine=None):\n    engine =",
+          "new": "def live_cc(vid, engine=None):\n    if not LIVE_CAPTIONS or not YTDLP_ENABLED or not LIVECC_ENGINES:\n        raise RuntimeError(\"Live captions are disabled\")\n    engine ="
+        },
         {
           "old": "        d = f\"/var/tmp/tubehaus-cc-{self.vid}-{self.engine}\"",
           "new": "        d = os.path.join(STATE, \"live-captions\", f\"{self.vid}-{self.engine}\")"
         },
         {
+          "old": "        r = subprocess.run([\"ffmpeg\", \"-nostdin\", \"-v\", \"error\", \"-y\", \"-f\", \"mpegts\", \"-i\", \"pipe:0\", \"-vn\",",
+          "new": "        r = subprocess.run([FFMPEG, \"-nostdin\", \"-v\", \"error\", \"-y\", \"-f\", \"mpegts\", \"-i\", \"pipe:0\", \"-vn\","
+        },
+        {
           "old": "        r = subprocess.run([\"nice\", \"-n\", \"10\", self.bin, \"-m\", WHISPER_MODEL, \"-f\", wav, \"-l\", WHISPER_LANG,\n                            \"-t\", \"1\", \"-ac\", \"768\", \"-np\", \"-sns\"], capture_output=True, timeout=60)",
-          "new": "        r = subprocess.run([self.bin, \"-m\", WHISPER_MODEL, \"-f\", wav, \"-l\", WHISPER_LANG,\n                            \"-t\", \"1\", \"-ac\", \"768\", \"-np\", \"-sns\"], capture_output=True, timeout=60,\n                            creationflags=getattr(subprocess, \"CREATE_BELOW_NORMAL_PRIORITY_CLASS\", 0))"
+          "new": "        r = subprocess.run([self.bin, \"-m\", WHISPER_MODEL, \"-f\", wav, \"-l\", WHISPER_LANG,\n                            \"-t\", \"1\", \"-ac\", \"768\", \"-np\", \"-sns\"], capture_output=True, timeout=60,\n                            creationflags=getattr(subprocess, \"CREATE_BELOW_NORMAL_PRIORITY_CLASS\", 0) if os.name == \"nt\" else 0)"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/captions_ytdlp.py",
+      "upstreamPath": "server/parts/captions_ytdlp.py",
+      "expectedSha256": "d84cb1ee47d9e0b6c366b02faa8ab8fcd6d39b179eff650cd2369ed1222ffac8",
+      "adaptedSha256": "ba95fb7e00c1f8bc964028b768fe4e8480b7ec46525aacc5cb8fbbe8602e4cce",
+      "reason": "Fail closed when yt-dlp is disabled, remove POSIX PATH construction, and close caption files explicitly on Windows.",
+      "replacements": [
+        {
+          "old": "        tries = [None] + ([\"http://\" + YT_PROXY] if YT_PROXY else [])",
+          "new": "        if not YTDLP_ENABLED:\n            raise RuntimeError(\"yt-dlp captions are disabled\")\n        tries = [None] + ([\"http://\" + YT_PROXY] if YT_PROXY else [])"
+        },
+        {
+          "old": "def resolve_master(vid):\n",
+          "new": "def resolve_master(vid):\n    if not YTDLP_ENABLED:\n        raise RuntimeError(\"yt-dlp live streams are disabled\")\n"
+        },
+        {
+          "old": "                out = subprocess.run(cmd, capture_output=True, text=True, timeout=90,\n                                         env={**os.environ, \"PATH\": os.environ.get(\"PATH\", \"\") + \":/usr/local/bin\"})",
+          "new": "                out = subprocess.run(cmd, capture_output=True, text=True, timeout=90, env=os.environ.copy())"
+        },
+        {
+          "old": "                         capture_output=True, text=True, timeout=150,\n                         env={**os.environ, \"PATH\": os.environ.get(\"PATH\", \"\") + \":/usr/local/bin\"})",
+          "new": "                         capture_output=True, text=True, timeout=150, env=os.environ.copy())"
+        },
+        {
+          "old": "    if fresh():\n        return open(cache, \"rb\").read()",
+          "new": "    if fresh():\n        with open(cache, \"rb\") as handle:\n            return handle.read()"
+        },
+        {
+          "old": "        if fresh():      # fetched by another request while this one waited\n            return open(cache, \"rb\").read()",
+          "new": "        if fresh():      # fetched by another request while this one waited\n            with open(cache, \"rb\") as handle:\n                return handle.read()"
+        },
+        {
+          "old": "                    data = open(got[0], \"rb\").read()\n                    part = cache + \".part\"\n                    open(part, \"wb\").write(data)",
+          "new": "                    with open(got[0], \"rb\") as handle:\n                        data = handle.read()\n                    part = cache + \".part\"\n                    with open(part, \"wb\") as handle:\n                        handle.write(data)"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/engine_tv.py",
+      "upstreamPath": "server/parts/engine_tv.py",
+      "expectedSha256": "f3b1e795555c9a5a5344055c22b95d217921bbc27e2cdff8869337d51a52f65d",
+      "adaptedSha256": "34358be54ad6e6289ee2be2d73ba4ca18e3c65473b0f7f99e03efe67965814ba",
+      "reason": "Disable TV/EJS and age-restricted yt-dlp fallbacks by default; require explicit absolute runtimes and scope Deno read/write grants to solver/state directories.",
+      "replacements": [
+        {
+          "old": "EJS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), \"ejs\")",
+          "new": "EJS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), \"ejs\")\nEJS_STATE = os.path.abspath(os.path.join(STATE, \"ejs\"))"
+        },
+        {
+          "old": "def _js_runtime():\n    import shutil\n    for c in (env(\"HT_JS\", \"\"), \"deno\", \"/usr/local/bin/deno\", \"/root/.deno/bin/deno\", \"node\"):\n        if c and shutil.which(c):\n            return shutil.which(c)\n    return None",
+          "new": "def _js_runtime():\n    import shutil\n    if not EJS_ENABLED or not os.path.isfile(JS_RUNTIME) or \"deno\" not in os.path.basename(JS_RUNTIME).lower():\n        return None\n    return shutil.which(JS_RUNTIME)"
+        },
+        {
+          "old": "def _ejs_run(mode, payload, pre):\n    rt = _js_runtime()",
+          "new": "def _ejs_run(mode, payload, pre):\n    if not EJS_ENABLED:\n        raise RuntimeError(\"EJS is disabled\")\n    rt = _js_runtime()"
+        },
+        {
+          "old": "    cmd = ([rt, \"run\", \"-q\", \"--allow-read\", \"--allow-write\", \"--no-prompt\", script] if deno else [rt, script]) + [EJS_DIR, mode, pre]",
+          "new": "    if not deno or \",\" in EJS_DIR or \",\" in EJS_STATE:\n        raise RuntimeError(\"EJS requires Deno and unambiguous scoped paths\")\n    cmd = [rt, \"run\", \"-q\", f\"--allow-read={EJS_DIR},{EJS_STATE}\", f\"--allow-write={EJS_STATE}\", \"--no-prompt\", script, EJS_DIR, mode, pre]"
+        },
+        {
+          "old": "        raise RuntimeError(\"neither deno nor node is installed\")",
+          "new": "        raise RuntimeError(\"EJS requires an explicit absolute Deno executable\")"
+        },
+        {
+          "old": "    deno = \"deno\" in os.path.basename(rt)",
+          "new": "    deno = \"deno\" in os.path.basename(rt).lower()"
+        },
+        {
+          "old": "        d = os.path.join(STATE, \"ejs\")",
+          "new": "        d = EJS_STATE"
+        },
+        {
+          "old": "def eng_tv(vid):\n    \"\"\"the TV client's player answer with its links unlocked, or None\"\"\"\n",
+          "new": "def eng_tv(vid):\n    \"\"\"the TV client's player answer with its links unlocked, or None\"\"\"\n    if not EJS_ENABLED:\n        return None\n"
+        },
+        {
+          "old": "    import shutil\n    yt = shutil.which(YTDLP) or (YTDLP if os.path.exists(YTDLP) else \"\")",
+          "new": "    if not YTDLP_ENABLED:\n        return None\n    import shutil\n    yt = shutil.which(YTDLP) or (YTDLP if os.path.exists(YTDLP) else \"\")"
+        },
+        {
+          "old": "        capture_output=True, text=True, timeout=120, env={**os.environ, \"PATH\": os.environ.get(\"PATH\", \"\") + \":/usr/local/bin\"})",
+          "new": "        capture_output=True, text=True, timeout=120, env=os.environ.copy())"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/engine_video.py",
+      "upstreamPath": "server/parts/engine_video.py",
+      "expectedSha256": "1799a4b7f65aca1c6e5b25934955b3a7ff71274b1721c255826a013457df97fc",
+      "adaptedSha256": "8d3a3e61a027ee0768be2b7a877b31da51e5b905de49d172cf63832c65fe02c4",
+      "reason": "Require an explicit absolute Deno path and block every SABR helper connection while SABR is disabled; broad optional SABR permissions remain review-gated.",
+      "replacements": [
+        {
+          "old": "def _deno():\n    import shutil\n    for c in (env(\"HT_DENO\", \"\"), \"deno\", \"/usr/local/bin/deno\", \"/root/.deno/bin/deno\", os.path.expanduser(\"~/.deno/bin/deno\")):\n        if c and shutil.which(c):\n            return shutil.which(c)\n    return None",
+          "new": "def _deno():\n    import shutil\n    candidate = env(\"HT_DENO\", \"\")\n    if not _absolute_file(candidate):\n        return None\n    return shutil.which(candidate)"
+        },
+        {
+          "old": "    rt = _deno()\n    if SABR == \"0\" or not rt:\n        log(\"sabr\", \"off\" if SABR == \"0\" else \"no deno: SABR off\", every=0)\n        return",
+          "new": "    if SABR == \"0\":\n        log(\"sabr\", \"off\", every=0)\n        return\n    rt = _deno()\n    if not rt:\n        log(\"sabr\", \"no deno: SABR off\", every=0)\n        return"
+        },
+        {
+          "old": "def sabr_get(path, rng=None, timeout=60):\n    h = {\"Range\": rng} if rng else {}",
+          "new": "def sabr_get(path, rng=None, timeout=60):\n    if SABR == \"0\":\n        raise RuntimeError(\"SABR is disabled\")\n    h = {\"Range\": rng} if rng else {}"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/warp.py",
+      "upstreamPath": "server/parts/warp.py",
+      "expectedSha256": "d3cbf27f2dad56e8f9782b2eb1ca4818845f796e80f0cb211b49076a64729138",
+      "adaptedSha256": "58ef5609c3e7c1126afe5b5b4da2cc26ff09008bde99f850d8e55087b6ce0680",
+      "reason": "Prevent warp-cli execution unless WARP itself was explicitly enabled; reduced core keeps it off.",
+      "replacements": [
+        {
+          "old": "    if not (WARP_ROTATE and YT_PROXY):",
+          "new": "    if not (WARP_ENABLED and WARP_ROTATE and YT_PROXY):"
+        },
+        {
+          "old": "subprocess.run([\"warp-cli\", \"--accept-tos\", *a]",
+          "new": "subprocess.run([WARP_CLI, \"--accept-tos\", *a]"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/tubehaus_server.py",
+      "upstreamPath": "server/tubehaus_server.py",
+      "expectedSha256": "1ce7b264461d71678dda0c0b7a6f21be60295c610b45826f43fb787b3c6e71e1",
+      "adaptedSha256": "4d10cbd8fb768f43d455857de52ac6f7240e556f9140b5730ac878626d95c988",
+      "reason": "Expose a testable main with socket cleanup; do not start SABR, offline-save GC, or autosave workers in the reduced core.",
+      "replacements": [
+        {
+          "old": "if __name__ == \"__main__\":\n    import sys\n    if \"--doctor\" in sys.argv:\n        sys.exit(1 if doctor() else 0)\n    os.makedirs(STATE, exist_ok=True)\n    setup_init()\n    feed_load()\n    threading.Thread(target=yt_feed_loop, daemon=True).start()\n    threading.Thread(target=sabr_loop, name=\"sabr\", daemon=True).start()\n    threading.Thread(target=ytdl_gc_loop, daemon=True).start()\n    threading.Thread(target=autosave_loop, name=\"autosave\", daemon=True).start()\n    threading.Thread(target=mem_gc_loop, name=\"mem-gc\", daemon=True).start()\n    threading.Thread(target=stats_loop, daemon=True).start()\n    log(\"start\", \"TubeHaus server on %s:%d, built-in YouTube engine%s\" % (BIND[0], BIND[1], \", through \" + YT_PROXY if YT_PROXY else \"\"), every=0)\n    Server(BIND, H).serve_forever()\n",
+          "new": "def main():\n    import sys\n    if \"--doctor\" in sys.argv:\n        return 1 if doctor() else 0\n    os.makedirs(STATE, exist_ok=True)\n    setup_init()\n    feed_load()\n    threading.Thread(target=yt_feed_loop, daemon=True).start()\n    if SABR != \"0\":\n        threading.Thread(target=sabr_loop, name=\"sabr\", daemon=True).start()\n    if OFFLINE_SAVE:\n        threading.Thread(target=ytdl_gc_loop, daemon=True).start()\n        threading.Thread(target=autosave_loop, name=\"autosave\", daemon=True).start()\n    threading.Thread(target=mem_gc_loop, name=\"mem-gc\", daemon=True).start()\n    threading.Thread(target=stats_loop, daemon=True).start()\n    log(\"start\", \"TubeHaus server on %s:%d, built-in YouTube engine%s\" % (BIND[0], BIND[1], \", through \" + YT_PROXY if YT_PROXY else \"\"), every=0)\n    server = Server(BIND, H)\n    try:\n        server.serve_forever()\n    finally:\n        server.server_close()\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/handler.py",
+      "upstreamPath": "server/parts/handler.py",
+      "expectedSha256": "60ab4ae576889b7e1287624c0324f1b61653dbea564211b95186acafb8621fe5",
+      "adaptedSha256": "77e620b6c553a69ce198ca4dee67dde74a83d5ce48faf5ebeb9bf26ac13832d6",
+      "reason": "Reject every live-helper route before playlist, segment, caption, or SABR work when all live providers are disabled.",
+      "replacements": [
+        {
+          "old": "    def live(self, p):\n        qs =",
+          "new": "    def live(self, p):\n        if not LIVE_STREAMS:\n            return self.send(404, {\"error\": \"Live streams are disabled\"})\n        qs ="
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/live_pull.py",
+      "upstreamPath": "server/parts/live_pull.py",
+      "expectedSha256": "36e455f990a66141ddfaa3e946652c7bd1e49cbfcbd9ae4e72f1b289a1aed9ec",
+      "adaptedSha256": "655763e9e6e36cf7932c5554195b5b71191ef1d5c85554b1f9a4d5189f8b3afa",
+      "reason": "Guard live pull-ahead thread creation itself, not only its HTTP caller.",
+      "replacements": [
+        {
+          "old": "    def __init__(self, vid, itag):\n        self.vid, self.itag = vid, itag",
+          "new": "    def __init__(self, vid, itag):\n        if not YTDLP_ENABLED:\n            raise RuntimeError(\"yt-dlp live streams are disabled\")\n        self.vid, self.itag = vid, itag"
+        },
+        {
+          "old": "def live_pull(vid, itag, create=True):\n    with LIVE_PULL_LOCK:",
+          "new": "def live_pull(vid, itag, create=True):\n    if create and not YTDLP_ENABLED:\n        raise RuntimeError(\"yt-dlp live streams are disabled\")\n    with LIVE_PULL_LOCK:"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/autosave.py",
+      "upstreamPath": "server/parts/autosave.py",
+      "expectedSha256": "f768c7e3af666c50ab18ebe4d0120d992e6b013a7799e5b59e769d7e783ec8d9",
+      "adaptedSha256": "b4b77ccef588aede8e0aa6be7a23b7d4bdbd66e439cab8fd718b6eca75c4e943",
+      "reason": "Make autosave impossible while offline save is disabled.",
+      "replacements": [
+        {
+          "old": "AUTO_SAVE = env(\"HT_AUTO_SAVE\", \"0\") == \"1\"",
+          "new": "AUTO_SAVE = OFFLINE_SAVE and env(\"HT_AUTO_SAVE\", \"0\") == \"1\""
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/limits.py",
+      "upstreamPath": "server/parts/limits.py",
+      "expectedSha256": "23dc40496c45a7588ef9531b832aff6561d2b741041482e0f4acd3bad87fcd14",
+      "adaptedSha256": "445bb56938204eea8853de1831b2e8afe34adb89c6449b7f5694c256123b1db0",
+      "reason": "Expose actual reduced-core feature state in health and do not advertise offline keep when disabled.",
+      "replacements": [
+        {
+          "old": "    return {\"ok\": True, \"warp_proxy\": bool(YT_PROXY), \"warp_rotate\": WARP_ROTATE,",
+          "new": "    return {\"ok\": True, \"warp_proxy\": bool(YT_PROXY), \"warp_rotate\": WARP_ROTATE,\n            \"features\": {\"warp\": WARP_ENABLED, \"sabr\": SABR != \"0\", \"yt_dlp\": YTDLP_ENABLED,\n                         \"ejs\": EJS_ENABLED, \"offline_save\": OFFLINE_SAVE, \"live_streams\": LIVE_STREAMS,\n                         \"live_captions\": bool(LIVECC_ENGINES)},"
+        },
+        {
+          "old": "            \"keep_on_server\": not PUBLIC_MODE, \"version\": VERSION, \"music_likes_max\": MUSIC_LISTS[\"likes\"],",
+          "new": "            \"keep_on_server\": OFFLINE_SAVE and not PUBLIC_MODE, \"version\": VERSION, \"music_likes_max\": MUSIC_LISTS[\"likes\"],"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/doctor.py",
+      "upstreamPath": "server/parts/doctor.py",
+      "expectedSha256": "7b0875478cb46f3bbfe7639e302d1fe7617df08140981626d68cc26b5e9fbc05",
+      "adaptedSha256": "179730ea9169c029b71e12da67e965b7ad6373f48741c6c6c83a07086e13047f",
+      "reason": "Report configured absolute optional tools and actual caption engines only; never discover host executables for a disabled reduced core.",
+      "replacements": [
+        {
+          "old": "    yt = shutil.which(YTDLP) or (YTDLP if os.path.exists(YTDLP) else \"\")\n    line(bool(yt), \"yt-dlp (live streams)\", yt or f\"not found ({YTDLP})\", required=False)\n    ff = shutil.which(\"ffmpeg\")\n    line(bool(ff), \"ffmpeg (HD downloads)\", ff or \"not found\", required=False)",
+          "new": "    yt = YTDLP if globals().get(\"YTDLP_ENABLED\") and os.path.isfile(YTDLP) else \"\"\n    line(bool(yt), \"yt-dlp (live streams)\", yt or \"disabled (explicit absolute path required)\", required=False)\n    ff = globals().get(\"FFMPEG\", \"\") if (globals().get(\"OFFLINE_SAVE\") or globals().get(\"LIVE_CAPTIONS\")) and os.path.isfile(globals().get(\"FFMPEG\", \"\")) else \"\"\n    line(bool(ff), \"ffmpeg (HD downloads)\", ff or \"disabled (explicit absolute path required)\", required=False)"
+        },
+        {
+          "old": "    wok = bool(WHISPER_BIN and WHISPER_MODEL and os.path.exists(WHISPER_BIN) and os.path.exists(WHISPER_MODEL))\n    line(wok, \"whisper (live captions)\", f\"{WHISPER_BIN} + {os.path.basename(WHISPER_MODEL)}\" if wok else\n         \"not configured (HT_WHISPER_BIN / HT_WHISPER_MODEL)\", required=False)",
+          "new": "    engines = globals().get(\"LIVECC_ENGINES\", {})\n    wok = bool(globals().get(\"LIVE_CAPTIONS\") and engines)\n    line(wok, \"live captions\", \", \".join(engines) if wok else \"disabled (absolute tools, model, and yt-dlp required)\", required=False)"
         }
       ]
     }

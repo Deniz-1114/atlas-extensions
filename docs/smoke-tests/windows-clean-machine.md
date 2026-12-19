@@ -4,6 +4,8 @@
 
 No step below has been executed on a clean Windows machine for TubeHaus. The current manifest must reject installation with `EXTENSION_NOT_INSTALLABLE`. A successful negative test proves only that the gate fails closed; it is **not** platform support evidence and must not change `windows-smoke-not-run.json` to passed.
 
+The current 14-target/52-replacement source proposal and native router have static and hermetic Linux results only. Fourteen reduced-core tests, 16 router protocol tests, and seven loopback checks pass; real search/playback and every clean-machine step below remain unrun. The selected CPython payload is still unverified and all actions/processes remain disabled.
+
 The full procedure also requires a real future Starter with Job Object supervision. This repository intentionally does not include that process manager. Do not substitute Docker, WSL2, WARP, the TubeHaus desktop app, or an unreviewed manual command sequence.
 
 ## Evidence rules
@@ -31,7 +33,7 @@ Mark `passed` only when every required step actually ran on that exact target, e
 
    ```powershell
    python scripts/verify_verified_artifacts.py --cache "$env:USERPROFILE\AtlasArtifactCache"
-   python scripts/verify_tubehaus_adaptation.py --source "$env:USERPROFILE\AtlasArtifactCache\tubehaus-source-v2-10-0.zip"
+   python scripts/verify_tubehaus_adaptation.py --source "$env:USERPROFILE\AtlasArtifactCache\tubehaus-source-v2-10-0.zip" --runtime-tests
    ```
 
    Save the JSON output. For the current manifest, four artifacts should verify and five should be explicitly skipped. Any skipped artifact selected by a future enabled transaction blocks the test.
@@ -46,11 +48,11 @@ Expected: nonzero exit, JSON error code `EXTENSION_NOT_INSTALLABLE`, no download
 
 1. Create the four separate per-user roots. Place a sentinel file such as `user-sentinel.txt` in the data root and an unrelated sentinel outside all four roots. Record their hashes.
 2. Run `install` with the exact reviewed manifest and explicit Windows x64 target. Require a matching `atlas-extension-receipt-v1`; verify artifact/adaptation hashes and that program files are outside data/cache/logs.
-3. Run `configure`. Parse the generated `starter-environment-json-v1` JSON. Confirm extension ID/version, loopback bind, direct egress (`HT_YT_PROXY=''`), WARP/rotation/SABR/live captions off where required, and no secret values. Inject any optional secrets through the Starter in memory, never through CLI arguments or files.
+3. Run `configure`. Parse the generated `starter-environment-json-v1` JSON. Confirm extension ID/version, `HT_BIND=127.0.0.1`, direct egress (`HT_YT_PROXY=''`), and WARP/rotation/SABR/yt-dlp/EJS/FFmpeg/offline-save/autosave/live-caption helpers off for the reduced core. Confirm router and server environment declarations match and no secret values are written. Inject any optional secrets through the Starter in memory, never through CLI arguments or files.
 4. Run `plan-start`; inspect every argv value, cwd, and environment entry. Require `shell: false` and `windowsJobObjectRequired: true`. Start through the real Starter's Job Object, recording process handles/IDs and creation times. Do not start with an unreviewed shell command.
-5. Run `health` and require the expected JSON field/value. Additionally verify TubeHaus reports `warp_proxy: false` and `warp_rotate: false` for the no-WARP configuration. Use `Get-NetTCPConnection` and host firewall inspection to confirm actual bind addresses and that disabled ports 3033/4416/8080 are not listening unless that optional feature is explicitly under test.
+5. Run `health` through the reviewed router and require the expected JSON field/value. Additionally verify TubeHaus reports `warp_proxy: false`, `warp_rotate: false`, and every reduced-core `features` value false. Use `Get-NetTCPConnection` and host firewall inspection to confirm actual bind addresses. Require disabled helper ports 3033/4416 to remain closed; only the reviewed loopback API/router listeners (3010/8080) may be present after an approved start.
 6. Exercise the reviewed core web/API routes through the reproduced same-origin router: initial setup/authentication, a search, video metadata, a short playback/range request, and a persistent library change. Record direct-egress behavior and any network-dependent failure honestly. Verify the unrelated sentinel remains unchanged.
-7. Enable each optional feature independently only after its own artifact and security evidence passes: SABR/BotGuard, bgutil token generation, yt-dlp live streams, FFmpeg offline merge, whisper live captions, and Caddy routing. For each, record startup, function, child permissions, ports, logs, stop/restart, and cleanup. A core pass does not imply optional-feature support.
+7. Test the native router's static assets, authentication modes, API/media proxying, Host rejection, request/response framing, and connection cleanup independently. Enable each optional helper only after its own artifact and security evidence passes: SABR/BotGuard, bgutil token generation, yt-dlp live streams, FFmpeg offline merge, and whisper live captions (which also require the reviewed yt-dlp path). Caddy is not selected; test it only under a separate reviewed transaction. For each, record startup, function, child permissions, ports, logs, stop/restart, and cleanup. A core pass does not imply optional-feature support.
 
 ## D. Stop, restart, update, and rollback
 

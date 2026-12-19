@@ -1,35 +1,47 @@
-# Exact-tag test evidence
+# Test evidence
 
-Target: TubeHaus `v2.10.0`, commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`.
+Target: TubeHaus `v2.10.0`, commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`; audit date 2026-12-19. All execution described here was on Linux/Python 3.11 unless explicitly identified as earlier helper CI. None is clean Windows 10/11 acceptance.
 
-## Latest Linux audit rerun (2026-12-19)
+## Current Atlas repository checks
 
-Commands, from the exact-tag checkout:
+- `PYTHONPATH=tools python scripts/run_tests.py -v`: **92 run, 92 passed, 0 skipped**, final `OK`. This includes 16 native-router protocol tests and the blocked/inert package gates.
+- `python -m compileall -q tools scripts tests extensions/tubehaus/tests extensions/tubehaus/patches/native_router.py`: exit 0.
+- `scripts/sync_catalog.py --check` and `scripts/validate_repository.py`: passed; catalog version 6 names manifest SHA-256 `9d293cbe014eecf80181faeb2cffe64d362207057274342980342af1604645d4`.
+- Installed-CLI install and health probes: each exited 1 with `EXTENSION_NOT_INSTALLABLE`; no program/data/cache/log root was created. These are negative gate tests, not support evidence.
+- Offline artifact recomputation/defensive extraction: four verified payloads passed; five candidates were explicitly skipped. CPython remains unverified.
 
-```sh
-python3 -m compileall -q server tests
-python3 -m unittest discover -s tests -p 'test_*.py'
-```
+## Promoted adaptation and router verification
 
-Observed environment: Python 3.11.2, Node 22.22.3, npm 10.9.8. Caddy, Deno, and FFmpeg were absent.
+`scripts/verify_tubehaus_adaptation.py --source <exact-pinned.zip> --runtime-tests` applied the workspace proposal to a fresh temporary extraction and passed:
 
-Observed results:
+| Check | Result | Scope |
+|---|---|---|
+| Source receipt | 13,523,213 bytes; SHA-256 `2fe034b3a683a51f85e547f3fef66810d4524cae5a834105a24381659a39ada4` | Exact pinned codeload URL artifact. |
+| Static hash application/compilation | 14 targets; every before/after hash matched; every adapted Python target compiled | No behavioral claim from the static run alone. |
+| Reduced-core tests | **14 run, 14 passed**; subprocess used `-W error::ResourceWarning` | Hermetic disabled-helper/process/path/worker tests; no network or optional executable. |
+| Router protocol tests | **16 run, 16 passed** | Includes Host, auth, framing, body limits, static containment, Windows names, and raw connection-desynchronization regressions. |
+| Loopback integration | Seven checks passed | Health, pinned index/auth, static asset, HTML routing only, disabled live route, disabled offline route, staged router configuration. |
 
-- `compileall`: exit 0.
-- Python unittest: **447 run; final output `OK (skipped=3)`** in 38.825 seconds; exit 0. Thus 444 tests completed successfully and 3 were skipped; this wording does not count skips as passes.
-- The three skips are the Caddy adaptation tests in `tests/test_trusted_proxies.py`, because Caddy is absent.
-- The log contains resource warnings and intentional mock/network error messages, but the unittest final result is passing. It is not a hermetic or Windows result.
+Machine-readable results, including exact manifest/package digests, are in `adaptation-static-verification.json` and `adaptation-runtime-verification.json`. Temporary adapted sources were removed. Search, real playback, restart, update, uninstall, native Windows, and clean-machine acceptance are explicitly `not-run`/`false` in the runtime result.
 
-## Earlier Linux run and discrepancy
+## Exact-tag and adapted 447-test suites
 
-An earlier run of the same exact tag produced **447 run / 1 failed / 3 skipped** (443 other tests passed). `test_server.VisitorIdentity.test_failed_refresh_keeps_the_old_one` expected a 60-character visitor identity and received `None`; its log included `SSLZeroReturnError(6, 'TLS/SSL connection has been closed (EOF)')`. The latest rerun passed. The failure was not isolated to a deterministic source regression and must not be attributed to Windows without evidence. Both outcomes are recorded rather than selecting only the favorable run.
+An earlier exact-tag baseline completed **447 run, `OK (skipped=3)`** in 38.825 seconds: 444 ordinary passes and three Caddy-related skips. An earlier baseline and an earlier adapted run also recorded `SSLZeroReturnError(6, EOF)` in `test_server.VisitorIdentity.test_failed_refresh_keeps_the_old_one`; those outcomes were retained rather than selecting only favorable runs.
+
+An earlier **intermediate** adapted proposal passed 447 tests with optional helpers enabled and `/bin/true` stand-ins. That run predates the final 52-replacement proposal and is not presented as final-package evidence.
+
+Two final-proposal adapted runs both completed **447 run, 1 failed, 3 skipped** (39.662 and 40.206 seconds). The only failure was `VisitorIdentity.test_failed_refresh_keeps_the_old_one`, which received `None` instead of the fixture's old identity. The adapted test then passed in isolation (`1 run, OK`). A fresh **unmodified exact-tag control** under the same environment also completed **447 run, 1 failed, 3 skipped** with the identical assertion (39.465 seconds).
+
+The test mocks `_eng_fetch_visitor`, while the server has shared visitor state and background executors; another full-suite thread can refresh that state. The matching unmodified control demonstrates that this full-suite failure is not introduced by the adaptation. It does not make the final 447-test suite passing, prove hermeticity, or eliminate the need to fix upstream test isolation.
+
+Both adapted and control runs emitted pre-existing `ResourceWarning`s from upstream tests and `server/parts/translate.py:269`. The earlier adapted `captions_ytdlp.py` cache warning was fixed with explicit context managers; the promoted reduced-core run now treats `ResourceWarning` as an error and passes. No warning-free claim is made for the complete upstream suite.
 
 ## Not run
 
-- No native Windows execution, clean-machine installation, or Windows smoke test.
-- No JavaScript test suite.
-- No real Deno/SABR/BotGuard, EJS, FFmpeg, whisper.cpp, bgutil token-generation, or Caddy integration run.
-- No independent verification of the large GitHub binary payloads; see `artifact-verification.md`.
-- No runtime test of the proposed Atlas adaptation. A separate static check applied it to a temporary copy of the verified source and compiled both adapted Python files successfully; see `adaptation-static-verification.json`. Behavior and Windows compatibility remain untested.
+- No native Windows TubeHaus execution, clean-machine installation, or Windows 10/11 smoke test.
+- No real search, video metadata/playback/range smoke, restart, update/rollback, uninstall, or real Starter/Job Object integration.
+- No real Deno/SABR/BotGuard, EJS, FFmpeg, whisper.cpp/model, bgutil token-generation, or Caddy integration. `/bin/true` stand-ins in the upstream regression command are not helper evidence.
+- No JavaScript test suite and no independent security review.
+- No local payload verification for CPython, Deno, FFmpeg, yt-dlp.exe, or Caddy; see `artifact-verification.md`.
 
-These tests provide upstream Linux context only. They do not satisfy the manifest's `passed` platform verification requirement.
+These results leave TubeHaus **blocked and inert**. They do not satisfy the manifest's platform verification or installation-permission requirements.
