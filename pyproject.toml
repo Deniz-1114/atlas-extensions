@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atlas-extension-tools"
+version = "1.0.0"
+description = "Fail-closed validation and installation helpers for the Atlas extension catalog"
+requires-python = ">=3.11"
+dependencies = ["fastjsonschema==2.22.3"]
+
+[project.optional-dependencies]
+dev = ["fastjsonschema==2.22.3"]
+
+[project.scripts]
+atlas-extension = "atlas_ext.__main__:main"
+
+[tool.setuptools]
+package-dir = {"" = "tools"}
+
+[tool.setuptools.packages.find]
+where = ["tools"]
+
+[tool.unittest]
+# unittest has no configuration file section; tests are run with:
+# python -m unittest discover -s tests -v

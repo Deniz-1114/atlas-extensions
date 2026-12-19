@@ -1,0 +1,42 @@
+{
+  "format": "atlas-artifact-verification-result-v1",
+  "checkedAt": "2026-12-19",
+  "mode": "offline-cache-recompute-and-defensive-extract",
+  "extensionStatus": "blocked",
+  "installationGateEvaluated": false,
+  "installationPermissionGranted": false,
+  "verified": [
+    {
+      "id": "tubehaus-source-v2-10-0",
+      "sha256": "2fe034b3a683a51f85e547f3fef66810d4524cae5a834105a24381659a39ada4",
+      "size": 13523213,
+      "extractedFiles": 303
+    },
+    {
+      "id": "yt-dlp-wheel",
+      "sha256": "76b13e5485f34841bf10807be1103bb9d8e0551c0aef9aedbfd0e8eb69d9d974",
+      "size": 3201786,
+      "extractedFiles": 1058
+    },
+    {
+      "id": "bgutil-wheel",
+      "sha256": "4f488008d25a715837df79472aad06ea052d20e14ad3a02609bbb0fbd746b8be",
+      "size": 12778,
+      "extractedFiles": 6
+    },
+    {
+      "id": "bgutil-source-v2-0-2",
+      "sha256": "df68ee6210e4960757bceae298927fb2ebd4d5cd9d390f9ff3a8287b0d2d1054",
+      "size": 129088,
+      "extractedFiles": 31
+    }
+  ],
+  "skipped": [
+    {"id": "python-windows-x64", "status": "unverified"},
+    {"id": "deno-windows-x64", "status": "publisher-reported"},
+    {"id": "yt-dlp-windows-exe", "status": "publisher-reported"},
+    {"id": "ffmpeg-windows-x64", "status": "publisher-reported"},
+    {"id": "caddy-windows-x64", "status": "unverified"}
+  ],
+  "note": "Local cache paths are intentionally omitted. Skipped candidates were not downloaded or verified by this check. No installation permission is granted."
+}

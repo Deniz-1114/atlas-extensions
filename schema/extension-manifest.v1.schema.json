@@ -1,0 +1,420 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Deniz-1114/atlas-extensions/main/schema/extension-manifest.v1.schema.json",
+  "title": "Atlas extension manifest",
+  "description": "Version 1.0.0 of the declarative contract consumed by the Atlas Server Starter. Schema validity alone never makes a package installable; semantic review, artifact verification, and platform smoke evidence are also required.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "id", "name", "description", "version", "license",
+    "upstream", "status", "platforms", "compatibility", "dependencies",
+    "artifacts", "packageFiles", "adaptations", "actions", "ports",
+    "environment", "persistence", "security", "integration"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "description": { "type": "string", "minLength": 20, "maxLength": 1000 },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$" },
+    "license": { "type": "string", "minLength": 2, "maxLength": 100 },
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project", "url", "version", "commit"],
+      "properties": {
+        "project": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "url": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "version": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+      }
+    },
+    "status": { "enum": ["installable", "unverified", "blocked", "deprecated"] },
+    "platforms": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "$ref": "#/$defs/platform" }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["atlas", "starter", "evidence", "notes"],
+      "properties": {
+        "atlas": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }] },
+        "starter": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }] },
+        "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "notes": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/dependency" }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/artifact" }
+    },
+    "packageFiles": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/packageFile" }
+    },
+    "adaptations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/adaptation" }
+    },
+    "actions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["install", "configure", "start", "stop", "healthCheck", "update", "uninstall"],
+      "properties": {
+        "install": { "$ref": "#/$defs/artifactTransaction" },
+        "configure": { "$ref": "#/$defs/environmentConfig" },
+        "start": { "$ref": "#/$defs/processGroupStart" },
+        "stop": { "$ref": "#/$defs/processGroupStop" },
+        "healthCheck": { "$ref": "#/$defs/httpJson" },
+        "update": { "$ref": "#/$defs/artifactTransaction" },
+        "uninstall": { "$ref": "#/$defs/removeProgram" }
+      }
+    },
+    "ports": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/port" }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variables", "secrets"],
+      "properties": {
+        "variables": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/environmentVariable" }
+        },
+        "secrets": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$" }
+        }
+      }
+    },
+    "persistence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["programDataSeparation", "preserveOnUninstall", "locations", "notes"],
+      "properties": {
+        "programDataSeparation": { "const": true },
+        "preserveOnUninstall": { "const": true },
+        "locations": {
+          "type": "array", "minItems": 1,
+          "items": { "$ref": "#/$defs/persistentLocation" }
+        },
+        "notes": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["administratorRequired", "shellCommandsAllowed", "trustReview", "notes"],
+      "properties": {
+        "administratorRequired": { "type": "boolean" },
+        "shellCommandsAllowed": { "const": false },
+        "trustReview": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "reviewers", "evidence"],
+          "properties": {
+            "status": { "enum": ["proposed", "reviewed"] },
+            "reviewers": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "notes": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "integration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["links", "reverseProxy"],
+      "properties": {
+        "links": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/link" }
+        },
+        "reverseProxy": {
+          "anyOf": [{ "$ref": "#/$defs/reverseProxy" }, { "type": "null" }]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "architecture", "versions", "support", "verification", "evidence", "notes"],
+      "properties": {
+        "os": { "enum": ["windows", "linux", "macos"] },
+        "architecture": { "enum": ["x64", "arm64"] },
+        "versions": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "support": { "enum": ["supported", "unverified", "blocked"] },
+        "verification": { "enum": ["not-run", "passed", "failed", "blocked"] },
+        "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "notes": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "projectUrl", "version", "required", "status", "features", "artifacts", "evidence", "notes"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$" },
+        "name": { "type": "string", "minLength": 1 },
+        "projectUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "version": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "required": { "type": "boolean" },
+        "status": { "enum": ["verified", "unverified", "blocked"] },
+        "features": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "artifacts": { "type": "array", "items": { "type": "string" } },
+        "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "notes": { "type": "string", "minLength": 1, "maxLength": 1500 }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "dependencyId", "version", "url", "allowedHosts", "sha256", "size", "format", "destination", "stripComponents", "include", "maxExtractedBytes", "platforms", "verification"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$" },
+        "dependencyId": { "type": "string" },
+        "version": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "url": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "allowedHosts": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Za-z0-9.-]+$" } },
+        "sha256": { "anyOf": [{ "type": "string", "pattern": "^[0-9a-f]{64}$" }, { "type": "null" }] },
+        "size": { "anyOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }] },
+        "format": { "enum": ["zip", "tar.gz", "file"] },
+        "destination": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$" },
+        "stripComponents": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "include": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "maxExtractedBytes": { "type": "integer", "minimum": 1, "maximum": 10737418240 },
+        "platforms": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z]+-(x64|arm64)$" } },
+        "verification": { "$ref": "#/$defs/verification" }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "method", "checkedAt", "evidence"],
+      "properties": {
+        "status": { "enum": ["verified", "publisher-reported", "unverified"] },
+        "method": { "anyOf": [{ "enum": ["recomputed-sha256", "publisher-metadata"] }, { "type": "null" }] },
+        "checkedAt": { "anyOf": [{ "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }, { "type": "null" }] },
+        "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "packageFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path", "destination", "sha256", "license", "reviewStatus", "notes"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$" },
+        "path": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$" },
+        "destination": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "license": { "type": "string", "minLength": 2 },
+        "reviewStatus": { "enum": ["proposed", "reviewed"] },
+        "notes": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    },
+    "adaptation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "packageFileId", "status", "license", "upstreamCommit", "tracking", "evidence"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$" },
+        "packageFileId": { "type": "string" },
+        "status": { "enum": ["proposed", "reviewed", "blocked"] },
+        "license": { "type": "string", "minLength": 2 },
+        "upstreamCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "tracking": { "type": "string", "minLength": 1 },
+        "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "artifactTransaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "enabled", "artifactIds", "packageFileIds", "adaptationIds", "preserveData"],
+      "properties": {
+        "type": { "const": "artifact-transaction" },
+        "enabled": { "type": "boolean" },
+        "artifactIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "packageFileIds": { "type": "array", "items": { "type": "string" } },
+        "adaptationIds": { "type": "array", "items": { "type": "string" } },
+        "preserveData": { "const": true }
+      }
+    },
+    "environmentConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "enabled", "path", "values"],
+      "properties": {
+        "type": { "const": "environment-config" },
+        "enabled": { "type": "boolean" },
+        "path": { "type": "string", "minLength": 1 },
+        "values": {
+          "type": "object", "maxProperties": 128,
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "processGroupStart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "enabled", "group", "processes"],
+      "properties": {
+        "type": { "const": "process-group-start" },
+        "enabled": { "type": "boolean" },
+        "group": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "processes": {
+          "type": "array", "minItems": 1,
+          "items": { "$ref": "#/$defs/process" }
+        }
+      }
+    },
+    "process": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "enabled", "executable", "args", "cwd", "env"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "enabled": { "type": "boolean" },
+        "executable": { "type": "string", "minLength": 1 },
+        "args": { "type": "array", "items": { "type": "string" } },
+        "cwd": { "type": "string", "minLength": 1 },
+        "env": {
+          "type": "object", "maxProperties": 128,
+          "additionalProperties": { "$ref": "#/$defs/envValue" }
+        }
+      }
+    },
+    "envValue": {
+      "anyOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["secret"],
+          "properties": { "secret": { "type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$" } }
+        }
+      ]
+    },
+    "processGroupStop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "enabled", "group", "graceSeconds", "method"],
+      "properties": {
+        "type": { "const": "process-group-stop" },
+        "enabled": { "type": "boolean" },
+        "group": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "graceSeconds": { "type": "integer", "minimum": 1, "maximum": 300 },
+        "method": { "const": "starter-job-object" }
+      }
+    },
+    "httpJson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "enabled", "url", "timeoutMs", "maxResponseBytes", "expect"],
+      "properties": {
+        "type": { "const": "http-json" },
+        "enabled": { "type": "boolean" },
+        "url": { "type": "string", "format": "uri" },
+        "timeoutMs": { "type": "integer", "minimum": 100, "maximum": 120000 },
+        "maxResponseBytes": { "type": "integer", "minimum": 1, "maximum": 1048576 },
+        "expect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field", "equals"],
+          "properties": {
+            "field": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
+            "equals": {}
+          }
+        }
+      }
+    },
+    "removeProgram": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "enabled", "preserveData", "dataRemoval"],
+      "properties": {
+        "type": { "const": "remove-program" },
+        "enabled": { "type": "boolean" },
+        "preserveData": { "const": true },
+        "dataRemoval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["requiresExplicitConfirmation", "confirmationPhrase", "paths"],
+          "properties": {
+            "requiresExplicitConfirmation": { "const": true },
+            "confirmationPhrase": { "type": "string", "minLength": 8, "maxLength": 100 },
+            "paths": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+          }
+        }
+      }
+    },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "port", "host", "protocol", "required", "exposure", "notes"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "host": { "type": "string", "minLength": 1 },
+        "protocol": { "enum": ["tcp", "udp"] },
+        "required": { "type": "boolean" },
+        "exposure": { "enum": ["loopback", "lan", "public", "disabled"] },
+        "notes": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    },
+    "environmentVariable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "required", "secret", "description"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$" },
+        "value": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "required": { "type": "boolean" },
+        "secret": { "type": "boolean" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    },
+    "persistentLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "path", "preserveOnUninstall", "description"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "path": { "type": "string", "minLength": 1 },
+        "preserveOnUninstall": { "type": "boolean" },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "url", "kind"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" },
+        "kind": { "enum": ["local-ui", "health", "documentation", "atlas-link"] }
+      }
+    },
+    "reverseProxy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "configPackageFileId", "listenUrl", "upstreamUrl", "adminApi", "notes"],
+      "properties": {
+        "type": { "const": "caddy" },
+        "configPackageFileId": { "type": "string" },
+        "listenUrl": { "type": "string", "format": "uri" },
+        "upstreamUrl": { "type": "string", "format": "uri" },
+        "adminApi": { "const": false },
+        "notes": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

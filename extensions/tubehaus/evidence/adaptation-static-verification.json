@@ -1,0 +1,32 @@
+{
+  "format": "atlas-adaptation-verification-result-v1",
+  "checkedAt": "2026-12-19",
+  "verification": "static-hash-application-and-python-compilation-passed",
+  "source": {
+    "id": "tubehaus-source-v2-10-0",
+    "sha256": "2fe034b3a683a51f85e547f3fef66810d4524cae5a834105a24381659a39ada4",
+    "size": 13523213
+  },
+  "adaptation": {
+    "id": "native-windows-runtime-v2-10-0",
+    "status": "proposed",
+    "targets": [
+      {
+        "path": "tubehaus/server/parts/offline_save.py",
+        "before": "86da8d681f9482ee4eff326c3d6d93219e379e40d50af9e9242ac5a4a6d9cf18",
+        "after": "1ae6e6735afd07ed4be1ddd5f379024c4275aa3af35627834def8d3e15154b87",
+        "pythonCompilation": "passed"
+      },
+      {
+        "path": "tubehaus/server/parts/live_captions.py",
+        "before": "7c6dee3a55da5d37a7c5e15e22e8e37103bb53cdc5bc4004c64aae18a0f6d369",
+        "after": "3f37c5ccb26c9f052a3078ac20812bb84611258c2d7f7e10941aad849e89b911",
+        "pythonCompilation": "passed"
+      }
+    ]
+  },
+  "runtimeTested": false,
+  "windowsTested": false,
+  "installationPermissionGranted": false,
+  "note": "Applied only to a temporary extracted copy; temporary adapted sources were removed. This is not behavioral or Windows evidence."
+}

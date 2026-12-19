@@ -1,0 +1,204 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "demo-extension",
+  "name": "Demo Extension",
+  "description": "A fictional, blocked example showing the minimum manifest structure for extension authors.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "upstream": {
+    "project": "Example Project",
+    "url": "https://example.test/project",
+    "version": "1.0.0",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "status": "blocked",
+  "platforms": [
+    {
+      "os": "windows",
+      "architecture": "x64",
+      "versions": ["10", "11"],
+      "support": "blocked",
+      "verification": "blocked",
+      "evidence": ["https://example.test/evidence/windows-audit"],
+      "notes": "Fictional example only; no download or smoke test has been performed."
+    }
+  ],
+  "compatibility": {
+    "atlas": null,
+    "starter": null,
+    "evidence": [],
+    "notes": "No Atlas or Starter compatibility is claimed for this fictional example."
+  },
+  "dependencies": [
+    {
+      "id": "demo-runtime",
+      "name": "Demo Runtime",
+      "projectUrl": "https://example.test/project",
+      "version": "1.0.0",
+      "required": true,
+      "status": "blocked",
+      "features": ["demo"],
+      "artifacts": ["demo-runtime-windows-x64"],
+      "evidence": [],
+      "notes": "The example artifact is deliberately unverified and must not be installed."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "demo-runtime-windows-x64",
+      "dependencyId": "demo-runtime",
+      "version": "1.0.0",
+      "url": "https://example.test/demo-runtime.zip",
+      "allowedHosts": ["example.test"],
+      "sha256": null,
+      "size": null,
+      "format": "zip",
+      "destination": "runtime",
+      "stripComponents": 0,
+      "include": [],
+      "maxExtractedBytes": 1048576,
+      "platforms": ["windows-x64"],
+      "verification": {
+        "status": "unverified",
+        "method": null,
+        "checkedAt": null,
+        "evidence": []
+      }
+    }
+  ],
+  "packageFiles": [],
+  "adaptations": [],
+  "actions": {
+    "install": {
+      "type": "artifact-transaction",
+      "enabled": false,
+      "artifactIds": ["demo-runtime-windows-x64"],
+      "packageFileIds": [],
+      "adaptationIds": [],
+      "preserveData": true
+    },
+    "configure": {
+      "type": "environment-config",
+      "enabled": false,
+      "path": "${data}/config/environment.json",
+      "values": {
+        "DEMO_MODE": "${data}/mode"
+      }
+    },
+    "start": {
+      "type": "process-group-start",
+      "enabled": false,
+      "group": "demo-extension",
+      "processes": [
+        {
+          "id": "demo-server",
+          "enabled": false,
+          "executable": "${program}/runtime/demo.exe",
+          "args": ["--data", "${data}"],
+          "cwd": "${program}",
+          "env": {
+            "DEMO_MODE": "${data}/mode"
+          }
+        }
+      ]
+    },
+    "stop": {
+      "type": "process-group-stop",
+      "enabled": false,
+      "group": "demo-extension",
+      "graceSeconds": 15,
+      "method": "starter-job-object"
+    },
+    "healthCheck": {
+      "type": "http-json",
+      "enabled": false,
+      "url": "http://127.0.0.1:9999/health",
+      "timeoutMs": 5000,
+      "maxResponseBytes": 65536,
+      "expect": {
+        "field": "ok",
+        "equals": true
+      }
+    },
+    "update": {
+      "type": "artifact-transaction",
+      "enabled": false,
+      "artifactIds": ["demo-runtime-windows-x64"],
+      "packageFileIds": [],
+      "adaptationIds": [],
+      "preserveData": true
+    },
+    "uninstall": {
+      "type": "remove-program",
+      "enabled": false,
+      "preserveData": true,
+      "dataRemoval": {
+        "requiresExplicitConfirmation": true,
+        "confirmationPhrase": "DELETE DEMO DATA",
+        "paths": ["${data}", "${cache}", "${logs}"]
+      }
+    }
+  },
+  "ports": [
+    {
+      "name": "demo-http",
+      "port": 9999,
+      "host": "127.0.0.1",
+      "protocol": "tcp",
+      "required": true,
+      "exposure": "loopback",
+      "notes": "Fictional loopback-only demo port."
+    }
+  ],
+  "environment": {
+    "variables": [
+      {
+        "name": "DEMO_MODE",
+        "value": "${data}/mode",
+        "required": true,
+        "secret": false,
+        "description": "Fictional persistent mode directory."
+      }
+    ],
+    "secrets": []
+  },
+  "persistence": {
+    "programDataSeparation": true,
+    "preserveOnUninstall": true,
+    "locations": [
+      {
+        "name": "data",
+        "path": "${data}",
+        "preserveOnUninstall": true,
+        "description": "Fictional user data."
+      },
+      {
+        "name": "cache",
+        "path": "${cache}",
+        "preserveOnUninstall": true,
+        "description": "Fictional cache."
+      },
+      {
+        "name": "logs",
+        "path": "${logs}",
+        "preserveOnUninstall": true,
+        "description": "Fictional logs."
+      }
+    ],
+    "notes": "All fictional user state is preserved unless the exact phrase is supplied."
+  },
+  "security": {
+    "administratorRequired": false,
+    "shellCommandsAllowed": false,
+    "trustReview": {
+      "status": "proposed",
+      "reviewers": [],
+      "evidence": []
+    },
+    "notes": "Fictional example; shell commands are forbidden and installation is disabled."
+  },
+  "integration": {
+    "links": [],
+    "reverseProxy": null
+  }
+}

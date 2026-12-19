@@ -1,0 +1,24 @@
+# Python tooling and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Test and local runtime state; never commit downloads, credentials, or user data
+*.part
+*.tmp
+*.log
+.atlas-test/
+atlas-test-state/
+downloads/
+state/
+
+# OS files
+.DS_Store
+Thumbs.db
