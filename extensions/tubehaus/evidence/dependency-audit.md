@@ -1,6 +1,8 @@
 # Runtime and dependency audit
 
-Scope: exact TubeHaus tag `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`, bgutil tag `26475e9d3665b972c4aeb83b4dbaafcf64b88438` (`2.0.2`), and wheel metadata inspected on 2026-12-19.
+Scope: historical exact TubeHaus tag `010a16779ef8a928e3b957e5b1d2cf02e5d258ba` (`v2.10.0`), bgutil tag `26475e9d3665b972c4aeb83b4dbaafcf64b88438` (`2.0.2`), and wheel metadata inspected on 2026-12-19.
+
+**Current package delta:** package `0.3.0` instead selects unreleased server main commit `41edb3dcc8723c8ebaa6ec9a082024735a9e9be3` (upstream VERSION `2.10.0`, artifact version `2.10.0+main.41edb3d`), not the separate app-v3.0.0 desktop release. The 24-commit delta has 62 changed files with Git/GitHub rename detection, or 65 paths without it because of three Winget version-directory rename pairs. It changes server stream resume/read-ahead, handlers, limits, music, settings, SABR, web, and tests. The reduced-core adaptation now rejects nonzero `HT_READAHEAD`; helper artifacts remain unselected. The historical dependency findings below were not treated as a fresh Windows dependency verification for the new snapshot. Exact source byte/hash checks and Linux/hermetic/process-fixture tests passed; current-payload scoped Windows status is separate in `windows-ci-main-41edb3d.json`, and no real playback result is claimed.
 
 ## TubeHaus
 

@@ -1,15 +1,15 @@
 {
   "schemaVersion": "1.0.0",
-  "catalogVersion": 13,
-  "updatedAt": "2026-12-19T14:48:47Z",
+  "catalogVersion": 16,
+  "updatedAt": "2026-12-19T19:42:11Z",
   "extensions": [
     {
       "id": "tubehaus",
       "name": "TubeHaus Server (native Windows reduced core)",
-      "version": "0.2.2",
-      "description": "Installable reduced-core TubeHaus v2.10.0 server for per-user native Windows x64 use. The owner authorized an unverified opt-in without typed acknowledgement; Windows 10/11 support and independent review remain unverified and optional helpers stay disabled.",
+      "version": "0.3.0",
+      "description": "Installable reduced-core TubeHaus server main@41edb3d (unreleased; upstream VERSION 2.10.0) for per-user native Windows x64 use. The owner authorized an unverified opt-in without typed acknowledgement; Windows 10/11 support and independent review remain unverified and optional helpers stay disabled.",
       "manifest": "extensions/tubehaus/tubehaus.manifest.json",
-      "manifestSha256": "5d18a42c13fe7ebfdf6c4d48298270de37aefb100fc0e0ae6ca4317d170ff5e9",
+      "manifestSha256": "e9519ba56347e5db41f0a6d68b059a6f00a1307df62d052957585e120e25070b",
       "status": "installable",
       "platforms": [
         {

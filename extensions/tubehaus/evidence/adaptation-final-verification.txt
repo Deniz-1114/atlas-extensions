@@ -1,0 +1,281 @@
+----- reduced-core behavioral tests (exit 0) -----
+[stream] SABR FAIL RuntimeError('SABR is disabled') 0ms
+[saved] jNQXAC9IVRw kept 8B
+[sabr] no deno: SABR off
+[sabr] off
+test_absolute_file_gate_rejects_relative_missing_and_non_executable_paths (test_reduced_core.ReducedCoreTests.test_absolute_file_gate_rejects_relative_missing_and_non_executable_paths) ... ok
+test_caption_cache_remains_readable_but_stale_cache_cannot_spawn_yt_dlp (test_reduced_core.ReducedCoreTests.test_caption_cache_remains_readable_but_stale_cache_cannot_spawn_yt_dlp) ... ok
+test_default_configuration_is_direct_and_fail_closed (test_reduced_core.ReducedCoreTests.test_default_configuration_is_direct_and_fail_closed) ... ok
+test_disabled_caption_and_sabr_handlers_do_not_dispatch_helpers (test_reduced_core.ReducedCoreTests.test_disabled_caption_and_sabr_handlers_do_not_dispatch_helpers) ... ok
+test_download_cleanup_allows_canonical_short_name_aliases (test_reduced_core.ReducedCoreTests.test_download_cleanup_allows_canonical_short_name_aliases) ... ok
+test_download_cleanup_is_contained_and_gc_uses_it (test_reduced_core.ReducedCoreTests.test_download_cleanup_is_contained_and_gc_uses_it) ... ok
+test_download_cleanup_refuses_symlinks_without_touching_the_target (test_reduced_core.ReducedCoreTests.test_download_cleanup_refuses_symlinks_without_touching_the_target) ... ok
+test_download_cleanup_rejects_a_reparse_point_without_deleting_it (test_reduced_core.ReducedCoreTests.test_download_cleanup_rejects_a_reparse_point_without_deleting_it) ... ok
+test_ejs_and_yt_dlp_fallbacks_return_before_process_or_network (test_reduced_core.ReducedCoreTests.test_ejs_and_yt_dlp_fallbacks_return_before_process_or_network) ... ok
+test_enabled_ejs_uses_only_scoped_deno_permissions (test_reduced_core.ReducedCoreTests.test_enabled_ejs_uses_only_scoped_deno_permissions) ... ok
+test_live_caption_and_pull_workers_still_require_yt_dlp_when_sabr_is_available (test_reduced_core.ReducedCoreTests.test_live_caption_and_pull_workers_still_require_yt_dlp_when_sabr_is_available) ... ok
+test_live_routes_and_thread_entry_points_fail_before_work (test_reduced_core.ReducedCoreTests.test_live_routes_and_thread_entry_points_fail_before_work) ... ok
+test_main_closes_the_socket_when_serving_raises (test_reduced_core.ReducedCoreTests.test_main_closes_the_socket_when_serving_raises) ... ok
+test_main_starts_only_core_workers_and_closes_the_socket (test_reduced_core.ReducedCoreTests.test_main_starts_only_core_workers_and_closes_the_socket) ... ok
+test_offline_save_rejects_new_work_but_existing_job_can_be_kept (test_reduced_core.ReducedCoreTests.test_offline_save_rejects_new_work_but_existing_job_can_be_kept) ... ok
+test_overlong_admin_token_does_not_open_public_settings (test_reduced_core.ReducedCoreTests.test_overlong_admin_token_does_not_open_public_settings) ... ok
+test_preserved_config_auth_fallback_is_explicit_not_acceptance_evidence (test_reduced_core.ReducedCoreTests.test_preserved_config_auth_fallback_is_explicit_not_acceptance_evidence) ... ok
+test_public_config_without_admin_credential_locks_settings_and_save (test_reduced_core.ReducedCoreTests.test_public_config_without_admin_credential_locks_settings_and_save) ... ok
+test_sabr_flag_alone_cannot_launch_an_unconfigured_deno (test_reduced_core.ReducedCoreTests.test_sabr_flag_alone_cannot_launch_an_unconfigured_deno) ... ok
+test_sabr_loop_and_connections_do_no_work_while_disabled (test_reduced_core.ReducedCoreTests.test_sabr_loop_and_connections_do_no_work_while_disabled) ... ok
+test_unsafe_bind_and_invalid_sabr_configuration_are_rejected_at_import (test_reduced_core.ReducedCoreTests.test_unsafe_bind_and_invalid_sabr_configuration_are_rejected_at_import) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.510s
+
+OK
+
+----- native router protocol tests (exit 0) -----
+test_ambiguous_upstream_framing_is_rejected_or_normalized (test_native_router.NativeRouterTests.test_ambiguous_upstream_framing_is_rejected_or_normalized) ... ok
+test_authentication_json_cookie_and_html_redirect (test_native_router.NativeRouterTests.test_authentication_json_cookie_and_html_redirect) ... ok
+test_body_limit_and_chunked_requests_fail_before_upstream (test_native_router.NativeRouterTests.test_body_limit_and_chunked_requests_fail_before_upstream) ... ok
+test_configuration_rejects_unsafe_or_incomplete_values (test_native_router.NativeRouterTests.test_configuration_rejects_unsafe_or_incomplete_values) ... ok
+test_connection_nominated_and_server_headers_are_removed (test_native_router.NativeRouterTests.test_connection_nominated_and_server_headers_are_removed) ... ok
+test_duplicate_content_lengths_are_rejected (test_native_router.NativeRouterTests.test_duplicate_content_lengths_are_rejected) ... ok
+test_non_loopback_missing_and_duplicate_hosts_are_rejected_before_upstream (test_native_router.NativeRouterTests.test_non_loopback_missing_and_duplicate_hosts_are_rejected_before_upstream) ... ok
+test_page_accept_and_feed_api_routing (test_native_router.NativeRouterTests.test_page_accept_and_feed_api_routing) ... ok
+test_proxy_preserves_post_body_host_and_forwarding (test_native_router.NativeRouterTests.test_proxy_preserves_post_body_host_and_forwarding) ... ok
+test_range_and_connection_close_responses_are_streamed (test_native_router.NativeRouterTests.test_range_and_connection_close_responses_are_streamed) ... ok
+test_router_responses_with_unread_body_framing_close_the_connection (test_native_router.NativeRouterTests.test_router_responses_with_unread_body_framing_close_the_connection) ... ok
+test_static_names_reject_windows_aliases_and_alternate_data_streams (test_native_router.NativeRouterTests.test_static_names_reject_windows_aliases_and_alternate_data_streams) ... ok
+test_static_pages_assets_head_and_security_headers (test_native_router.NativeRouterTests.test_static_pages_assets_head_and_security_headers) ... ok
+test_static_symlink_is_rejected (test_native_router.NativeRouterTests.test_static_symlink_is_rejected) ... ok
+test_static_traversal_and_encoded_traversal_are_not_proxied (test_native_router.NativeRouterTests.test_static_traversal_and_encoded_traversal_are_not_proxied) ... ok
+test_unavailable_upstream_returns_502 (test_native_router.NativeRouterTests.test_unavailable_upstream_returns_502) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 13.066s
+
+OK
+
+----- staged router --check (exit 0) -----
+{"ok": true, "bind": "127.0.0.1", "port": 8086, "upstream": "http://127.0.0.1:3010"}
+
+{
+  "ok": true,
+  "verification": "static-staging-hermetic-tests-and-real-process-smoke-passed",
+  "source": {
+    "id": "tubehaus-source-main-41edb3d",
+    "sha256": "8251b2ff8b080513de93f9b8f289f4ae6652f6f1b406331f5e495f70d85b0d98",
+    "size": 13575992
+  },
+  "pythonSource": null,
+  "manifestSha256": "e9519ba56347e5db41f0a6d68b059a6f00a1307df62d052957585e120e25070b",
+  "packageFiles": [
+    {
+      "id": "tubehaus-agpl-license",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    {
+      "id": "native-windows-adaptation",
+      "sha256": "89cbd130c35e05b611ff8261c86dd9e590c5ba86049df167b6e431a1c289a815"
+    },
+    {
+      "id": "native-loopback-router",
+      "sha256": "08d712a87671cbb1cbd023d3edf5988f58c7873c1401b2edcf5baa19eb30aa99"
+    }
+  ],
+  "adaptations": [
+    {
+      "id": "native-windows-runtime-main-41edb3d",
+      "status": "proposed",
+      "targets": [
+        {
+          "path": "tubehaus/server/parts/base.py",
+          "before": "6548d10b8474d34c45c2a8319abb9ff158925ba54374144a0e71d4b0dac54f86",
+          "after": "3b85927580fc5ceb1644705a77d6c2378b5de15ce5902f91c9df77809bd227d7",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/offline_save.py",
+          "before": "86da8d681f9482ee4eff326c3d6d93219e379e40d50af9e9242ac5a4a6d9cf18",
+          "after": "aca422d6a36a524e8c3100eb1de5b03f00066c5b62318b9bcce9cfeddbe33a24",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/saved.py",
+          "before": "bcd4e0e294ce36c9567139da9d6939eada0553ad7567ca8453c74157e2c1f69d",
+          "after": "bc4215636a3296ac7a8be0051936c83e87e10c87ef82b36b8943e5a2da571c47",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/live_captions.py",
+          "before": "7c6dee3a55da5d37a7c5e15e22e8e37103bb53cdc5bc4004c64aae18a0f6d369",
+          "after": "d349f019df563bf5a797ddeacf467029fb394bc28ce34b279fc1e7798a2a484a",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/captions_ytdlp.py",
+          "before": "d84cb1ee47d9e0b6c366b02faa8ab8fcd6d39b179eff650cd2369ed1222ffac8",
+          "after": "ba95fb7e00c1f8bc964028b768fe4e8480b7ec46525aacc5cb8fbbe8602e4cce",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/engine_tv.py",
+          "before": "57fbd06a6f0e3c59d28b696b6ac044b9aa238bc07bbf841b6ea8f121bcd81cc9",
+          "after": "a91ed7001c28a303ce1d9ec5e5dd943a8adb4749dc7d958404fe403ec28af25b",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/engine_video.py",
+          "before": "1799a4b7f65aca1c6e5b25934955b3a7ff71274b1721c255826a013457df97fc",
+          "after": "8d3a3e61a027ee0768be2b7a877b31da51e5b905de49d172cf63832c65fe02c4",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/googlevideo.py",
+          "before": "cb8a9f4943d8ccb01a3e3e15401a8af5526f61bfd4eb2ee72cdcae51fed1e36d",
+          "after": "f7a16464c2ccf10c932119e9fcffbcf7854bd82cd954f90fd8d6d9f90aac449d",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/warp.py",
+          "before": "d3cbf27f2dad56e8f9782b2eb1ca4818845f796e80f0cb211b49076a64729138",
+          "after": "58ef5609c3e7c1126afe5b5b4da2cc26ff09008bde99f850d8e55087b6ce0680",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/tubehaus_server.py",
+          "before": "1ce7b264461d71678dda0c0b7a6f21be60295c610b45826f43fb787b3c6e71e1",
+          "after": "4d10cbd8fb768f43d455857de52ac6f7240e556f9140b5730ac878626d95c988",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/handler.py",
+          "before": "1e1519026fb6192b2ec8ecf95b446178a2b79912113c292963b1a062404d4ce5",
+          "after": "094b615344ab9b4bb02eb607c8eec2e6629ff29bd6964b55a49966eaf6bdfd62",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/live_pull.py",
+          "before": "36e455f990a66141ddfaa3e946652c7bd1e49cbfcbd9ae4e72f1b289a1aed9ec",
+          "after": "655763e9e6e36cf7932c5554195b5b71191ef1d5c85554b1f9a4d5189f8b3afa",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/autosave.py",
+          "before": "f768c7e3af666c50ab18ebe4d0120d992e6b013a7799e5b59e769d7e783ec8d9",
+          "after": "b4b77ccef588aede8e0aa6be7a23b7d4bdbd66e439cab8fd718b6eca75c4e943",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/limits.py",
+          "before": "e2b3338c6f386985dfa74d6e3e83600a626e7edcf244eb63eb8dd04a0c458683",
+          "after": "8890c7a6d0b11c1b5e65190913b936fd83c8d620ccf9d79d9276cb025e4b42e5",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/doctor.py",
+          "before": "7b0875478cb46f3bbfe7639e302d1fe7617df08140981626d68cc26b5e9fbc05",
+          "after": "179730ea9169c029b71e12da67e965b7ad6373f48741c6c6c83a07086e13047f",
+          "pythonCompilation": "passed"
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "reducedCoreTests": {
+      "exit": 0,
+      "outputLines": 30,
+      "testsRun": 21
+    },
+    "routerTests": {
+      "exit": 0,
+      "outputLines": 21,
+      "testsRun": 16
+    },
+    "loopbackIntegration": {
+      "checks": {
+        "healthThroughRouter": "passed",
+        "pinnedIndexAndCookieAuthCheck": "passed",
+        "pinnedStaticAsset": "passed",
+        "htmlPageRoutingOnly": "passed",
+        "disabledLiveRoute": "passed",
+        "disabledOfflineSaveRoute": "passed",
+        "stagedRouterConfiguration": "passed"
+      },
+      "search": "not-run",
+      "playback": "not-run",
+      "restart": "not-run",
+      "update": "not-run",
+      "uninstall": "not-run",
+      "cleanMachine": false,
+      "nativeWindows": false
+    },
+    "processSmoke": {
+      "checks": {
+        "directUpstreamHealth": "passed",
+        "routerHealth": "passed",
+        "disabledFeatureHealth": "passed",
+        "webIndex": "passed",
+        "webStaticAsset": "passed",
+        "disabledLiveRoute": "passed",
+        "disabledOfflineSaveRoute": "passed",
+        "processRestartHealth": "passed",
+        "preservedConfigAuthMode": "passed",
+        "preservedConfigPersonalRouteRequiresSignIn": "passed"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "configuration": "clean-state",
+          "health": true,
+          "stop": {
+            "native-router": {
+              "returnCode": -15
+            },
+            "tubehaus-server": {
+              "returnCode": -15
+            }
+          }
+        },
+        {
+          "attempt": 2,
+          "configuration": "preserved-config-fixture",
+          "health": true,
+          "stop": {
+            "native-router": {
+              "returnCode": -15
+            },
+            "tubehaus-server": {
+              "returnCode": -15
+            }
+          }
+        }
+      ],
+      "runtimeSource": "ci-external-python",
+      "runtime": {
+        "version": "3.11.2",
+        "openssl": "OpenSSL 3.0.20 7 Apr 2026",
+        "sqlite": "3.40.1"
+      },
+      "embeddedRuntimeTested": false,
+      "nativeWindows": false,
+      "windowsVersion": null,
+      "manifestStatus": "installable",
+      "disabledProcessesLaunchedForSmoke": [],
+      "search": "not-run",
+      "playback": "not-run",
+      "update": "not-run",
+      "uninstall": "not-run",
+      "gracefulStop": "not-run",
+      "stopMethod": "test-harness terminate with kill fallback",
+      "starterJobObjectTested": false,
+      "cleanMachine": false,
+      "persistedConfigurationAcceptance": "not-run",
+      "installationPermissionGranted": false,
+      "note": "Real OS processes were launched from temporary manual staging. The second attempt uses a non-secret preserved-config fixture; this is not CLI installation, a newer-version migration, Starter Job Object supervision, real search/playback, or clean Windows 10/11 acceptance."
+    }
+  },
+  "runtimeTested": true,
+  "processSmokeTested": true,
+  "windowsTested": false,
+  "cleanWindowsAcceptanceTested": false,
+  "installationPermissionGranted": false,
+  "note": "Temporary adapted sources were removed. Process smoke is not CLI installation, Starter supervision, real search/playback, independent review, or clean Windows 10/11 acceptance."
+}

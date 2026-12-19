@@ -1,6 +1,8 @@
 # Test evidence
 
-Target: TubeHaus `v2.10.0`, commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`; audit date 2026-12-19. Execution is on Linux/Python 3.11 unless explicitly identified as Windows CI. None is clean Windows 10/11 acceptance. Later current results are summarized in `../../../final-report.md` and `windows-ci-install-run.json`; the detailed runs below retain their original scope.
+Historical target below: TubeHaus `v2.10.0`, commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`; audit date 2026-12-19. Execution is on Linux/Python 3.11 unless explicitly identified as Windows CI. None is clean Windows 10/11 acceptance.
+
+**Current package addendum:** package `0.3.0` selects unreleased server main `41edb3dcc8723c8ebaa6ec9a082024735a9e9be3` (upstream VERSION `2.10.0`), not app-v3.0.0. Final local Linux results are **110/110 repository tests**, 15/15 static targets compiled, 21/21 reduced-core tests, 16/16 router tests, 7/7 loopback checks, and 10/10 real-process checks; the combined receipt matches manifest SHA-256 `e9519ba56347e5db41f0a6d68b059a6f00a1307df62d052957585e120e25070b`, catalog version 16. The two process attempts cover clean state and a non-secret preserved-config fixture on external Linux Python, not Windows or migration acceptance. No current main-snapshot 447-test run, real search/playback, or clean-machine acceptance ran. Current-payload scoped Windows CI is recorded separately in `windows-ci-main-41edb3d.json`, initially `not-run`; historical package `0.2.2` results are not transferred. The detailed runs below retain their original historical scope unless explicitly identified as the final addendum. See `../../../final-report.md`, `adaptation-final-verification.json`, `adaptation-final-verification.txt`, `repository-tests-final.txt`, `main-41edb3d-semantic-audit.md`, and `windows-smoke-not-run.json`.
 
 ## Historical Atlas repository checks before the unverified opt-in
 
@@ -10,9 +12,9 @@ Target: TubeHaus `v2.10.0`, commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`; a
 - Installed-CLI install and health probes: each exited 1 with `EXTENSION_NOT_INSTALLABLE`; no program/data/cache/log root was created. These are negative gate tests, not support evidence.
 - At that historical run, offline artifact recomputation/defensive extraction passed for four verified payloads and explicitly skipped five candidates; CPython had not yet been verified. Current status is in `artifact-verification.md`.
 
-## Promoted adaptation and router verification
+## Historical promoted adaptation and router verification (exact tag)
 
-`scripts/verify_tubehaus_adaptation.py --source <exact-pinned.zip> --runtime-tests` applied the workspace proposal to a fresh temporary extraction and passed:
+At the historical v2.10.0 proposal stage, `scripts/verify_tubehaus_adaptation.py --source <exact-pinned.zip> --runtime-tests` applied the then-current workspace proposal to a fresh temporary extraction and passed:
 
 | Check | Result | Scope |
 |---|---|---|
@@ -22,7 +24,7 @@ Target: TubeHaus `v2.10.0`, commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`; a
 | Router protocol tests | **16 run, 16 passed** | Includes Host, auth, framing, body limits, static containment, Windows names, and raw connection-desynchronization regressions. |
 | Loopback integration | Seven checks passed | Health, pinned index/auth, static asset, HTML routing only, disabled live route, disabled offline route, staged router configuration. |
 
-Machine-readable results, including exact manifest/package digests at that run, are in `adaptation-static-verification.json` and `adaptation-runtime-verification.json`. Temporary adapted sources were removed. That historical runtime JSON explicitly recorded search, real playback, restart, update, uninstall, native Windows, and clean-machine acceptance as `not-run`/`false`; later scoped Windows CI is recorded separately and does not rewrite this earlier result.
+Machine-readable results, including exact manifest/package digests at each run, are retained in `adaptation-static-verification.json` and `adaptation-runtime-verification.json`. Those files were later overwritten with **earlier partial main-snapshot receipts at manifest `443b5d17…`**, not the final `e9519ba…` receipt; the table above still preserves the older v2.10.0 result. `adaptation-process-smoke-verification.json` is likewise an earlier partial main-snapshot receipt. The final combined result is `adaptation-final-verification.json`, with raw output in `adaptation-final-verification.txt`. Temporary adapted sources were removed. Earlier runtime JSON explicitly recorded search, real playback, restart, update, uninstall, native Windows, and clean-machine acceptance as `not-run`/`false`; later scoped Windows CI is recorded separately and does not rewrite those earlier results.
 
 ## Exact-tag and adapted 447-test suites
 
@@ -38,10 +40,10 @@ Both adapted and control runs emitted pre-existing `ResourceWarning`s from upstr
 
 ## Current not-run boundaries
 
-- No clean Windows 10/11 TubeHaus acceptance. Scoped real `windows-latest` CI did execute the actual installer, server/router startup, health, Job Object smoke stop, uninstall, and data-preservation sentinel; see `windows-ci-install-run.json`.
-- No real search, video metadata/playback/range acceptance, newer-version migration, SSL certificate validation, or real Starter integration. Scoped CI covered same-manifest update/restart, corrupt-update checksum refusal with prior bytes preserved, uninstall, and data preservation; separate fault-injection tests cover swap rollback.
+- No clean Windows 10/11 TubeHaus acceptance. Scoped real `windows-latest` CI did execute the actual installer, historical v2.10.0 server/router startup, health, Job Object smoke stop, uninstall, and data-preservation sentinel only for historical package `0.2.2`; see `windows-ci-install-run.json`, which is marked not applicable to the current package. Current-payload scoped execution, if any, is recorded only in `windows-ci-main-41edb3d.json` and does not change the clean-machine result.
+- No real search, video metadata/playback/range acceptance, newer-version migration, SSL certificate validation, or real Starter integration. Historical scoped CI covered same-manifest update/restart, corrupt-update checksum refusal with prior bytes preserved, uninstall, and data preservation; separate fault-injection tests cover synthetic swap rollback. Those historical results do not transfer to package `0.3.0`; the local preserved-config process fixture is not newer-version migration acceptance.
 - No real Deno/SABR/BotGuard, EJS, FFmpeg, whisper.cpp/model, bgutil token-generation, or Caddy integration. `/bin/true` stand-ins in the upstream regression command are not helper evidence.
 - No JavaScript test suite and no independent security review.
 - No payload-derived verification for Deno, FFmpeg, yt-dlp.exe, or Caddy. CPython was verified later; see `artifact-verification.md`.
 
-The original blocked/inert result above is historical. TubeHaus now has an owner-authorized, exact-acknowledgement unverified opt-in; these results still do not satisfy clean-target platform verification, independent review, or `supported` status.
+The original blocked/inert result above is historical. TubeHaus package `0.3.0` now has an owner-authorized no-typed-acknowledgement unverified opt-in, freshly retained for main `41edb3d`; these results still do not satisfy clean-target platform verification, independent review, fresh Windows evidence, or `supported` status.

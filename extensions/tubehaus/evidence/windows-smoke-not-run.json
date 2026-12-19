@@ -1,7 +1,10 @@
 {
   "extensionId": "tubehaus",
   "platform": "windows-x64",
-  "windowsVersions": ["10", "11"],
+  "windowsVersions": [
+    "10",
+    "11"
+  ],
   "status": "not-run",
   "passed": false,
   "cleanMachine": false,
@@ -9,15 +12,24 @@
   "completedAt": null,
   "tester": null,
   "evidence": [],
-  "relatedScopedCiEvidence": "windows-ci-install-run.json",
+  "relatedScopedCiEvidence": [
+    "windows-ci-install-run.json",
+    "windows-ci-main-41edb3d.json"
+  ],
   "blockers": [
+    "No clean Windows 10 or Windows 11 acceptance has completed for package 0.3.0 / main-41edb3d. Any current-payload windows-latest result is separate in windows-ci-main-41edb3d.json; the package 0.2.2 CI pass is historical and is not transferred.",
     "No clean Windows 10 or Windows 11 machine acceptance has completed; GitHub windows-latest CI is separate scoped evidence, not either exact target.",
     "Independent source, router, artifact, adaptation, and security reviews remain incomplete with zero recorded trust reviewers.",
     "Real direct-egress search, metadata, playback/range requests, routing/authentication acceptance, and persistent library behavior have not been accepted on clean Windows 10/11.",
-    "Newer-version migration, clean Windows update/rollback acceptance, SSL certificate validation, clean restart acceptance, and real Starter integration remain not-run; scoped CI covered same-manifest update/restart, corrupt-update checksum refusal with prior bytes preserved, install, Job Object smoke, uninstall, and a data-preservation sentinel, while separate fault-injection tests cover swap rollback.",
+    "Newer-version migration, clean Windows update/rollback acceptance, SSL certificate validation, clean restart acceptance, and real Starter integration remain not-run; historical package 0.2.2 scoped CI covered same-manifest update/restart, corrupt-update checksum refusal with prior bytes preserved, install, Job Object smoke, uninstall, and a data-preservation sentinel, while separate fault-injection tests cover synthetic swap rollback. Current-payload scoped CI is separate in windows-ci-main-41edb3d.json.",
     "Upstream SABR/BotGuard broad privileges, browser cleanup, FFmpeg/whisper/bgutil/yt-dlp/Deno/Caddy behavior, and other optional-helper risks remain excluded or unresolved.",
     "The owner-authorized unverified opt-in does not satisfy clean-machine or two-review requirements and does not promote support status."
   ],
   "procedure": "docs/smoke-tests/windows-clean-machine.md",
-  "note": "This file intentionally records clean Windows 10/11 acceptance as NOT RUN. Real Windows CI execution is recorded separately and must not be represented as a passed clean-machine smoke test."
+  "note": "This file records clean Windows 10/11 acceptance as NOT RUN. Its currentPayloadWindowsExecution field mirrors the current-payload scoped CI receipt, initially not-run; it must not be inferred from historical package 0.2.2 evidence. GitHub windows-latest is not a clean Windows 10 or 11 target and cannot change the top-level clean-machine status by itself.",
+  "packageVersion": "0.3.0",
+  "upstreamCommit": "41edb3dcc8723c8ebaa6ec9a082024735a9e9be3",
+  "sourceArtifactId": "tubehaus-source-main-41edb3d",
+  "currentPayloadWindowsExecution": "not-run",
+  "historicalCiResultTransferred": false
 }
