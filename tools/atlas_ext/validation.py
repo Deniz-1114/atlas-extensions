@@ -162,8 +162,14 @@ def validate_manifest(
         if platform["verification"] == "not-run" and platform["evidence"]:
             # Evidence of a not-run audit is useful, so this is intentionally allowed.
             pass
-    if manifest["status"] == "installable" and not any(p["support"] == "supported" and p["verification"] == "passed" for p in manifest["platforms"]):
-        issues.append("status: installable requires at least one supported platform with passed evidence")
+    unverified_policy = manifest.get("unverifiedInstallation")
+    allows_unverified = bool(unverified_policy and unverified_policy.get("enabled") is True)
+    if manifest["status"] == "installable" and not allows_unverified and not any(
+        p["support"] == "supported" and p["verification"] == "passed" for p in manifest["platforms"]
+    ):
+        issues.append("status: installable requires passed platform evidence or an explicit unverified-installation policy")
+    if manifest["status"] != "installable" and allows_unverified:
+        issues.append("unverifiedInstallation: policy requires installable status")
 
     _https_url(manifest["upstream"]["url"], issues, "upstream.url")
     compatibility = manifest["compatibility"]
@@ -411,8 +417,8 @@ def validate_manifest(
     _evidence(review["evidence"], manifest_path, issues, "security.trustReview", check_local_files, required=review["status"] == "reviewed")
     if review["status"] == "reviewed" and len(review["reviewers"]) < 2:
         issues.append("security.trustReview: reviewed status requires at least two reviewers")
-    if manifest["status"] == "installable" and review["status"] != "reviewed":
-        issues.append("security.trustReview: installable manifest requires reviewed status")
+    if manifest["status"] == "installable" and not allows_unverified and review["status"] != "reviewed":
+        issues.append("security.trustReview: installable manifest without an unverified policy requires reviewed status")
 
     for link in manifest["integration"]["links"]:
         if link["kind"] == "documentation":
@@ -434,8 +440,10 @@ def validate_manifest(
             except ValueError:
                 pass
 
-    # Run the same gate used by installation after structural/reference checks.
-    if not issues and manifest["status"] == "installable":
+    # Fully verified targets run the same gate used by installation. An
+    # unverified policy is checked structurally here and requires the user's
+    # exact acknowledgement when an actual install/run command is invoked.
+    if not issues and manifest["status"] == "installable" and not allows_unverified:
         for platform in manifest["platforms"]:
             if platform["support"] == "supported":
                 try:

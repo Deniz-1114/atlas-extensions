@@ -10,7 +10,7 @@ from atlas_ext.actions import assert_installable, plan_start, plan_stop, render_
 from atlas_ext.config import environment_config_bytes, render_configuration
 from atlas_ext.errors import AtlasExtensionError
 from atlas_ext.paths import validate_roots
-from tests.support import installable_example, load_example, make_roots
+from tests.support import installable_example, load_example, make_roots, unverified_example
 
 
 class ActionAndConfigTests(unittest.TestCase):
@@ -25,6 +25,38 @@ class ActionAndConfigTests(unittest.TestCase):
         assert_installable(manifest, "windows", "x64")
         with self.assertRaises(AtlasExtensionError):
             assert_installable(manifest, "linux", "x64")
+
+    def test_unverified_install_requires_exact_acknowledgement(self) -> None:
+        manifest = unverified_example()
+        for phrase in (None, "wrong"):
+            with self.subTest(phrase=phrase), self.assertRaises(AtlasExtensionError) as caught:
+                assert_installable(manifest, "windows", "x64", unverified_confirmation=phrase)
+            self.assertEqual(caught.exception.code, "UNVERIFIED_INSTALLATION_ACKNOWLEDGEMENT_REQUIRED")
+        assert_installable(
+            manifest, "windows", "x64",
+            unverified_confirmation="INSTALL SYNTHETIC UNVERIFIED",
+        )
+
+    def test_unverified_acknowledgement_never_bypasses_artifact_hashes(self) -> None:
+        manifest = unverified_example()
+        manifest["artifacts"][0]["verification"].update(status="publisher-reported", method="publisher-metadata")
+        with self.assertRaises(AtlasExtensionError) as caught:
+            assert_installable(
+                manifest, "windows", "x64",
+                unverified_confirmation="INSTALL SYNTHETIC UNVERIFIED",
+            )
+        self.assertEqual(caught.exception.code, "ARTIFACT_NOT_VERIFIED")
+
+    def test_blocked_or_failed_platform_cannot_use_unverified_acknowledgement(self) -> None:
+        for support, verification in (("blocked", "blocked"), ("unverified", "failed")):
+            manifest = unverified_example()
+            manifest["platforms"][0].update(support=support, verification=verification)
+            with self.subTest(support=support, verification=verification), self.assertRaises(AtlasExtensionError) as caught:
+                assert_installable(
+                    manifest, "windows", "x64",
+                    unverified_confirmation="INSTALL SYNTHETIC UNVERIFIED",
+                )
+            self.assertEqual(caught.exception.code, "PLATFORM_NOT_VERIFIED")
 
     def test_publisher_hash_does_not_pass_install_gate(self) -> None:
         manifest = installable_example()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import os
 import re
 from pathlib import Path
@@ -17,8 +18,19 @@ def platform_key(os_name: str, architecture: str) -> str:
     return f"{os_name}-{architecture}"
 
 
-def assert_installable(manifest: Mapping[str, Any], os_name: str, architecture: str) -> None:
-    """Fail closed unless this exact target has review and smoke evidence."""
+def assert_installable(
+    manifest: Mapping[str, Any],
+    os_name: str,
+    architecture: str,
+    *,
+    unverified_confirmation: str | None = None,
+) -> None:
+    """Enforce artifact/lifecycle gates and explicit unverified-install consent.
+
+    Fully reviewed/supported targets need no acknowledgement. An explicitly
+    declared unverified target can be installed only with its exact phrase; this
+    never promotes its support status or bypasses payload verification.
+    """
     if manifest.get("status") != "installable":
         fail(
             "EXTENSION_NOT_INSTALLABLE",
@@ -33,15 +45,42 @@ def assert_installable(manifest: Mapping[str, Any], os_name: str, architecture: 
     )
     if platform is None:
         fail("PLATFORM_UNSUPPORTED", "Extension does not declare this OS/architecture", platform=key)
-    if platform["support"] != "supported" or platform["verification"] != "passed" or not platform["evidence"]:
-        fail(
-            "PLATFORM_NOT_VERIFIED",
-            "Target platform lacks a passed, evidenced smoke test",
-            platform=key, support=platform["support"], verification=platform["verification"],
-        )
     security = manifest["security"]
-    if security["shellCommandsAllowed"] or security["trustReview"]["status"] != "reviewed" or len(security["trustReview"]["reviewers"]) < 2:
-        fail("REVIEW_REQUIRED", "Installation requires a completed trust review by at least two reviewers")
+    if security["shellCommandsAllowed"]:
+        fail("REVIEW_REQUIRED", "Catalog-supplied shell commands are forbidden")
+    platform_verified = (
+        platform["support"] == "supported"
+        and platform["verification"] == "passed"
+        and bool(platform["evidence"])
+    )
+    review = security["trustReview"]
+    reviewed = review["status"] == "reviewed" and len(review["reviewers"]) >= 2
+    unverified_mode = not (platform_verified and reviewed)
+    if unverified_mode:
+        if platform["support"] == "blocked" or platform["verification"] in {"blocked", "failed"}:
+            fail(
+                "PLATFORM_NOT_VERIFIED",
+                "Blocked or failed targets cannot use unverified installation",
+                platform=key, support=platform["support"], verification=platform["verification"],
+            )
+        policy = manifest.get("unverifiedInstallation")
+        if not policy or policy.get("enabled") is not True:
+            fail(
+                "PLATFORM_NOT_VERIFIED",
+                "Target lacks passed evidence/review and declares no unverified-installation policy",
+                platform=key, support=platform["support"], verification=platform["verification"],
+            )
+        expected = str(policy.get("confirmationPhrase", ""))
+        if not unverified_confirmation or not hmac.compare_digest(unverified_confirmation, expected):
+            fail(
+                "UNVERIFIED_INSTALLATION_ACKNOWLEDGEMENT_REQUIRED",
+                "Exact typed acknowledgement is required; support and review remain unverified",
+                platform=key,
+                support=platform["support"],
+                verification=platform["verification"],
+                trustReview=review["status"],
+                requiredPhrase=expected,
+            )
     compatibility = manifest["compatibility"]
     if (compatibility["atlas"] is not None or compatibility["starter"] is not None) and not compatibility["evidence"]:
         fail("COMPATIBILITY_EVIDENCE_REQUIRED", "Compatibility claims require evidence")
@@ -66,7 +105,7 @@ def assert_installable(manifest: Mapping[str, Any], os_name: str, architecture: 
             fail("LIFECYCLE_DISABLED", "A mandatory lifecycle action is disabled", action=name)
     for transaction_name in ("install", "update"):
         transaction = actions[transaction_name]
-        _check_transaction(manifest, transaction, transaction_name, key)
+        _check_transaction(manifest, transaction, transaction_name, key, allow_unreviewed=unverified_mode)
         check_required_artifacts(manifest, key, transaction)
     if not any(process["enabled"] for process in actions["start"]["processes"]):
         fail("LIFECYCLE_DISABLED", "No start process is enabled", action="start")
@@ -101,7 +140,8 @@ def check_required_artifacts(
 
 
 def _check_transaction(
-    manifest: Mapping[str, Any], transaction: Mapping[str, Any], action_name: str, target: str
+    manifest: Mapping[str, Any], transaction: Mapping[str, Any], action_name: str, target: str,
+    *, allow_unreviewed: bool = False,
 ) -> None:
     artifacts = {item["id"]: item for item in manifest["artifacts"]}
     packages = {item["id"]: item for item in manifest["packageFiles"]}
@@ -118,11 +158,11 @@ def _check_transaction(
                 action=action_name, artifact=artifact_id, status=verification["status"],
             )
     for package_id in transaction["packageFileIds"]:
-        if packages[package_id]["reviewStatus"] != "reviewed":
+        if packages[package_id]["reviewStatus"] != "reviewed" and not allow_unreviewed:
             fail("REVIEW_REQUIRED", "An enabled transaction contains an unreviewed package file", packageFile=package_id)
     for adaptation_id in transaction["adaptationIds"]:
         adaptation = adaptations[adaptation_id]
-        if adaptation["status"] != "reviewed" or not adaptation["evidence"]:
+        if (adaptation["status"] != "reviewed" or not adaptation["evidence"]) and not allow_unreviewed:
             fail("REVIEW_REQUIRED", "An enabled transaction contains an unreviewed adaptation", adaptation=adaptation_id)
 
 
@@ -199,8 +239,9 @@ def plan_start(
     architecture: str,
     secrets: Mapping[str, str] | None = None,
     allow_unresolved_secrets: bool = False,
+    unverified_confirmation: str | None = None,
 ) -> list[dict[str, Any]]:
-    assert_installable(manifest, os_name, architecture)
+    assert_installable(manifest, os_name, architecture, unverified_confirmation=unverified_confirmation)
     action = manifest["actions"]["start"]
     return [
         render_process_action(
@@ -211,9 +252,12 @@ def plan_start(
     ]
 
 
-def plan_stop(manifest: Mapping[str, Any], *, os_name: str, architecture: str) -> dict[str, Any]:
+def plan_stop(
+    manifest: Mapping[str, Any], *, os_name: str, architecture: str,
+    unverified_confirmation: str | None = None,
+) -> dict[str, Any]:
     """Return a stop descriptor. The Starter maps the group to its own Job Object."""
-    assert_installable(manifest, os_name, architecture)
+    assert_installable(manifest, os_name, architecture, unverified_confirmation=unverified_confirmation)
     action = manifest["actions"]["stop"]
     return {
         "group": action["group"],

@@ -1,22 +1,22 @@
 {
   "schemaVersion": "1.0.0",
-  "catalogVersion": 8,
-  "updatedAt": "2026-12-19T11:34:33Z",
+  "catalogVersion": 9,
+  "updatedAt": "2026-12-19T11:39:06Z",
   "extensions": [
     {
       "id": "tubehaus",
-      "name": "TubeHaus Server (native Windows audit)",
-      "version": "0.1.0",
-      "description": "Blocked declarative audit package for the TubeHaus v2.10.0 server on native Windows 10/11 x64. It is not installable and must not be replaced with Docker, WSL2, or WARP.",
+      "name": "TubeHaus Server (native Windows reduced core)",
+      "version": "0.2.0",
+      "description": "Installable reduced-core TubeHaus v2.10.0 server for per-user native Windows x64 use. Explicit acknowledgement is required because Windows 10/11 support and independent review remain unverified; optional helpers stay disabled.",
       "manifest": "extensions/tubehaus/tubehaus.manifest.json",
-      "manifestSha256": "b8590d30254dc3b4ff254b58d6fb33ef1e9f0484f13e5ba08ac147b35a12a514",
-      "status": "blocked",
+      "manifestSha256": "3075ddbbac89486051903716a5f38365c5053b0d5270f1760e6f36ff72babb9b",
+      "status": "installable",
       "platforms": [
         {
           "os": "windows",
           "architecture": "x64",
-          "support": "blocked",
-          "verification": "blocked"
+          "support": "unverified",
+          "verification": "not-run"
         }
       ],
       "projectUrl": "https://github.com/biolend83/tubehaus"
