@@ -77,7 +77,7 @@ def _reduced_environment(state: Path) -> Iterator[dict[str, str]]:
         "HT_STATE": str(state),
         "HT_BIND": "127.0.0.1",
         "HT_PORT": "0",
-        "HT_PUBLIC_URL": "http://127.0.0.1:8080",
+        "HT_PUBLIC_URL": "http://127.0.0.1:8086",
         "HT_YT_PROXY": "",
         "HT_WARP": "0",
         "HT_WARP_ROTATE": "0",
@@ -180,7 +180,7 @@ def _loopback_integration(adapted_root: Path, staged_router: Path, state: Path) 
                 "ATLAS_ROUTER_WEB_ROOT": str(adapted_root / "web"),
                 "ATLAS_ROUTER_UPSTREAM": "http://127.0.0.1:3010",
                 "ATLAS_ROUTER_BIND": "127.0.0.1",
-                "ATLAS_ROUTER_PORT": "8080",
+                "ATLAS_ROUTER_PORT": "8086",
                 "TUBEHAUS_AUTH": "auto",
             }
             config_result = subprocess.run(

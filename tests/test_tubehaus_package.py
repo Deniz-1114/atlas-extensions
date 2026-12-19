@@ -121,8 +121,13 @@ class TubeHausPackageTests(unittest.TestCase):
         for name in ("HT_YTDLP_ENABLED", "HT_OFFLINE_SAVE", "HT_AUTO_SAVE", "HT_LIVE_CAPTIONS", "HT_EJS"):
             self.assertEqual(values[name], "0", name)
         self.assertEqual(values["ATLAS_ROUTER_BIND"], "127.0.0.1")
+        self.assertEqual(values["ATLAS_ROUTER_PORT"], "8086")
         self.assertEqual(values["ATLAS_ROUTER_UPSTREAM"], "http://127.0.0.1:3010")
-        self.assertEqual(self.manifest["actions"]["healthCheck"]["url"], "http://127.0.0.1:8080/api/p/health")
+        self.assertEqual(values["HT_PUBLIC_URL"], "http://127.0.0.1:8086")
+        self.assertEqual(self.manifest["actions"]["healthCheck"]["url"], "http://127.0.0.1:8086/api/p/health")
+        web_port = next(port for port in self.manifest["ports"] if port["name"] == "web-reverse-proxy")
+        self.assertEqual(web_port["port"], 8086)
+        self.assertEqual(web_port["host"], "127.0.0.1")
 
     def test_environment_declarations_match_the_process_configuration(self) -> None:
         values = self.manifest["actions"]["configure"]["values"]
@@ -156,6 +161,12 @@ class TubeHausPackageTests(unittest.TestCase):
         self.assertFalse(ci["supportPromoted"])
         self.assertEqual(ci["windows10Acceptance"], "not-run")
         self.assertEqual(ci["windows11Acceptance"], "not-run")
+        report = load_json(REPO_ROOT / "extensions" / "tubehaus" / "evidence" / "windows-port-8080-user-report.json")
+        self.assertFalse(report["agentAccessedMachine"])
+        self.assertEqual(report["result"], "failed")
+        self.assertEqual(report["port"], 8080)
+        self.assertEqual(report["osError"], "WinError 10013")
+        self.assertEqual(report["requestedChange"], "Use port 8086 for now")
 
 
 if __name__ == "__main__":

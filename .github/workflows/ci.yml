@@ -179,7 +179,9 @@ jobs:
           assert receipt['trustReviewStatus']=='proposed';
           assert receipt['operation']=='install';
           assert (root/'program/python/python.exe').is_file();
-          assert (root/'data/config/environment.json').is_file();
+          config=json.loads((root/'data/config/environment.json').read_text());
+          assert config['values']['ATLAS_ROUTER_PORT']=='8086';
+          assert config['values']['HT_PUBLIC_URL']=='http://127.0.0.1:8086';
           print(json.dumps(receipt))"
 
       - name: Run same-manifest transactional update and restart

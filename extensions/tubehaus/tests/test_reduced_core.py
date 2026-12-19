@@ -30,7 +30,7 @@ os.environ.update({
     "HT_STATE": STATE,
     "HT_BIND": "127.0.0.1",
     "HT_PORT": "0",
-    "HT_PUBLIC_URL": "http://127.0.0.1:8080",
+    "HT_PUBLIC_URL": "http://127.0.0.1:8086",
     "HT_YT_PROXY": "",
     "HT_WARP": "0",
     "HT_WARP_ROTATE": "0",

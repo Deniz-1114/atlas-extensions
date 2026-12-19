@@ -2,7 +2,7 @@
 
 Machine-readable extension metadata and fail-closed helper tools for the future **Atlas Server Launcher/Starter**. This repository is not the launcher, Atlas Server, or a process-manager UI. Atlas has no general in-process extension-loading API; the contract describes external programs that a future Starter must explicitly install and supervise.
 
-> **Current catalog status:** TubeHaus package `0.2.0` is `installable` **only through the repository owner’s explicit, narrow unverified opt-in**. Windows support is `unverified`, trust review is `proposed`, and clean Windows 10/11 acceptance has **not run**. Real `windows-latest` CI has executed the per-user installer, native Job Object smoke, uninstall, and data-preservation path; see [the exact scoped evidence](extensions/tubehaus/evidence/windows-ci-install-run.json). This is not a supported-release claim.
+> **Current catalog status:** TubeHaus package `0.2.1` is `installable` **only through the repository owner’s explicit, narrow unverified opt-in**. Windows support is `unverified`, trust review is `proposed`, and clean Windows 10/11 acceptance has **not run**. Real `windows-latest` CI has executed the per-user installer, native Job Object smoke, uninstall, and data-preservation path; see [the exact scoped evidence](extensions/tubehaus/evidence/windows-ci-install-run.json). This is not a supported-release claim.
 
 ## Native Windows reduced-core opt-in
 
@@ -23,7 +23,7 @@ Type exactly this when prompted:
 INSTALL UNVERIFIED TUBEHAUS ON WINDOWS
 ```
 
-Then open **http://127.0.0.1:8080** while the foreground window remains open. Press **Ctrl+C** to stop the managed Windows Job Object. For one start/health/stop cycle instead of a foreground run:
+Then open **http://127.0.0.1:8086** while the foreground window remains open. Press **Ctrl+C** to stop the managed Windows Job Object. For one start/health/stop cycle instead of a foreground run:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\extensions\tubehaus\install-windows.ps1 -SmokeOnce
