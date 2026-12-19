@@ -60,7 +60,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: tools
-      ATLAS_ARTIFACT_CACHE: ${{ runner.temp }}/atlas-extension-artifacts
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -76,9 +75,13 @@ jobs:
         run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-dev.txt
 
       - name: Download, recompute, and defensively extract verified artifacts
+        env:
+          ATLAS_ARTIFACT_CACHE: ${{ runner.temp }}/atlas-extension-artifacts
         run: python scripts/verify_verified_artifacts.py --cache "$ATLAS_ARTIFACT_CACHE"
 
       - name: Statically verify the proposed TubeHaus adaptation
+        env:
+          ATLAS_ARTIFACT_CACHE: ${{ runner.temp }}/atlas-extension-artifacts
         run: python scripts/verify_tubehaus_adaptation.py --source "$ATLAS_ARTIFACT_CACHE/tubehaus-source-v2-10-0.zip"
 
       # Deliberately no TubeHaus install or smoke-pass job: the manifest is blocked,
