@@ -120,5 +120,101 @@ jobs:
           --process-smoke
           --python-archive "${env:ATLAS_ARTIFACT_CACHE}/python-windows-x64.tar.gz"
 
-      # This launches the pinned embedded python.exe but does not pass the
-      # installation gate, supervise through Starter, or certify clean Windows 10/11.
+      # This manual-staging launch does not pass the installation gate or
+      # certify clean Windows 10/11. The next job exercises the real CLI path.
+
+  install-and-run-tubehaus-windows:
+    name: Install and run TubeHaus through the Windows CLI
+    needs: validate-and-test
+    runs-on: windows-latest
+    env:
+      PYTHONPATH: tools
+      ATLAS_UNVERIFIED_PHRASE: INSTALL UNVERIFIED TUBEHAUS ON WINDOWS
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install exact hashed dependencies
+        run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-dev.txt
+
+      - name: Build and install the helper
+        run: python -m pip install --no-deps --no-build-isolation .
+
+      - name: Select an isolated per-job installation root
+        shell: pwsh
+        run: Add-Content -Path $env:GITHUB_ENV -Value "ATLAS_INSTALL_ROOT=$env:RUNNER_TEMP/atlas-actual-install"
+
+      - name: Parse the real Windows installer script
+        shell: pwsh
+        run: "$null = [scriptblock]::Create((Get-Content -Raw 'extensions/tubehaus/install-windows.ps1'))"
+
+      - name: Create a persistent-data sentinel
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:ATLAS_INSTALL_ROOT/data" | Out-Null
+          Set-Content -Path "$env:ATLAS_INSTALL_ROOT/data/user-sentinel.txt" -Value "preserve" -NoNewLine
+
+      - name: Install the real manifest with explicit unverified acknowledgement
+        shell: pwsh
+        run: >-
+          atlas-extension --repo-root "${{ github.workspace }}" install
+          --manifest "${{ github.workspace }}/extensions/tubehaus/tubehaus.manifest.json"
+          --program "$env:ATLAS_INSTALL_ROOT/program"
+          --data "$env:ATLAS_INSTALL_ROOT/data"
+          --cache "$env:ATLAS_INSTALL_ROOT/cache"
+          --logs "$env:ATLAS_INSTALL_ROOT/logs"
+          --os windows --arch x64
+          --accept-unverified "$env:ATLAS_UNVERIFIED_PHRASE"
+
+      - name: Check the installation receipt and installed runtime
+        shell: pwsh
+        run: >-
+          python -c "import json,os,pathlib; root=pathlib.Path(os.environ['ATLAS_INSTALL_ROOT']);
+          receipt=json.loads((root/'program/atlas-extension-receipt.json').read_text());
+          assert receipt['installationMode']=='unverified-acknowledged';
+          assert receipt['platformSupport']=='unverified';
+          assert receipt['platformVerification']=='not-run';
+          assert receipt['trustReviewStatus']=='proposed';
+          assert (root/'program/python/python.exe').is_file();
+          assert (root/'data/config/environment.json').is_file();
+          print(json.dumps(receipt))"
+
+      - name: Run the installed process group in a Windows Job Object
+        shell: pwsh
+        run: >-
+          atlas-extension --repo-root "${{ github.workspace }}" run
+          --manifest "${{ github.workspace }}/extensions/tubehaus/tubehaus.manifest.json"
+          --program "$env:ATLAS_INSTALL_ROOT/program"
+          --data "$env:ATLAS_INSTALL_ROOT/data"
+          --cache "$env:ATLAS_INSTALL_ROOT/cache"
+          --logs "$env:ATLAS_INSTALL_ROOT/logs"
+          --os windows --arch x64 --smoke-once
+          --accept-unverified "$env:ATLAS_UNVERIFIED_PHRASE"
+
+      - name: Uninstall and verify persistent data survives
+        shell: pwsh
+        run: >-
+          atlas-extension --repo-root "${{ github.workspace }}" uninstall
+          --manifest "${{ github.workspace }}/extensions/tubehaus/tubehaus.manifest.json"
+          --program "$env:ATLAS_INSTALL_ROOT/program"
+          --data "$env:ATLAS_INSTALL_ROOT/data"
+          --cache "$env:ATLAS_INSTALL_ROOT/cache"
+          --logs "$env:ATLAS_INSTALL_ROOT/logs"
+
+      - name: Check uninstall boundaries
+        shell: pwsh
+        run: >-
+          python -c "import os,pathlib; root=pathlib.Path(os.environ['ATLAS_INSTALL_ROOT']);
+          assert not (root/'program').exists();
+          assert (root/'data/user-sentinel.txt').read_text()=='preserve';
+          print('program removed; data sentinel preserved')"
+
+      # Windows Server CI exercises the real install/run path but is not clean
+      # Windows 10/11 acceptance and does not change support or review status.

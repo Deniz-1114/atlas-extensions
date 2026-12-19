@@ -49,6 +49,22 @@ def installable_example(payload: bytes = b"test") -> dict[str, Any]:
     return manifest
 
 
+def unverified_example(payload: bytes = b"test") -> dict[str, Any]:
+    """Synthetic installable/unverified fixture with explicit typed consent."""
+    manifest = installable_example(payload)
+    manifest["platforms"][0].update(support="unverified", verification="not-run")
+    manifest["security"]["trustReview"] = {
+        "status": "proposed", "reviewers": [],
+        "evidence": ["https://example.test/evidence/synthetic-unverified-review"],
+    }
+    manifest["unverifiedInstallation"] = {
+        "enabled": True,
+        "confirmationPhrase": "INSTALL SYNTHETIC UNVERIFIED",
+        "notes": "Synthetic unit-test fixture only; never a real support or review claim.",
+    }
+    return manifest
+
+
 def make_roots(base: Path) -> dict[str, Path]:
     return {name: base / name for name in ("program", "data", "cache", "logs")}
 

@@ -14,6 +14,7 @@ from .errors import AtlasExtensionError, fail
 from .install import install_manifest
 from .lifecycle import health_check, stop_process_tree, uninstall_program
 from .paths import validate_roots
+from .runner import run_process_group
 from .validation import load_json, load_schemas, validate_catalog, validate_manifest
 
 
@@ -33,6 +34,14 @@ def _roots(arguments: argparse.Namespace) -> dict[str, Path]:
 def _add_roots(parser: argparse.ArgumentParser) -> None:
     for name in ("program", "data", "cache", "logs"):
         parser.add_argument(f"--{name}", required=True, help=f"Explicit Starter-owned {name} directory")
+
+
+def _add_unverified_acknowledgement(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--accept-unverified",
+        metavar="PHRASE",
+        help="Exact manifest phrase acknowledging unverified support/review; never bypasses artifact hashes",
+    )
 
 
 def _manifest(arguments: argparse.Namespace) -> tuple[dict[str, Any], Path, dict[str, Any]]:
@@ -67,6 +76,7 @@ def build_parser() -> argparse.ArgumentParser:
         if name in {"install", "configure", "plan-start", "plan-stop"}:
             sub.add_argument("--os", required=True, choices=["windows", "linux", "macos"])
             sub.add_argument("--arch", required=True, choices=["x64", "arm64"])
+            _add_unverified_acknowledgement(sub)
         if name == "install":
             sub.add_argument("--update", action="store_true")
         if name == "uninstall":
@@ -77,6 +87,15 @@ def build_parser() -> argparse.ArgumentParser:
     health.add_argument("--manifest", required=True)
     health.add_argument("--os", required=True, choices=["windows", "linux", "macos"])
     health.add_argument("--arch", required=True, choices=["x64", "arm64"])
+    _add_unverified_acknowledgement(health)
+
+    run_parser = commands.add_parser("run", help="Run the installed process group in the foreground on native Windows")
+    run_parser.add_argument("--manifest", required=True)
+    _add_roots(run_parser)
+    run_parser.add_argument("--os", required=True, choices=["windows", "linux", "macos"])
+    run_parser.add_argument("--arch", required=True, choices=["x64", "arm64"])
+    run_parser.add_argument("--smoke-once", action="store_true", help="Start, require health, stop the Job Object, and exit")
+    _add_unverified_acknowledgement(run_parser)
 
     stop = commands.add_parser("stop-pid", help="Stop a Starter-verified Windows PID tree")
     stop.add_argument("--pid", required=True, type=int)
@@ -102,10 +121,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         if arguments.command == "validate-manifest":
             manifest, path, schema = _manifest(arguments)
             issues = validate_manifest(manifest, manifest_path=path, schema=schema, check_local_files=True)
+            installable = not issues and manifest.get("status") == "installable"
             result = {
                 "ok": not issues, "valid": not issues, "issues": issues,
                 "id": manifest.get("id"), "status": manifest.get("status"),
-                "installable": not issues and manifest.get("status") == "installable",
+                "installable": installable,
+                "unverifiedAcknowledgementRequired": installable and bool(manifest.get("unverifiedInstallation")),
+                "platforms": manifest.get("platforms"),
             }
             print(json.dumps(result, indent=2))
             return 0 if not issues else 1
@@ -114,13 +136,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             receipt = install_manifest(
                 manifest, manifest_path=path, schema=schema, roots=_roots(arguments),
                 os_name=arguments.os, architecture=arguments.arch, updating=arguments.update,
+                unverified_confirmation=arguments.accept_unverified,
             )
             print(json.dumps({"ok": True, "receipt": receipt}, indent=2))
             return 0
         if arguments.command == "configure":
             manifest, _, _ = _validated_manifest(arguments)
             roots = _roots(arguments)
-            assert_installable(manifest, arguments.os, arguments.arch)
+            assert_installable(
+                manifest, arguments.os, arguments.arch,
+                unverified_confirmation=arguments.accept_unverified,
+            )
             path = write_environment_config(manifest["actions"]["configure"], manifest, roots)
             print(json.dumps({"ok": True, "configuration": str(path)}, indent=2))
             return 0
@@ -129,16 +155,23 @@ def main(argv: Sequence[str] | None = None) -> int:
             plans = plan_start(
                 manifest, _roots(arguments), os_name=arguments.os, architecture=arguments.arch,
                 allow_unresolved_secrets=True,
+                unverified_confirmation=arguments.accept_unverified,
             )
             print(json.dumps({"ok": True, "processes": plans}, indent=2))
             return 0
         if arguments.command == "plan-stop":
             manifest, _, _ = _validated_manifest(arguments)
-            print(json.dumps({"ok": True, "stop": plan_stop(manifest, os_name=arguments.os, architecture=arguments.arch)}, indent=2))
+            print(json.dumps({"ok": True, "stop": plan_stop(
+                manifest, os_name=arguments.os, architecture=arguments.arch,
+                unverified_confirmation=arguments.accept_unverified,
+            )}, indent=2))
             return 0
         if arguments.command == "health":
             manifest, _, _ = _validated_manifest(arguments)
-            assert_installable(manifest, arguments.os, arguments.arch)
+            assert_installable(
+                manifest, arguments.os, arguments.arch,
+                unverified_confirmation=arguments.accept_unverified,
+            )
             print(json.dumps(health_check(manifest["actions"]["healthCheck"]), indent=2))
             return 0
         if arguments.command == "uninstall":
@@ -149,6 +182,23 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             print(json.dumps(result, indent=2))
             return 0
+        if arguments.command == "run":
+            manifest, _, _ = _validated_manifest(arguments)
+
+            def ready(status: dict[str, Any]) -> None:
+                print(json.dumps({"ok": True, "status": "running", "runner": status}), flush=True)
+
+            result = run_process_group(
+                manifest,
+                _roots(arguments),
+                os_name=arguments.os,
+                architecture=arguments.arch,
+                unverified_confirmation=arguments.accept_unverified,
+                smoke_once=arguments.smoke_once,
+                on_ready=ready,
+            )
+            print(json.dumps(result, indent=2))
+            return 0 if result.get("ok") else 1
         if arguments.command == "stop-pid":
             print(json.dumps(stop_process_tree(arguments.pid, force=arguments.force), indent=2))
             return 0
