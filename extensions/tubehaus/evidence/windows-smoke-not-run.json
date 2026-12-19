@@ -14,7 +14,7 @@
     "No clean Windows 10 or Windows 11 machine acceptance has completed; GitHub windows-latest CI is separate scoped evidence, not either exact target.",
     "Independent source, router, artifact, adaptation, and security reviews remain incomplete with zero recorded trust reviewers.",
     "Real direct-egress search, metadata, playback/range requests, routing/authentication acceptance, and persistent library behavior have not been accepted on clean Windows 10/11.",
-    "Successful update, failed-update rollback, SSL certificate validation, restart acceptance, and real Starter integration remain not-run; scoped CI did cover install, Job Object smoke, uninstall, and a data-preservation sentinel.",
+    "Newer-version migration, clean Windows update/rollback acceptance, SSL certificate validation, clean restart acceptance, and real Starter integration remain not-run; scoped CI covered same-manifest update/restart, corrupt-update checksum refusal with prior bytes preserved, install, Job Object smoke, uninstall, and a data-preservation sentinel, while separate fault-injection tests cover swap rollback.",
     "Upstream SABR/BotGuard broad privileges, browser cleanup, FFmpeg/whisper/bgutil/yt-dlp/Deno/Caddy behavior, and other optional-helper risks remain excluded or unresolved.",
     "The owner-authorized unverified opt-in does not satisfy clean-machine or two-review requirements and does not promote support status."
   ],

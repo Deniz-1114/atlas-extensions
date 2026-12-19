@@ -37,7 +37,7 @@ Defaults are per-user and separate:
 - Logs: `%LOCALAPPDATA%\Atlas\TubeHaus\logs`
 - Helper venv: `%LOCALAPPDATA%\Atlas\TubeHausHelper`
 
-Rerunning the installer with an existing receipt uses the transactional update path and preserves data. See [the package guide](extensions/tubehaus/README.md) for uninstall and [the clean-machine procedure](docs/smoke-tests/windows-clean-machine.md) for acceptance evidence. Real search/playback, successful update/rollback, SSL certificate validation, and clean Windows 10/11 behavior remain unverified.
+Rerunning the installer with an existing receipt uses the transactional update path and preserves data. Scoped Windows CI passed a same-manifest update/restart and corrupt-update checksum refusal with prior bytes preserved; separate fault-injection tests cover swap rollback. See [the package guide](extensions/tubehaus/README.md) for uninstall and [the clean-machine procedure](docs/smoke-tests/windows-clean-machine.md) for acceptance evidence. Real search/playback, newer-version migration, SSL certificate validation, and clean Windows 10/11 behavior remain unverified.
 
 ## Deliverables
 

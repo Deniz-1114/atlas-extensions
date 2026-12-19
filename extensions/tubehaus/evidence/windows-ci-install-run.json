@@ -3,18 +3,18 @@
   "extensionId": "tubehaus",
   "status": "passed",
   "passed": true,
-  "scope": "Real GitHub-hosted Windows execution of the per-user PowerShell installer, receipt checks, native Job Object smoke start/stop, uninstall, and data-preservation checks. This is not clean Windows 10/11 acceptance.",
-  "testedCommit": "76df617d21a46c90388f5704ace9390a22f3e138",
-  "testedManifestSha256": "3075ddbbac89486051903716a5f38365c5053b0d5270f1760e6f36ff72babb9b",
+  "scope": "Real GitHub-hosted Windows execution of the per-user PowerShell installer, receipt checks, native Job Object smoke start/stop, same-manifest transactional update/restart, corrupt-update checksum refusal with byte preservation, restart of prior bytes, uninstall, and data-preservation checks. This is not clean Windows 10/11 acceptance.",
+  "testedCommit": "4a3f6f4c468070f8fa2248b9f9c7da4c3201cb8d",
+  "testedManifestSha256": "5b8ac20a9e2b6def8ce0898fef38e8a1e3ed47d9547ee32c348cff35f3bbae42",
   "run": {
-    "id": 50497501055,
-    "url": "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50497501055",
-    "jobId": 155813573021,
+    "id": 50498384584,
+    "url": "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50498384584",
+    "jobId": 155816252566,
     "jobName": "Install and run TubeHaus through the Windows installer",
     "runnerLabel": "windows-latest",
     "operatingSystem": "not recorded in the retrieved step metadata",
-    "startedAt": "2026-12-19T14:14:42Z",
-    "completedAt": "2026-12-19T14:15:30Z",
+    "startedAt": "2026-12-19T14:23:21Z",
+    "completedAt": "2026-12-19T14:24:17Z",
     "conclusion": "success"
   },
   "observedSteps": {
@@ -22,14 +22,21 @@
     "transactionalInstall": "passed",
     "receiptAndPinnedRuntimeAssertions": "passed",
     "nativeJobObjectSmokeStartHealthStop": "passed",
+    "sameManifestTransactionalUpdateAndRestart": "passed",
+    "updateReceiptAndPersistentDataSentinel": "passed",
+    "corruptUpdateChecksumMismatchRefusal": "passed",
+    "priorReceiptProgramConfigurationAndDataByteIdenticalAfterRefusal": "passed",
+    "priorInstallationRestartAfterRefusal": "passed",
     "uninstall": "passed",
-    "persistentDataSentinelPreserved": "passed"
+    "persistentDataSentinelPreservedAfterUninstall": "passed"
   },
   "receiptAssertions": {
     "installationMode": "unverified-acknowledged",
     "platformSupport": "unverified",
     "platformVerification": "not-run",
-    "trustReviewStatus": "proposed"
+    "trustReviewStatus": "proposed",
+    "installOperation": "install",
+    "updateOperation": "update"
   },
   "actualWindowsExecution": true,
   "userPhysicalMachineAccess": false,
@@ -40,13 +47,22 @@
   "supportPromoted": false,
   "optionalHelpersEnabled": false,
   "realSearchAndPlayback": "not-run",
-  "successfulUpdateAndRollback": "not-run",
+  "updateAndRollback": {
+    "sameManifestUpdateAndRestart": "passed",
+    "corruptUpdateChecksumRefusalAndBytePreservation": "passed",
+    "priorInstallationRestart": "passed",
+    "newerVersionMigration": "not-run",
+    "cleanWindows10And11Acceptance": "not-run"
+  },
+  "swapFaultInjection": "Separate Linux unit tests simulate program-swap and configuration-swap failures and verify rollback; the real Windows corrupt-update case fails checksum verification before swap.",
   "sslCertificateValidation": "not-run",
-  "rawLogArchive": "Not retrieved because the GitHub log download ended with TLS EOF; step conclusions were verified through the Actions API and gh run watch.",
+  "rawLogArchive": "Not attached; step conclusions were verified through the Actions API and gh run watch.",
   "limitations": [
     "windows-latest is not identified here as Windows 10 or Windows 11 and is not a user physical machine.",
     "A scoped CI pass does not promote platform support, complete independent review, or verify real search/playback.",
+    "The successful update used the same manifest/version; it is not a newer-version migration test.",
+    "The real Windows corrupt-update case proves checksum refusal and byte preservation before swap, not a Windows swap-fault rollback; swap rollback is covered separately by synthetic fault-injection tests.",
     "Optional SABR, FFmpeg, whisper, bgutil, yt-dlp, Deno, Caddy, WARP, Docker, and WSL2 remain excluded or disabled.",
-    "The exact tested commit and manifest hash are recorded above; later changes require their own execution evidence."
+    "The exact tested commit and manifest hash are recorded above; later executable/manifest changes require their own execution evidence."
   ]
 }

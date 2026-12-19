@@ -32,7 +32,7 @@
         "evidence/windows-ci-install-run.json",
         "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50482439575"
       ],
-      "notes": "Real windows-latest CI executed the per-user PowerShell install, receipt checks, native Job Object smoke start/health/stop, uninstall, and data preservation; see evidence/windows-ci-install-run.json for the exact tested commit and run. Clean Windows 10/11 acceptance, real search/playback, successful update/rollback, SSL certificate validation, independent review, and real Starter integration have not run. Support remains unverified and installation requires exact acknowledgement."
+      "notes": "Real windows-latest CI executed the per-user PowerShell install, receipt checks, native Job Object smoke, same-manifest update/restart, corrupt-update checksum refusal with byte preservation, prior-installation restart, uninstall, and data preservation; see evidence/windows-ci-install-run.json for exact scope and tested hashes. Separate fault-injection tests cover swap rollback. Clean Windows 10/11 acceptance, real search/playback, newer-version migration, SSL certificate validation, independent review, and real Starter integration have not run. Support remains unverified and installation requires exact acknowledgement."
     }
   ],
   "compatibility": {

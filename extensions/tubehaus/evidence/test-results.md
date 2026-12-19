@@ -39,7 +39,7 @@ Both adapted and control runs emitted pre-existing `ResourceWarning`s from upstr
 ## Current not-run boundaries
 
 - No clean Windows 10/11 TubeHaus acceptance. Scoped real `windows-latest` CI did execute the actual installer, server/router startup, health, Job Object smoke stop, uninstall, and data-preservation sentinel; see `windows-ci-install-run.json`.
-- No real search, video metadata/playback/range acceptance, successful update/rollback, SSL certificate validation, or real Starter integration. Scoped CI uninstall/data preservation does not cover those items.
+- No real search, video metadata/playback/range acceptance, newer-version migration, SSL certificate validation, or real Starter integration. Scoped CI covered same-manifest update/restart, corrupt-update checksum refusal with prior bytes preserved, uninstall, and data preservation; separate fault-injection tests cover swap rollback.
 - No real Deno/SABR/BotGuard, EJS, FFmpeg, whisper.cpp/model, bgutil token-generation, or Caddy integration. `/bin/true` stand-ins in the upstream regression command are not helper evidence.
 - No JavaScript test suite and no independent security review.
 - No payload-derived verification for Deno, FFmpeg, yt-dlp.exe, or Caddy. CPython was verified later; see `artifact-verification.md`.
