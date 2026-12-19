@@ -5,11 +5,11 @@ Scope: exact TubeHaus tag `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`, bgutil tag
 ## TubeHaus
 
 - `Dockerfile:19-31` installs Debian packages, Cloudflare WARP, unpinned `yt-dlp[default]` and `bgutil-ytdlp-pot-provider` through pip, and Deno through an install script. This is not a reproducible native Windows dependency lock.
-- `server/tubehaus_server.py` describes a Python-standard-library core with optional FFmpeg, yt-dlp, and whisper.cpp tools. Optional does not mean tested on Windows.
+- `server/tubehaus_server.py` describes a Python-standard-library core with optional FFmpeg, yt-dlp, and whisper.cpp tools. Optional does not mean tested on Windows. The reduced-core proposal defaults these helpers off and requires explicit absolute paths; no optional helper is selected by the current transaction.
 - `server/parts/engine_video.py` locates Deno and starts SABR; `engine_tv.py` can use Deno or Node for JavaScript challenges. No JavaScript runtime path was executed in the audit environment.
 - `server/sabr/build/package.json` pins direct build dependencies `bgutils-js 4.0.3`, `googlevideo 5.0.1`, `jsdom 31.0.1`, and dev dependency `esbuild 0.25.12`; the exact-tag runtime includes generated `vendor.mjs` and license material. Rebuilding that bundle was not tested.
 - FFmpeg is used for offline merging and captions. whisper.cpp `v1.9.4` is built by the Dockerfile and also downloads a model. The whisper release query returned zero assets; no native Windows binary or model checksum is claimed.
-- Caddy supplies static web routing, authentication integration, and reverse proxying. A native package must reproduce or replace those routes; merely starting `tubehaus_server.py` is not a complete web package.
+- Upstream Caddy supplies static web routing, authentication integration, and reverse proxying. A native package must reproduce or replace those routes; merely starting `tubehaus_server.py` is not a complete web package. The current proposal includes a separate standard-library loopback router with Linux protocol/loopback tests only. Caddy is not selected, and the router still requires independent security review and native Windows acceptance.
 
 ## yt-dlp wheel metadata (`2026.12.12`)
 

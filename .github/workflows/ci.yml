@@ -79,10 +79,10 @@ jobs:
           ATLAS_ARTIFACT_CACHE: ${{ runner.temp }}/atlas-extension-artifacts
         run: python scripts/verify_verified_artifacts.py --cache "$ATLAS_ARTIFACT_CACHE"
 
-      - name: Statically verify the proposed TubeHaus adaptation
+      - name: Verify the proposed TubeHaus adaptation and hermetic runtime
         env:
           ATLAS_ARTIFACT_CACHE: ${{ runner.temp }}/atlas-extension-artifacts
-        run: python scripts/verify_tubehaus_adaptation.py --source "$ATLAS_ARTIFACT_CACHE/tubehaus-source-v2-10-0.zip"
+        run: python scripts/verify_tubehaus_adaptation.py --source "$ATLAS_ARTIFACT_CACHE/tubehaus-source-v2-10-0.zip" --runtime-tests
 
       # Deliberately no TubeHaus install or smoke-pass job: the manifest is blocked,
       # several payloads are unverified, and no clean Windows machine test has run.

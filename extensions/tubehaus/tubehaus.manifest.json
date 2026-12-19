@@ -25,7 +25,7 @@
         "evidence/artifact-verification.md",
         "evidence/windows-smoke-not-run.json"
       ],
-      "notes": "Full native server package is blocked by exact-tag feature-path defects, broad Deno privileges, and unverified dependencies. Reduced core-only feasibility is unverified. No native TubeHaus execution or clean Windows 10/11 test has run; helper CI on windows-latest is not support evidence."
+      "notes": "Blocked reduced-core proposal only. Hash-gated source adaptations and a native loopback router are integrated but all actions/processes remain disabled. Required CPython bytes are unverified; optional helpers are not selected. No native Windows execution or clean Windows 10/11 installation/search/playback/restart/update/uninstall test has passed."
     }
   ],
   "compatibility": {
@@ -57,19 +57,19 @@
       "features": ["python"],
       "artifacts": ["python-windows-x64"],
       "evidence": ["evidence/artifact-verification.md", "evidence/dependency-audit.md"],
-      "notes": "Candidate only. Payload and publisher checksum retrieval failed; archive layout, pip availability, SSL certificates, and native Windows startup are unverified."
+      "notes": "Candidate only. Payload retrieval failed. Publisher API digest 51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da is audit metadata only, not locally verified or promoted to the manifest pin. Archive layout, pip availability, SSL certificates, and native Windows startup are unverified."
     },
     {
       "id": "deno-runtime",
       "name": "Deno JavaScript runtime candidate",
       "projectUrl": "https://github.com/denoland/deno",
       "version": "2.9.9",
-      "required": true,
+      "required": false,
       "status": "unverified",
       "features": ["sabr", "javascript", "bgutil"],
       "artifacts": ["deno-windows-x64"],
       "evidence": ["evidence/artifact-verification.md", "evidence/dependency-audit.md"],
-      "notes": "Publisher hash only; payload not recomputed. TubeHaus currently uses Deno --allow-all and bgutil has native install-script/FFI risks. Minimum permissions are unverified."
+      "notes": "Optional and not selected by the reduced-core transaction. Publisher hash only; payload not recomputed. Upstream SABR uses Deno --allow-all and bgutil has native install-script/FFI risks, so these helpers remain disabled and review-gated."
     },
     {
       "id": "yt-dlp",
@@ -117,7 +117,7 @@
       "features": ["web-routing", "reverse-proxy"],
       "artifacts": ["caddy-windows-x64"],
       "evidence": ["evidence/artifact-verification.md", "evidence/windows-source-audit.md"],
-      "notes": "Optional candidate, not a Windows blocker by itself. Only publisher SHA-512 is known; payload-derived SHA-256 and a reviewed native routing configuration are missing."
+      "notes": "Optional audit candidate only; not selected or needed by the proposed standard-library native router. No Caddy payload has been verified."
     },
     {
       "id": "whisper",
@@ -337,10 +337,19 @@
       "id": "native-windows-adaptation",
       "path": "patches/native-windows-runtime.v2.10.0.proposed.json",
       "destination": "tubehaus/atlas-adaptations/native-windows-runtime.json",
-      "sha256": "a56d9050e734c34c0d747fb1b31b4c23f9cc1fe7a90ae237d71d67e896ad62b7",
+      "sha256": "c6b9372299d76994560dcead7c6b9d8e408c72328d3366f41366824b748ce5f6",
       "license": "AGPL-3.0",
       "reviewStatus": "proposed",
-      "notes": "Isolated hash-gated proposal only. It has not been applied, independently reviewed, or run on Windows."
+      "notes": "14-target hash-gated reduced-core proposal with 52 exact replacements. Linux behavioral tests are not independent review, native Windows evidence, or installation approval."
+    },
+    {
+      "id": "native-loopback-router",
+      "path": "patches/native_router.py",
+      "destination": "tubehaus/atlas/native_router.py",
+      "sha256": "08d712a87671cbb1cbd023d3edf5988f58c7873c1401b2edcf5baa19eb30aa99",
+      "license": "AGPL-3.0",
+      "reviewStatus": "proposed",
+      "notes": "Original Atlas standard-library loopback static/auth/proxy router. Local protocol/loopback tests only; independent review and native Windows acceptance remain required."
     }
   ],
   "adaptations": [
@@ -351,25 +360,20 @@
       "license": "AGPL-3.0",
       "upstreamCommit": "010a16779ef8a928e3b957e5b1d2cf02e5d258ba",
       "tracking": "Manually rebase and recompute both hashes for every new upstream commit; submit upstream and retire when a reviewed equivalent is pinned. Never carry hashes forward automatically.",
-      "evidence": ["evidence/windows-source-audit.md", "evidence/adaptation-static-verification.json", "patches/README.md"]
+      "evidence": [
+        "evidence/windows-source-audit.md",
+        "evidence/adaptation-static-verification.json",
+        "evidence/adaptation-runtime-verification.json",
+        "patches/README.md"
+      ]
     }
   ],
   "actions": {
     "install": {
       "type": "artifact-transaction",
       "enabled": false,
-      "artifactIds": [
-        "tubehaus-source-v2-10-0",
-        "python-windows-x64",
-        "deno-windows-x64",
-        "yt-dlp-wheel",
-        "yt-dlp-windows-exe",
-        "bgutil-wheel",
-        "bgutil-source-v2-0-2",
-        "ffmpeg-windows-x64",
-        "caddy-windows-x64"
-      ],
-      "packageFileIds": ["tubehaus-agpl-license", "native-windows-adaptation"],
+      "artifactIds": ["tubehaus-source-v2-10-0", "python-windows-x64"],
+      "packageFileIds": ["tubehaus-agpl-license", "native-windows-adaptation", "native-loopback-router"],
       "adaptationIds": ["native-windows-runtime-v2-10-0"],
       "preserveData": true
     },
@@ -388,13 +392,28 @@
         "HT_SABR": "0",
         "HT_SABR_PORT": "3033",
         "HT_DOWNLOAD_DIR": "${data}/downloads",
-        "HT_DENO": "${program}/deno/deno.exe",
-        "HT_JS": "${program}/deno/deno.exe",
-        "HT_YTDLP": "${program}/runtime/yt-dlp.exe",
+        "HT_DENO": "",
+        "HT_JS": "",
+        "HT_YTDLP": "",
         "HT_WHISPER_BIN": "",
         "HT_WHISPER_MODEL": "",
         "DENO_DIR": "${cache}/deno",
-        "NO_COLOR": "1"
+        "NO_COLOR": "1",
+        "HT_WARP_CLI": "",
+        "HT_YTDLP_ENABLED": "0",
+        "HT_FFMPEG": "",
+        "HT_OFFLINE_SAVE": "0",
+        "HT_AUTO_SAVE": "0",
+        "HT_LIVE_CAPTIONS": "0",
+        "HT_LIVECC_ALT": "",
+        "HT_EJS": "0",
+        "TUBEHAUS_AUTH": "auto",
+        "ATLAS_ROUTER_WEB_ROOT": "${program}/tubehaus/web",
+        "ATLAS_ROUTER_UPSTREAM": "http://127.0.0.1:3010",
+        "ATLAS_ROUTER_BIND": "127.0.0.1",
+        "ATLAS_ROUTER_PORT": "8080",
+        "ATLAS_ROUTER_MAX_BODY_BYTES": "67108864",
+        "ATLAS_ROUTER_TIMEOUT_SECONDS": "60"
       }
     },
     "start": {
@@ -419,36 +438,40 @@
             "HT_SABR": "0",
             "HT_SABR_PORT": "3033",
             "HT_DOWNLOAD_DIR": "${data}/downloads",
-            "HT_DENO": "${program}/deno/deno.exe",
-            "HT_JS": "${program}/deno/deno.exe",
-            "HT_YTDLP": "${program}/runtime/yt-dlp.exe",
+            "HT_DENO": "",
+            "HT_JS": "",
+            "HT_YTDLP": "",
             "HT_WHISPER_BIN": "",
             "HT_WHISPER_MODEL": "",
             "DENO_DIR": "${cache}/deno",
             "NO_COLOR": "1",
+            "HT_WARP_CLI": "",
+            "HT_YTDLP_ENABLED": "0",
+            "HT_FFMPEG": "",
+            "HT_OFFLINE_SAVE": "0",
+            "HT_AUTO_SAVE": "0",
+            "HT_LIVE_CAPTIONS": "0",
+            "HT_LIVECC_ALT": "",
+            "HT_EJS": "0",
+            "TUBEHAUS_AUTH": "auto",
             "HT_ADMIN_TOKEN": {"secret": "HT_ADMIN_TOKEN"},
             "HT_OIDC_CLIENT_SECRET": {"secret": "HT_OIDC_CLIENT_SECRET"}
           }
         },
         {
-          "id": "bgutil-server",
+          "id": "native-router",
           "enabled": false,
-          "executable": "${program}/deno/deno.exe",
-          "args": [
-            "run",
-            "--allow-env",
-            "--allow-net",
-            "--allow-ffi=.",
-            "--allow-read=.",
-            "${program}/bgutil/server/src/main.ts",
-            "--host",
-            "127.0.0.1",
-            "--port",
-            "4416"
-          ],
-          "cwd": "${program}/bgutil/server",
+          "executable": "${program}/python/python.exe",
+          "args": ["${program}/tubehaus/atlas/native_router.py"],
+          "cwd": "${program}/tubehaus",
           "env": {
-            "DENO_DIR": "${cache}/deno",
+            "ATLAS_ROUTER_WEB_ROOT": "${program}/tubehaus/web",
+            "ATLAS_ROUTER_UPSTREAM": "http://127.0.0.1:3010",
+            "ATLAS_ROUTER_BIND": "127.0.0.1",
+            "ATLAS_ROUTER_PORT": "8080",
+            "ATLAS_ROUTER_MAX_BODY_BYTES": "67108864",
+            "ATLAS_ROUTER_TIMEOUT_SECONDS": "60",
+            "TUBEHAUS_AUTH": "auto",
             "NO_COLOR": "1"
           }
         }
@@ -464,7 +487,7 @@
     "healthCheck": {
       "type": "http-json",
       "enabled": false,
-      "url": "http://127.0.0.1:3010/api/p/health",
+      "url": "http://127.0.0.1:8080/api/p/health",
       "timeoutMs": 5000,
       "maxResponseBytes": 65536,
       "expect": {"field": "ok", "equals": true}
@@ -472,18 +495,8 @@
     "update": {
       "type": "artifact-transaction",
       "enabled": false,
-      "artifactIds": [
-        "tubehaus-source-v2-10-0",
-        "python-windows-x64",
-        "deno-windows-x64",
-        "yt-dlp-wheel",
-        "yt-dlp-windows-exe",
-        "bgutil-wheel",
-        "bgutil-source-v2-0-2",
-        "ffmpeg-windows-x64",
-        "caddy-windows-x64"
-      ],
-      "packageFileIds": ["tubehaus-agpl-license", "native-windows-adaptation"],
+      "artifactIds": ["tubehaus-source-v2-10-0", "python-windows-x64"],
+      "packageFileIds": ["tubehaus-agpl-license", "native-windows-adaptation", "native-loopback-router"],
       "adaptationIds": ["native-windows-runtime-v2-10-0"],
       "preserveData": true
     },
@@ -524,16 +537,16 @@
       "protocol": "tcp",
       "required": false,
       "exposure": "disabled",
-      "notes": "Disabled while native dependencies and token generation are unverified. Any future listener must remain loopback-only unless a separate security review approves otherwise."
+      "notes": "Audit candidate only; bgutil is not selected or started by the reduced-core transaction. Native dependencies and token generation remain unverified."
     },
     {
       "name": "web-reverse-proxy",
       "port": 8080,
       "host": "127.0.0.1",
       "protocol": "tcp",
-      "required": false,
-      "exposure": "disabled",
-      "notes": "No listener is provided by this blocked package. A future loopback proxy must reproduce web/API routing; LAN/public exposure needs explicit auth, TLS, and firewall review."
+      "required": true,
+      "exposure": "loopback",
+      "notes": "Proposed disabled native-router listener. It serves pinned web assets and proxies to 127.0.0.1:3010; Host is restricted to loopback and HTTP Basic mode is refused. No LAN/public exposure is approved."
     }
   ],
   "environment": {
@@ -548,13 +561,28 @@
       {"name": "HT_SABR", "value": "0", "required": true, "secret": false, "description": "SABR disabled for the unverified reduced-core proposal."},
       {"name": "HT_SABR_PORT", "value": "3033", "required": true, "secret": false, "description": "Loopback SABR port if explicitly enabled after review."},
       {"name": "HT_DOWNLOAD_DIR", "value": "${data}/downloads", "required": true, "secret": false, "description": "Per-user persistent offline-download workspace."},
-      {"name": "HT_DENO", "value": "${program}/deno/deno.exe", "required": true, "secret": false, "description": "Absolute candidate Deno executable path."},
-      {"name": "HT_JS", "value": "${program}/deno/deno.exe", "required": true, "secret": false, "description": "Absolute candidate JavaScript runtime path."},
-      {"name": "HT_YTDLP", "value": "${program}/runtime/yt-dlp.exe", "required": true, "secret": false, "description": "Absolute candidate yt-dlp path; plugin behavior is unverified."},
-      {"name": "HT_WHISPER_BIN", "value": "", "required": true, "secret": false, "description": "Empty disables live captions until a verified binary exists."},
-      {"name": "HT_WHISPER_MODEL", "value": "", "required": true, "secret": false, "description": "Empty disables live captions until a verified model exists."},
+      {"name": "HT_DENO", "value": "", "required": true, "secret": false, "description": "Empty prevents SABR Deno launch; HT_SABR=0 separately disables helper connections. EJS uses HT_JS."},
+      {"name": "HT_JS", "value": "", "required": true, "secret": false, "description": "Empty disables the EJS JavaScript runtime."},
+      {"name": "HT_YTDLP", "value": "", "required": true, "secret": false, "description": "Empty disables yt-dlp; any future opt-in requires a verified absolute executable."},
+      {"name": "HT_WHISPER_BIN", "value": "", "required": true, "secret": false, "description": "Empty selects no whisper.cpp engine; any future engine needs an absolute executable and separate artifact review."},
+      {"name": "HT_WHISPER_MODEL", "value": "", "required": true, "secret": false, "description": "Empty selects no whisper.cpp model; any future engine needs an absolute model path and separate artifact review."},
       {"name": "DENO_DIR", "value": "${cache}/deno", "required": true, "secret": false, "description": "Separate disposable Deno cache root."},
       {"name": "NO_COLOR", "value": "1", "required": true, "secret": false, "description": "Plain logs for Starter capture."},
+      {"name": "HT_WARP_CLI", "value": "", "required": true, "secret": false, "description": "Empty disables WARP rotation; no WARP executable is installed or required."},
+      {"name": "HT_YTDLP_ENABLED", "value": "0", "required": true, "secret": false, "description": "Zero disables yt-dlp processes and uncached yt-dlp fallbacks; already cached caption data may still be read."},
+      {"name": "HT_FFMPEG", "value": "", "required": true, "secret": false, "description": "Empty disables FFmpeg helpers; no FFmpeg executable is installed or required."},
+      {"name": "HT_OFFLINE_SAVE", "value": "0", "required": true, "secret": false, "description": "Zero disables new offline-save jobs and their workers."},
+      {"name": "HT_AUTO_SAVE", "value": "0", "required": true, "secret": false, "description": "Zero disables autosave; the adaptation also forces it off when offline save is disabled."},
+      {"name": "HT_LIVE_CAPTIONS", "value": "0", "required": true, "secret": false, "description": "Zero disables live-caption engines, routes, threads, FFmpeg, and whisper.cpp."},
+      {"name": "HT_LIVECC_ALT", "value": "", "required": true, "secret": false, "description": "Empty lists no alternate live-caption executables."},
+      {"name": "HT_EJS", "value": "0", "required": true, "secret": false, "description": "Zero disables TV/EJS solving; any future opt-in requires reviewed scoped Deno permissions."},
+      {"name": "TUBEHAUS_AUTH", "value": "auto", "required": true, "secret": false, "description": "Shared upstream/router mode; auto, accounts, and none are proposed, while basic is refused by the router."},
+      {"name": "ATLAS_ROUTER_WEB_ROOT", "value": "${program}/tubehaus/web", "required": true, "secret": false, "description": "Absolute pinned web asset root for the disabled native router."},
+      {"name": "ATLAS_ROUTER_UPSTREAM", "value": "http://127.0.0.1:3010", "required": true, "secret": false, "description": "Loopback-only TubeHaus upstream origin."},
+      {"name": "ATLAS_ROUTER_BIND", "value": "127.0.0.1", "required": true, "secret": false, "description": "Loopback-only native router bind address; non-loopback values are refused."},
+      {"name": "ATLAS_ROUTER_PORT", "value": "8080", "required": true, "secret": false, "description": "Proposed loopback web origin port."},
+      {"name": "ATLAS_ROUTER_MAX_BODY_BYTES", "value": "67108864", "required": true, "secret": false, "description": "Maximum buffered router request body in bytes."},
+      {"name": "ATLAS_ROUTER_TIMEOUT_SECONDS", "value": "60", "required": true, "secret": false, "description": "Upstream connection/read timeout in seconds."},
       {"name": "HT_ADMIN_TOKEN", "value": null, "required": false, "secret": true, "description": "Optional admin token injected in memory only; never stored in the manifest or generated JSON configuration."},
       {"name": "HT_OIDC_CLIENT_SECRET", "value": null, "required": false, "secret": true, "description": "Optional OIDC client secret injected in memory only; never committed or written to configuration."}
     ],
@@ -593,7 +621,7 @@
       "reviewers": [],
       "evidence": ["evidence/windows-source-audit.md", "evidence/dependency-audit.md", "evidence/artifact-verification.md"]
     },
-    "notes": "No installation trust is approved. Per-user installation is the goal, but upstream Deno --allow-all, child run -A, bgutil lifecycle scripts/FFI, download supply chain, logs, and optional LAN exposure require review. No Docker, WSL2, WARP, credential, or arbitrary catalog shell command is permitted."
+    "notes": "No installation trust is approved. The reduced-core transaction selects only TubeHaus source and the still-unverified CPython candidate; optional helper runtimes/artifacts are not selected or started. Upstream helper source inside the pinned archive remains disabled and review-gated. Router/reduced-core local tests are not independent review or clean Windows evidence. Per-user loopback installation remains the goal; local-machine adversaries and any future LAN/public exposure require separate review. No Docker, WSL2, WARP, credential, or arbitrary catalog shell command is permitted."
   },
   "integration": {
     "links": [

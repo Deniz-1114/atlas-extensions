@@ -29,15 +29,15 @@ An earlier commit-root TubeHaus ZIP (13,547,013 bytes, SHA-256 `0c9620bef9e9f235
 
 ## Unverified or unavailable
 
-- **CPython `3.12.16+20261215` Windows x64 install-only stripped archive:** metadata size 22,404,750 bytes; exact asset name `cpython-3.12.16+20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz`. Payload retrieval failed. The release has a `SHA256SUMS` asset, but an attempted asset-API retrieval also ended in EOF, so no publisher hash is copied into the manifest.
+- **CPython `3.12.16+20261215` Windows x64 install-only stripped archive:** metadata size 22,404,750 bytes; exact asset name `cpython-3.12.16+20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz`, asset ID `887276100`. Payload retrieval failed. The publisher release API reports `sha256:51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da`; this is audit metadata only, not a locally recomputed digest, and it has not been promoted to the manifest pin. Archive layout, pip, certificates, and native startup remain unverified.
 - **Caddy `v2.11.9` Windows amd64 ZIP:** publisher checksum text supplies SHA-512 `98753d5d42650383d00619ac70917a217141f9e92314185bf6c1b8b439cfcfdf8393da0ebb4675c8cb3b23d29a19aabe99dc5aca64fa1bfc3a1ba22509b06871`, not the contract's payload-derived SHA-256. Payload size and SHA-256 remain null.
 - **whisper.cpp `v1.9.4`:** release query returned zero assets. Upstream Dockerfile builds from source and downloads a model; no verified Windows binary/model artifact is claimed.
 - **bgutil `2.0.2` release ZIP:** metadata size 8,106 bytes. Direct and `gh release download` attempts failed with EOF. It is not used as a manifest artifact; the verified tag source ZIP is used instead.
 
 ## Transport record
 
-Direct `curl` attempts to `release-assets.githubusercontent.com` failed with `SSL_ERROR_SYSCALL`; `urllib` and `gh` attempts failed with TLS/SSL EOF. Small checksum texts succeeded through page retrieval, but that does not verify payloads. Exact PyPI wheel URLs and `codeload.github.com` source ZIP URLs succeeded. Failed routes were not represented as successful downloads.
+Direct `curl` attempts to `release-assets.githubusercontent.com` failed with `SSL_ERROR_SYSCALL`; `urllib` and `gh` attempts failed with TLS/SSL EOF. Small checksum texts and release API metadata succeeded through page/API retrieval, but neither verifies payload bytes. Exact PyPI wheel URLs and `codeload.github.com` source ZIP URLs succeeded. Failed routes were not represented as successful downloads.
 
 ## Enablement rule
 
-Every artifact selected by an enabled install/update transaction must be `verified` with method `recomputed-sha256`, an exact size/digest, and evidence. Publisher-reported values are useful for audit comparison but fail the installation gate. The current TubeHaus transaction is disabled regardless of these individual artifact statuses.
+Every artifact selected by an enabled install/update transaction must be `verified` with method `recomputed-sha256`, an exact size/digest, and evidence. Publisher-reported values are useful for audit comparison but fail the installation gate. The current reduced-core transaction selects only the verified TubeHaus source and the unverified CPython candidate, plus local package files; optional helper artifacts are not selected. CPython therefore remains a hard blocker even before the separately disabled lifecycle actions and missing Windows evidence are considered.

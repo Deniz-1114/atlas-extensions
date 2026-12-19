@@ -1,0 +1,151 @@
+{
+  "ok": true,
+  "verification": "static-hash-application-compilation-and-hermetic-runtime-tests-passed",
+  "source": {
+    "id": "tubehaus-source-v2-10-0",
+    "sha256": "2fe034b3a683a51f85e547f3fef66810d4524cae5a834105a24381659a39ada4",
+    "size": 13523213
+  },
+  "manifestSha256": "9d293cbe014eecf80181faeb2cffe64d362207057274342980342af1604645d4",
+  "packageFiles": [
+    {
+      "id": "tubehaus-agpl-license",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    {
+      "id": "native-windows-adaptation",
+      "sha256": "c6b9372299d76994560dcead7c6b9d8e408c72328d3366f41366824b748ce5f6"
+    },
+    {
+      "id": "native-loopback-router",
+      "sha256": "08d712a87671cbb1cbd023d3edf5988f58c7873c1401b2edcf5baa19eb30aa99"
+    }
+  ],
+  "adaptations": [
+    {
+      "id": "native-windows-runtime-v2-10-0",
+      "status": "proposed",
+      "targets": [
+        {
+          "path": "tubehaus/server/parts/base.py",
+          "before": "6548d10b8474d34c45c2a8319abb9ff158925ba54374144a0e71d4b0dac54f86",
+          "after": "005a06d5b9a1e85c4036d8f330996d9b6e517a59d840851c2a904e423d1221fe",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/offline_save.py",
+          "before": "86da8d681f9482ee4eff326c3d6d93219e379e40d50af9e9242ac5a4a6d9cf18",
+          "after": "aca422d6a36a524e8c3100eb1de5b03f00066c5b62318b9bcce9cfeddbe33a24",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/saved.py",
+          "before": "bcd4e0e294ce36c9567139da9d6939eada0553ad7567ca8453c74157e2c1f69d",
+          "after": "bc4215636a3296ac7a8be0051936c83e87e10c87ef82b36b8943e5a2da571c47",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/live_captions.py",
+          "before": "7c6dee3a55da5d37a7c5e15e22e8e37103bb53cdc5bc4004c64aae18a0f6d369",
+          "after": "d349f019df563bf5a797ddeacf467029fb394bc28ce34b279fc1e7798a2a484a",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/captions_ytdlp.py",
+          "before": "d84cb1ee47d9e0b6c366b02faa8ab8fcd6d39b179eff650cd2369ed1222ffac8",
+          "after": "ba95fb7e00c1f8bc964028b768fe4e8480b7ec46525aacc5cb8fbbe8602e4cce",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/engine_tv.py",
+          "before": "f3b1e795555c9a5a5344055c22b95d217921bbc27e2cdff8869337d51a52f65d",
+          "after": "34358be54ad6e6289ee2be2d73ba4ca18e3c65473b0f7f99e03efe67965814ba",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/engine_video.py",
+          "before": "1799a4b7f65aca1c6e5b25934955b3a7ff71274b1721c255826a013457df97fc",
+          "after": "8d3a3e61a027ee0768be2b7a877b31da51e5b905de49d172cf63832c65fe02c4",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/warp.py",
+          "before": "d3cbf27f2dad56e8f9782b2eb1ca4818845f796e80f0cb211b49076a64729138",
+          "after": "58ef5609c3e7c1126afe5b5b4da2cc26ff09008bde99f850d8e55087b6ce0680",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/tubehaus_server.py",
+          "before": "1ce7b264461d71678dda0c0b7a6f21be60295c610b45826f43fb787b3c6e71e1",
+          "after": "4d10cbd8fb768f43d455857de52ac6f7240e556f9140b5730ac878626d95c988",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/handler.py",
+          "before": "60ab4ae576889b7e1287624c0324f1b61653dbea564211b95186acafb8621fe5",
+          "after": "77e620b6c553a69ce198ca4dee67dde74a83d5ce48faf5ebeb9bf26ac13832d6",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/live_pull.py",
+          "before": "36e455f990a66141ddfaa3e946652c7bd1e49cbfcbd9ae4e72f1b289a1aed9ec",
+          "after": "655763e9e6e36cf7932c5554195b5b71191ef1d5c85554b1f9a4d5189f8b3afa",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/autosave.py",
+          "before": "f768c7e3af666c50ab18ebe4d0120d992e6b013a7799e5b59e769d7e783ec8d9",
+          "after": "b4b77ccef588aede8e0aa6be7a23b7d4bdbd66e439cab8fd718b6eca75c4e943",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/limits.py",
+          "before": "23dc40496c45a7588ef9531b832aff6561d2b741041482e0f4acd3bad87fcd14",
+          "after": "445bb56938204eea8853de1831b2e8afe34adb89c6449b7f5694c256123b1db0",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/doctor.py",
+          "before": "7b0875478cb46f3bbfe7639e302d1fe7617df08140981626d68cc26b5e9fbc05",
+          "after": "179730ea9169c029b71e12da67e965b7ad6373f48741c6c6c83a07086e13047f",
+          "pythonCompilation": "passed"
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "reducedCoreTests": {
+      "exit": 0,
+      "outputLines": 21,
+      "testsRun": 14
+    },
+    "routerTests": {
+      "exit": 0,
+      "outputLines": 21,
+      "testsRun": 16
+    },
+    "loopbackIntegration": {
+      "checks": {
+        "healthThroughRouter": "passed",
+        "pinnedIndexAndCookieAuthCheck": "passed",
+        "pinnedStaticAsset": "passed",
+        "htmlPageRoutingOnly": "passed",
+        "disabledLiveRoute": "passed",
+        "disabledOfflineSaveRoute": "passed",
+        "stagedRouterConfiguration": "passed"
+      },
+      "search": "not-run",
+      "playback": "not-run",
+      "restart": "not-run",
+      "update": "not-run",
+      "uninstall": "not-run",
+      "cleanMachine": false,
+      "nativeWindows": false
+    }
+  },
+  "runtimeTested": true,
+  "windowsTested": false,
+  "cleanWindowsAcceptanceTested": false,
+  "installationPermissionGranted": false,
+  "note": "Temporary adapted sources were removed. Hermetic runtime tests are not real search/playback, independent review, dependency verification, or clean Windows 10/11 acceptance evidence."
+}
