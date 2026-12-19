@@ -1,0 +1,22 @@
+{
+  "format": "atlas-windows-ci-result-v1",
+  "recordScope": "Current package 0.3.0 / main-41edb3d placeholder before a current-payload GitHub Actions run; not execution evidence.",
+  "status": "not-run",
+  "passed": false,
+  "actualWindowsExecution": false,
+  "appliesToCurrentPackage": false,
+  "packageVersion": "0.3.0",
+  "upstreamCommit": "41edb3dcc8723c8ebaa6ec9a082024735a9e9be3",
+  "sourceArtifactId": "tubehaus-source-main-41edb3d",
+  "manifestSha256": "e9519ba56347e5db41f0a6d68b059a6f00a1307df62d052957585e120e25070b",
+  "testedCommit": null,
+  "testedManifestSha256": null,
+  "runId": null,
+  "runUrl": null,
+  "cleanMachine": false,
+  "windows10Acceptance": "not-run",
+  "windows11Acceptance": "not-run",
+  "supportPromoted": false,
+  "independentTrustReviewCount": 0,
+  "note": "No current-payload CI result has been recorded. Historical package 0.2.2 results remain in windows-ci-install-run.json and are not transferred. Clean Windows 10/11 acceptance and independent review remain not-run regardless of any later scoped windows-latest result."
+}

@@ -1,0 +1,17 @@
+{
+  "format": "atlas-user-policy-request-v1",
+  "reportedAt": "2026-12-19",
+  "source": "Explicit user selection in conversation",
+  "request": "Retain the no-typed-acknowledgement unverified owner opt-in for the package 0.3.0 upgrade to TubeHaus server main commit 41edb3dcc8723c8ebaa6ec9a082024735a9e9be3",
+  "packageVersion": "0.3.0",
+  "upstreamCommit": "41edb3dcc8723c8ebaa6ec9a082024735a9e9be3",
+  "acknowledgementRequired": false,
+  "scope": "Only this per-user, loopback-only native Windows reduced core; optional helpers remain disabled and the temporary router port remains 8086",
+  "agentAccessedMachine": false,
+  "supportPromoted": false,
+  "cleanMachineAcceptance": "not-run",
+  "independentTrustReviewCount": 0,
+  "note": "This records fresh owner authorization for the changed payload, not Windows execution, clean-target acceptance, independent review, real playback, or support evidence. At authorization on 2026-12-19 no Windows execution for this payload had run; subsequent execution, if any, is recorded separately in windows-ci-main-41edb3d.json and is not inferred from this receipt. Artifact hashes, transaction safeguards, loopback restrictions, and blocked/failed-target refusals remain mandatory. The earlier package 0.2.2 CI result is not transferred.",
+  "windowsExecutionAtAuthorization": "not-run",
+  "windowsExecutionEvidenceFile": "windows-ci-main-41edb3d.json"
+}

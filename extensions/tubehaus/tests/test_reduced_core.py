@@ -8,6 +8,7 @@ used. These tests are not clean-machine Windows acceptance evidence.
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 from pathlib import Path
 import shutil
@@ -34,6 +35,7 @@ os.environ.update({
     "HT_YT_PROXY": "",
     "HT_WARP": "0",
     "HT_WARP_ROTATE": "0",
+    "HT_READAHEAD": "0",
     "HT_WARP_CLI": "",
     "HT_SABR": "0",
     "HT_YTDLP_ENABLED": "0",
@@ -48,7 +50,9 @@ os.environ.update({
     "HT_EJS": "0",
     "HT_JS": "",
     "HT_DENO": "",
+    "HT_ACCOUNTS": "0",
     "TUBEHAUS_AUTH": "auto",
+    "NO_COLOR": "1",
 })
 SPEC = importlib.util.spec_from_file_location("tubehaus_reduced_server", ROOT / "server" / "tubehaus_server.py")
 assert SPEC and SPEC.loader
@@ -57,9 +61,11 @@ SPEC.loader.exec_module(ts)
 VID = "jNQXAC9IVRw"
 
 
-def load_server_with_environment(overrides: dict[str, str], state: str):
+def load_server_with_environment(overrides: dict[str, str], state: str, remove: tuple[str, ...] = ()):
     """Import a fresh copy under a controlled environment without starting workers."""
     environment = os.environ.copy()
+    for name in remove:
+        environment.pop(name, None)
     environment.update({"HT_STATE": state, **overrides})
     spec = importlib.util.spec_from_file_location(
         "tubehaus_reduced_server_configuration_fixture", ROOT / "server" / "tubehaus_server.py",
@@ -91,6 +97,7 @@ class ReducedCoreTests(unittest.TestCase):
         self.assertFalse(ts.WARP_ENABLED)
         self.assertFalse(ts.WARP_ROTATE)
         self.assertEqual(ts.SABR, "0")
+        self.assertEqual(ts.RA_AHEAD_S, 0)
         for name in ("YTDLP_ENABLED", "LIVE_STREAMS", "OFFLINE_SAVE", "LIVE_CAPTIONS", "EJS_ENABLED", "AUTO_SAVE"):
             self.assertFalse(getattr(ts, name), name)
         self.assertEqual(ts.LIVECC_ENGINES, {})
@@ -98,13 +105,59 @@ class ReducedCoreTests(unittest.TestCase):
         health = ts.health()
         self.assertTrue(health["ok"])
         self.assertFalse(any(health["features"].values()))
+        self.assertFalse(health["features"]["read_ahead"])
         self.assertFalse(health["keep_on_server"])
+
+    def test_preserved_config_auth_fallback_is_explicit_not_acceptance_evidence(self) -> None:
+        # Upstream environment values win, but an absent/empty setting falls back
+        # to STATE/config.json. Characterize that update boundary without claiming
+        # that persisted authentication or public-mode migration was accepted.
+        with tempfile.TemporaryDirectory(dir=STATE) as state:
+            config = Path(state) / "config.json"
+            config.write_text(json.dumps({
+                "HT_ACCOUNTS": "1", "HT_GUESTS": "1", "HT_PUBLIC_MODE": "0",
+            }), encoding="utf-8")
+            module = load_server_with_environment({}, state, remove=("HT_ACCOUNTS",))
+            self.assertTrue(module.ACCOUNTS)
+            self.assertTrue(module.GUESTS)
+            self.assertFalse(module.PUBLIC_MODE)
+            with mock.patch.dict(os.environ, {"HT_ACCOUNTS": ""}):
+                self.assertEqual(module.env("HT_ACCOUNTS", "0"), "1")
+
+    def test_public_config_without_admin_credential_locks_settings_and_save(self) -> None:
+        with tempfile.TemporaryDirectory(dir=STATE) as state:
+            config = Path(state) / "config.json"
+            original = json.dumps({"HT_ACCOUNTS": "0", "HT_PUBLIC_MODE": "1"})
+            config.write_text(original, encoding="utf-8")
+            module = load_server_with_environment({}, state, remove=("HT_ACCOUNTS", "HT_ADMIN_TOKEN"))
+            self.assertTrue(module.PUBLIC_MODE)
+            self.assertFalse(module.ACCOUNTS)
+            self.assertEqual(module.settings_access(None, None, "127.0.0.1"), "password")
+            code, body = module.settings_save({"values": {"HT_PUBLIC_MODE": "1"}})
+            self.assertEqual(code, 400)
+            self.assertIn("settings password", body["error"])
+            self.assertEqual(config.read_text(encoding="utf-8"), original)
+
+    def test_overlong_admin_token_does_not_open_public_settings(self) -> None:
+        token = "x" * 201
+        with tempfile.TemporaryDirectory(dir=STATE) as state:
+            Path(state, "config.json").write_text(json.dumps({
+                "HT_ACCOUNTS": "0", "HT_PUBLIC_MODE": "1",
+            }), encoding="utf-8")
+            module = load_server_with_environment(
+                {"HT_ADMIN_TOKEN": token}, state, remove=("HT_ACCOUNTS",),
+            )
+            self.assertFalse(module._token_opens())
+            self.assertEqual(module.settings_access(None, token, "127.0.0.1"), "password")
+            code, _ = module.settings_save({"values": {"HT_PUBLIC_MODE": "1"}})
+            self.assertEqual(code, 400)
 
     def test_unsafe_bind_and_invalid_sabr_configuration_are_rejected_at_import(self) -> None:
         for overrides, message in (
             ({"HT_BIND": "0.0.0.0"}, "requires HT_BIND=127.0.0.1"),
             ({"HT_BIND": "localhost"}, "requires HT_BIND=127.0.0.1"),
             ({"HT_SABR": "yes"}, "HT_SABR must be 0, 1, first, or only"),
+            ({"HT_READAHEAD": "1"}, "reduced core requires HT_READAHEAD=0"),
         ):
             with self.subTest(overrides=overrides), tempfile.TemporaryDirectory(dir=STATE) as state:
                 with self.assertRaisesRegex(ValueError, message):
@@ -138,6 +191,31 @@ class ReducedCoreTests(unittest.TestCase):
         with mock.patch.object(ts.subprocess, "run") as run:
             self.assertIsNone(ts.eng_sabr(VID))
             run.assert_not_called()
+
+    def test_sabr_flag_alone_cannot_launch_an_unconfigured_deno(self) -> None:
+        # Enabling SABR or installing Deno is outside the owner opt-in. The
+        # upstream --allow-all path remains unapproved and is not exercised here.
+        with mock.patch.object(ts, "SABR", "1"), \
+                mock.patch.object(ts, "_deno", return_value=None), \
+                mock.patch.object(ts.subprocess, "Popen") as popen:
+            ts.sabr_loop()
+            popen.assert_not_called()
+
+    def test_disabled_caption_and_sabr_handlers_do_not_dispatch_helpers(self) -> None:
+        with mock.patch.object(ts.subprocess, "run") as run, \
+                mock.patch.object(ts.urllib.request, "urlopen") as urlopen, \
+                mock.patch.object(ts, "get") as get:
+            with self.assertRaisesRegex(RuntimeError, "captions are disabled"):
+                ts.cap_direct(VID, "en")
+            handler = object.__new__(ts.H)
+            handler.path = "/companion/sabr?v=" + VID + "&itag=137"
+            handler.headers = {}
+            handler.send = mock.Mock(return_value="sent")
+            self.assertEqual(handler.sabr_stream(), "sent")
+            handler.send.assert_called_once_with(502, {"error": "No SABR stream"})
+            run.assert_not_called()
+            urlopen.assert_not_called()
+            get.assert_not_called()
 
     def test_ejs_and_yt_dlp_fallbacks_return_before_process_or_network(self) -> None:
         with mock.patch.object(ts.subprocess, "run") as run, mock.patch.object(ts, "get") as get:

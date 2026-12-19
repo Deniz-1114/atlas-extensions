@@ -1,0 +1,43 @@
+{
+  "format": "atlas-artifact-verification-result-v1",
+  "checkedAt": "2026-12-19",
+  "mode": "exact-source-recompute-defensive-extract-and-git-byte-comparison",
+  "recordScope": "Current package 0.3.0 source-artifact result. The broader all-verified-artifact script stopped when the unchanged CPython download failed with TLS/SSL EOF; that is not recorded as a full-suite pass.",
+  "packageVersion": "0.3.0",
+  "upstreamCommit": "41edb3dcc8723c8ebaa6ec9a082024735a9e9be3",
+  "extensionStatus": "installable",
+  "installationGateEvaluated": false,
+  "installationPermissionGranted": false,
+  "verified": [
+    {
+      "id": "tubehaus-source-main-41edb3d",
+      "url": "https://codeload.github.com/biolend83/tubehaus/zip/41edb3dcc8723c8ebaa6ec9a082024735a9e9be3",
+      "sha256": "8251b2ff8b080513de93f9b8f289f4ae6652f6f1b406331f5e495f70d85b0d98",
+      "size": 13575992,
+      "archiveEntries": 365,
+      "extractedFiles": 318,
+      "uncompressedBytes": 26448437,
+      "crcTest": "passed",
+      "gitByteComparison": "318/318 files byte-match the exact commit; no missing or extra files"
+    }
+  ],
+  "unchangedPinsNotRecomputedInThisRun": [
+    "python-windows-x64",
+    "yt-dlp-wheel",
+    "yt-dlp-windows-exe",
+    "bgutil-wheel",
+    "bgutil-source-v2-0-2",
+    "deno-windows-x64",
+    "ffmpeg-windows-x64",
+    "caddy-windows-x64"
+  ],
+  "errors": [
+    {
+      "artifactId": "python-windows-x64",
+      "code": "DOWNLOAD_FAILED",
+      "result": "not-run",
+      "message": "The all-verified-artifact script could not download the unchanged CPython archive because the release-asset TLS connection closed with EOF. No CPython result is claimed from this attempt; its earlier scoped evidence remains separate."
+    }
+  ],
+  "note": "The new TubeHaus source bytes, size, SHA-256, defensive extraction, and exact-commit file comparison passed. Optional helpers remain unselected and disabled. This record grants no installation permission, Windows result, real playback result, independent review, or support status."
+}

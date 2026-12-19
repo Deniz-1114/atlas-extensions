@@ -1,11 +1,11 @@
 {
   "format": "atlas-source-adaptation-v1",
-  "id": "native-windows-runtime-v2-10-0",
-  "upstreamCommit": "010a16779ef8a928e3b957e5b1d2cf02e5d258ba",
+  "id": "native-windows-runtime-main-41edb3d",
+  "upstreamCommit": "41edb3dcc8723c8ebaa6ec9a082024735a9e9be3",
   "license": "AGPL-3.0",
   "status": "proposed-not-reviewed-not-tested-on-windows",
-  "notice": "Proposed derivative of TubeHaus v2.10.0 by the TubeHaus contributors. Upstream source and license: https://github.com/biolend83/tubehaus/tree/010a16779ef8a928e3b957e5b1d2cf02e5d258ba. This file does not relicense upstream code.",
-  "tracking": "Rebase manually for every upstream commit; never carry these hashes forward automatically. Submit the changes upstream and retire this adaptation when the pinned upstream contains a reviewed equivalent.",
+  "notice": "Proposed derivative of the unreleased TubeHaus server main snapshot at commit 41edb3dcc8723c8ebaa6ec9a082024735a9e9be3 (upstream VERSION remains 2.10.0) by the TubeHaus contributors. Upstream source and license: https://github.com/biolend83/tubehaus/tree/41edb3dcc8723c8ebaa6ec9a082024735a9e9be3. This file does not relicense upstream code.",
+  "tracking": "Rebase manually for every upstream commit; never carry these hashes forward automatically. This snapshot is unreleased and is not the app-v3.0.0 release. Submit the changes upstream and retire this adaptation when the pinned upstream contains a reviewed equivalent.",
   "targets": [
     {
       "path": "tubehaus/server/parts/base.py",
@@ -167,8 +167,8 @@
     {
       "path": "tubehaus/server/parts/engine_tv.py",
       "upstreamPath": "server/parts/engine_tv.py",
-      "expectedSha256": "f3b1e795555c9a5a5344055c22b95d217921bbc27e2cdff8869337d51a52f65d",
-      "adaptedSha256": "34358be54ad6e6289ee2be2d73ba4ca18e3c65473b0f7f99e03efe67965814ba",
+      "expectedSha256": "57fbd06a6f0e3c59d28b696b6ac044b9aa238bc07bbf841b6ea8f121bcd81cc9",
+      "adaptedSha256": "a91ed7001c28a303ce1d9ec5e5dd943a8adb4749dc7d958404fe403ec28af25b",
       "reason": "Disable TV/EJS and age-restricted yt-dlp fallbacks by default; require explicit absolute runtimes and scope Deno read/write grants to solver/state directories.",
       "replacements": [
         {
@@ -235,6 +235,19 @@
       ]
     },
     {
+      "path": "tubehaus/server/parts/googlevideo.py",
+      "upstreamPath": "server/parts/googlevideo.py",
+      "expectedSha256": "cb8a9f4943d8ccb01a3e3e15401a8af5526f61bfd4eb2ee72cdcae51fed1e36d",
+      "adaptedSha256": "f7a16464c2ccf10c932119e9fcffbcf7854bd82cd954f90fd8d6d9f90aac449d",
+      "reason": "Keep the newly added read-ahead buffer and its memory/worker behavior disabled in the reduced core; reject explicit opt-in pending separate review.",
+      "replacements": [
+        {
+          "old": "RA_AHEAD_S = env_int(\"HT_READAHEAD\", 0)",
+          "new": "RA_AHEAD_S = env_int(\"HT_READAHEAD\", 0)\nif RA_AHEAD_S != 0:\n    raise ValueError(\"reduced core requires HT_READAHEAD=0\")"
+        }
+      ]
+    },
+    {
       "path": "tubehaus/server/parts/warp.py",
       "upstreamPath": "server/parts/warp.py",
       "expectedSha256": "d3cbf27f2dad56e8f9782b2eb1ca4818845f796e80f0cb211b49076a64729138",
@@ -267,8 +280,8 @@
     {
       "path": "tubehaus/server/parts/handler.py",
       "upstreamPath": "server/parts/handler.py",
-      "expectedSha256": "60ab4ae576889b7e1287624c0324f1b61653dbea564211b95186acafb8621fe5",
-      "adaptedSha256": "77e620b6c553a69ce198ca4dee67dde74a83d5ce48faf5ebeb9bf26ac13832d6",
+      "expectedSha256": "1e1519026fb6192b2ec8ecf95b446178a2b79912113c292963b1a062404d4ce5",
+      "adaptedSha256": "094b615344ab9b4bb02eb607c8eec2e6629ff29bd6964b55a49966eaf6bdfd62",
       "reason": "Reject every live-helper route before playlist, segment, caption, or SABR work when all live providers are disabled.",
       "replacements": [
         {
@@ -310,13 +323,13 @@
     {
       "path": "tubehaus/server/parts/limits.py",
       "upstreamPath": "server/parts/limits.py",
-      "expectedSha256": "23dc40496c45a7588ef9531b832aff6561d2b741041482e0f4acd3bad87fcd14",
-      "adaptedSha256": "445bb56938204eea8853de1831b2e8afe34adb89c6449b7f5694c256123b1db0",
+      "expectedSha256": "e2b3338c6f386985dfa74d6e3e83600a626e7edcf244eb63eb8dd04a0c458683",
+      "adaptedSha256": "8890c7a6d0b11c1b5e65190913b936fd83c8d620ccf9d79d9276cb025e4b42e5",
       "reason": "Expose actual reduced-core feature state in health and do not advertise offline keep when disabled.",
       "replacements": [
         {
           "old": "    return {\"ok\": True, \"warp_proxy\": bool(YT_PROXY), \"warp_rotate\": WARP_ROTATE,",
-          "new": "    return {\"ok\": True, \"warp_proxy\": bool(YT_PROXY), \"warp_rotate\": WARP_ROTATE,\n            \"features\": {\"warp\": WARP_ENABLED, \"sabr\": SABR != \"0\", \"yt_dlp\": YTDLP_ENABLED,\n                         \"ejs\": EJS_ENABLED, \"offline_save\": OFFLINE_SAVE, \"live_streams\": LIVE_STREAMS,\n                         \"live_captions\": bool(LIVECC_ENGINES)},"
+          "new": "    return {\"ok\": True, \"warp_proxy\": bool(YT_PROXY), \"warp_rotate\": WARP_ROTATE,\n            \"features\": {\"warp\": WARP_ENABLED, \"sabr\": SABR != \"0\", \"yt_dlp\": YTDLP_ENABLED,\n                         \"ejs\": EJS_ENABLED, \"offline_save\": OFFLINE_SAVE, \"live_streams\": LIVE_STREAMS,\n                         \"live_captions\": bool(LIVECC_ENGINES), \"read_ahead\": RA_AHEAD_S > 0},"
         },
         {
           "old": "            \"keep_on_server\": not PUBLIC_MODE, \"version\": VERSION, \"music_likes_max\": MUSIC_LISTS[\"likes\"],",

@@ -117,8 +117,10 @@
     }
   ],
   "packageVersion": "0.2.2",
-  "appliesToCurrentPackage": true,
-  "currentPackageVersion": "0.2.2",
-  "currentRevisionNote": "This top-level record applies to package 0.2.2 and the manifest hash above. Earlier acknowledged and port-8080 runs are retained separately as historical evidence.",
-  "priorAcknowledgedReceiptCompatibility": "Synthetic Linux unit test passed for update from unverified-acknowledged to unverified-owner-opt-in with data preserved; no user physical-machine update was run."
+  "appliesToCurrentPackage": false,
+  "currentPackageVersion": "0.3.0",
+  "currentRevisionNote": "This top-level record is the earlier package 0.2.2 / v2.10.0 run. Current package 0.3.0 / main-41edb3d execution is recorded separately in windows-ci-main-41edb3d.json; no result is transferred automatically.",
+  "priorAcknowledgedReceiptCompatibility": "Synthetic Linux unit test passed for update from unverified-acknowledged to unverified-owner-opt-in with data preserved; no user physical-machine update was run.",
+  "recordScope": "Historical package 0.2.2 / TubeHaus v2.10.0 Windows CI result; not evidence for package 0.3.0 / main-41edb3d.",
+  "currentPayloadWindowsExecutionEvidenceFile": "windows-ci-main-41edb3d.json"
 }

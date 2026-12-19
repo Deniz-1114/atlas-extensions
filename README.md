@@ -2,11 +2,11 @@
 
 Machine-readable extension metadata and fail-closed helper tools for the future **Atlas Server Launcher/Starter**. This repository is not the launcher, Atlas Server, or a process-manager UI. Atlas has no general in-process extension-loading API; the contract describes external programs that a future Starter must explicitly install and supervise.
 
-> **Current catalog status:** TubeHaus package `0.2.2` is `installable` **only through the repository owner’s explicit, narrow unverified opt-in**. Windows support is `unverified`, trust review is `proposed`, and clean Windows 10/11 acceptance has **not run**. Real `windows-latest` CI has executed the per-user installer, native Job Object smoke, uninstall, and data-preservation path; see [the exact scoped evidence](extensions/tubehaus/evidence/windows-ci-install-run.json). This is not a supported-release claim.
+> **Current catalog status:** TubeHaus package `0.3.0` is `installable` **only through the repository owner’s explicit, narrow unverified opt-in**, freshly authorized for the changed payload. It targets unreleased server `main` commit `41edb3dcc8723c8ebaa6ec9a082024735a9e9be3`; upstream still reports `VERSION = "2.10.0"`. This is not the separate `app-v3.0.0` desktop release. Windows support is `unverified`, trust review is `proposed`, and clean Windows 10/11 acceptance has **not run**. Current-payload scoped CI is recorded separately, initially `not-run`; earlier package `0.2.2` Windows CI is explicitly historical and is not transferred. See [the clean-target not-run record](extensions/tubehaus/evidence/windows-smoke-not-run.json), [current-payload CI receipt](extensions/tubehaus/evidence/windows-ci-main-41edb3d.json), and [historical CI scope](extensions/tubehaus/evidence/windows-ci-install-run.json).
 
 ## Native Windows reduced-core opt-in
 
-Scope is only verified CPython, the pinned TubeHaus `v2.10.0` server source with the hash-gated AGPL adaptation, and the native loopback router. SABR, FFmpeg, whisper, bgutil, yt-dlp, Deno, Caddy, and WARP helpers remain off. Do not substitute Docker, WSL2, WARP, a compatibility layer, or the separate TubeHaus desktop app.
+Scope is only the pinned TubeHaus server source with the hash-gated AGPL adaptation, unchanged verified CPython `3.12.16+20261215`, and the native loopback router. SABR, FFmpeg, whisper, bgutil, yt-dlp, Deno, Caddy, and WARP helpers remain off in the approved configuration; manually enabling them is outside this opt-in. New upstream read-ahead buffering is configured off and nonzero `HT_READAHEAD` values are rejected by the adaptation. Do not substitute Docker, WSL2, WARP, a compatibility layer, or the separate TubeHaus desktop app.
 
 **This executes independently unreviewed software.** Review the exact commit, manifest, adaptation, router, and `install-windows.ps1` first. Use native 64-bit Windows and a 64-bit Python 3.11+ helper interpreter on `PATH`; no administrator elevation is requested. The TubeHaus processes themselves use the pinned embedded CPython payload.
 
@@ -17,9 +17,9 @@ git checkout COMMIT_ID  # replace with the exact commit you reviewed
 powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\extensions\tubehaus\install-windows.ps1
 ```
 
-The installer displays its unverified-software warning but does not ask for a typed acknowledgement.
+The installer displays its unverified-software warning but does not ask for a typed acknowledgement because the owner explicitly retained that policy for this package.
 
-Package `0.2.2` uses port `8086` after the reported `8080` bind failure. Scoped Windows CI passed on `8086`, but that is not a result from your physical machine.
+Package `0.3.0` uses temporary port `8086` after the reported `8080` bind failure. **No result here is from your physical machine.** Current-payload scoped CI, if recorded, is separate in `extensions/tubehaus/evidence/windows-ci-main-41edb3d.json` and does not prove this port binds on your machine. The earlier `WinError 10013` report does not establish its denial reason and does not prove `8086` will work.
 
 Then open **http://127.0.0.1:8086** while the foreground window remains open. Press **Ctrl+C** to stop the managed Windows Job Object. For one start/health/stop cycle instead of a foreground run:
 
@@ -35,7 +35,7 @@ Defaults are per-user and separate:
 - Logs: `%LOCALAPPDATA%\Atlas\TubeHaus\logs`
 - Helper venv: `%LOCALAPPDATA%\Atlas\TubeHausHelper`
 
-Rerunning the installer with an existing receipt uses the transactional update path and preserves data. Scoped Windows CI passed a same-manifest update/restart and corrupt-update checksum refusal with prior bytes preserved; separate fault-injection tests cover swap rollback. See [the package guide](extensions/tubehaus/README.md) for uninstall and [the clean-machine procedure](docs/smoke-tests/windows-clean-machine.md) for acceptance evidence. Real search/playback, newer-version migration, SSL certificate validation, and clean Windows 10/11 behavior remain unverified.
+Rerunning the installer with an existing receipt uses the transactional update path and preserves data. Historical package `0.2.2` Windows CI passed a same-manifest update/restart and corrupt-update checksum refusal with prior bytes preserved; those results do not apply to package `0.3.0`. Separate fault-injection tests cover only synthetic swap rollback. See [the package guide](extensions/tubehaus/README.md) for uninstall and [the clean-machine procedure](docs/smoke-tests/windows-clean-machine.md) for required acceptance evidence. Current-payload lifecycle CI is recorded only in its separate scoped receipt. Real search/playback, newer-version migration, SSL certificate validation, and clean Windows 10/11 behavior remain unverified.
 
 ## Deliverables
 
@@ -47,7 +47,7 @@ Rerunning the installer with an existing receipt uses the transactional update p
 - `tests/` — offline unit/integration tests, including local HTTP servers and temporary installations.
 - `docs/` — author and Starter guides, security/trust model, support matrix, and clean Windows acceptance procedure.
 - `final-report.md` — current results and explicit NOT RUN limitations.
-- `.github/workflows/ci.yml` — Linux/Windows helper tests, artifact recomputation, real embedded-runtime process smoke, and the actual per-user Windows installer path.
+- `.github/workflows/ci.yml` — Linux/Windows helper tests, artifact recomputation, real embedded-runtime process smoke, and the actual per-user Windows installer path. Current-payload runs must be attached to their exact commit and manifest in `extensions/tubehaus/evidence/windows-ci-main-41edb3d.json`; scoped CI never implies clean-target acceptance.
 
 ## Validate from a clean Python environment
 
@@ -69,16 +69,16 @@ To recompute the TubeHaus artifacts currently marked `verified`, use an **extern
 
 ```sh
 python scripts/verify_verified_artifacts.py --cache /tmp/atlas-extension-artifacts
-python scripts/verify_tubehaus_adaptation.py --source /tmp/atlas-extension-artifacts/tubehaus-source-v2-10-0.zip
+python scripts/verify_tubehaus_adaptation.py --source /tmp/atlas-extension-artifacts/tubehaus-source-main-41edb3d.zip --runtime-tests
 ```
 
-Publisher-reported and unverified artifacts are reported as skipped, not silently promoted. The artifact script does not grant installation permission.
+Publisher-reported and unverified artifacts are reported as skipped, not silently promoted. A failed download is not a passing recompute. The artifact script does not grant installation permission.
 
 ## Fail-closed contract
 
 The normal reviewed path requires `installable` status, exact supported/passed target evidence, reviewed compatibility and package/adaptation files, exact dependency pins, payload-recomputed SHA-256 for every selected artifact, two genuine trust reviewers, and all mandatory lifecycle actions enabled. Blocked manifests are inert and fail before transport.
 
-The separate `unverifiedInstallation` contract is a **narrow owner-authorized exception**, currently applied only to this TubeHaus reduced core. It requires an exact acknowledgement by default; TubeHaus explicitly records the owner's later request to omit that prompt. Neither form bypasses artifact hashes, transaction safeguards, loopback restrictions, or blocked/failed-target refusals, and neither promotes support/review status. Receipts distinguish `unverified-acknowledged` from `unverified-owner-opt-in`.
+The separate `unverifiedInstallation` contract is a **narrow owner-authorized exception**, currently applied only to this TubeHaus reduced core. It requires an exact acknowledgement by default; TubeHaus explicitly records the owner's fresh request to omit that prompt for package `0.3.0` / main `41edb3d`. Neither form bypasses artifact hashes, transaction safeguards, loopback restrictions, or blocked/failed-target refusals, and neither promotes support/review status. Receipts distinguish `unverified-acknowledged` from `unverified-owner-opt-in`.
 
 Program, data, cache, and log roots are explicit, separate per-user directories. Catalog values never become shell command lines. Process plans use argument arrays with `shell=False`; Windows supervision uses a Job Object. Uninstall preserves user data unless the separate exact data-deletion phrase is supplied.
 

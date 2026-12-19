@@ -2,11 +2,12 @@
   "ok": true,
   "verification": "static-hash-application-and-python-compilation-passed",
   "source": {
-    "id": "tubehaus-source-v2-10-0",
-    "sha256": "2fe034b3a683a51f85e547f3fef66810d4524cae5a834105a24381659a39ada4",
-    "size": 13523213
+    "id": "tubehaus-source-main-41edb3d",
+    "sha256": "8251b2ff8b080513de93f9b8f289f4ae6652f6f1b406331f5e495f70d85b0d98",
+    "size": 13575992
   },
-  "manifestSha256": "9d293cbe014eecf80181faeb2cffe64d362207057274342980342af1604645d4",
+  "pythonSource": null,
+  "manifestSha256": "443b5d17d3a389cda23a601073a0402994badbbf7dd35dea0bbde868082876c7",
   "packageFiles": [
     {
       "id": "tubehaus-agpl-license",
@@ -14,7 +15,7 @@
     },
     {
       "id": "native-windows-adaptation",
-      "sha256": "c6b9372299d76994560dcead7c6b9d8e408c72328d3366f41366824b748ce5f6"
+      "sha256": "89cbd130c35e05b611ff8261c86dd9e590c5ba86049df167b6e431a1c289a815"
     },
     {
       "id": "native-loopback-router",
@@ -23,13 +24,13 @@
   ],
   "adaptations": [
     {
-      "id": "native-windows-runtime-v2-10-0",
+      "id": "native-windows-runtime-main-41edb3d",
       "status": "proposed",
       "targets": [
         {
           "path": "tubehaus/server/parts/base.py",
           "before": "6548d10b8474d34c45c2a8319abb9ff158925ba54374144a0e71d4b0dac54f86",
-          "after": "005a06d5b9a1e85c4036d8f330996d9b6e517a59d840851c2a904e423d1221fe",
+          "after": "3b85927580fc5ceb1644705a77d6c2378b5de15ce5902f91c9df77809bd227d7",
           "pythonCompilation": "passed"
         },
         {
@@ -58,14 +59,20 @@
         },
         {
           "path": "tubehaus/server/parts/engine_tv.py",
-          "before": "f3b1e795555c9a5a5344055c22b95d217921bbc27e2cdff8869337d51a52f65d",
-          "after": "34358be54ad6e6289ee2be2d73ba4ca18e3c65473b0f7f99e03efe67965814ba",
+          "before": "57fbd06a6f0e3c59d28b696b6ac044b9aa238bc07bbf841b6ea8f121bcd81cc9",
+          "after": "a91ed7001c28a303ce1d9ec5e5dd943a8adb4749dc7d958404fe403ec28af25b",
           "pythonCompilation": "passed"
         },
         {
           "path": "tubehaus/server/parts/engine_video.py",
           "before": "1799a4b7f65aca1c6e5b25934955b3a7ff71274b1721c255826a013457df97fc",
           "after": "8d3a3e61a027ee0768be2b7a877b31da51e5b905de49d172cf63832c65fe02c4",
+          "pythonCompilation": "passed"
+        },
+        {
+          "path": "tubehaus/server/parts/googlevideo.py",
+          "before": "cb8a9f4943d8ccb01a3e3e15401a8af5526f61bfd4eb2ee72cdcae51fed1e36d",
+          "after": "f7a16464c2ccf10c932119e9fcffbcf7854bd82cd954f90fd8d6d9f90aac449d",
           "pythonCompilation": "passed"
         },
         {
@@ -82,8 +89,8 @@
         },
         {
           "path": "tubehaus/server/parts/handler.py",
-          "before": "60ab4ae576889b7e1287624c0324f1b61653dbea564211b95186acafb8621fe5",
-          "after": "77e620b6c553a69ce198ca4dee67dde74a83d5ce48faf5ebeb9bf26ac13832d6",
+          "before": "1e1519026fb6192b2ec8ecf95b446178a2b79912113c292963b1a062404d4ce5",
+          "after": "094b615344ab9b4bb02eb607c8eec2e6629ff29bd6964b55a49966eaf6bdfd62",
           "pythonCompilation": "passed"
         },
         {
@@ -100,8 +107,8 @@
         },
         {
           "path": "tubehaus/server/parts/limits.py",
-          "before": "23dc40496c45a7588ef9531b832aff6561d2b741041482e0f4acd3bad87fcd14",
-          "after": "445bb56938204eea8853de1831b2e8afe34adb89c6449b7f5694c256123b1db0",
+          "before": "e2b3338c6f386985dfa74d6e3e83600a626e7edcf244eb63eb8dd04a0c458683",
+          "after": "8890c7a6d0b11c1b5e65190913b936fd83c8d620ccf9d79d9276cb025e4b42e5",
           "pythonCompilation": "passed"
         },
         {
@@ -115,8 +122,14 @@
   ],
   "runtime": {},
   "runtimeTested": false,
+  "processSmokeTested": false,
   "windowsTested": false,
   "cleanWindowsAcceptanceTested": false,
   "installationPermissionGranted": false,
-  "note": "Temporary adapted sources were removed. This does not test behavior, dependencies, or Windows compatibility."
+  "note": "Temporary adapted sources were removed. This does not test behavior, dependencies, or Windows compatibility.",
+  "recordScope": "Current package 0.3.0 / main-41edb3d local Linux static verification against the exact manifest bytes identified by manifestSha256. This is not Windows execution, physical-machine evidence, real search/playback, independent review, or clean Windows acceptance.",
+  "packageVersion": "0.3.0",
+  "upstreamCommit": "41edb3dcc8723c8ebaa6ec9a082024735a9e9be3",
+  "finalByteVerification": "passed-at-recorded-manifest-sha256",
+  "receiptScope": "Captured before the manifest-only CI-evidence neutralization edit; this is the earlier manifest 443b5d... receipt, not the final manifest 7b15a2.... Final verification must be rerun and captured separately."
 }

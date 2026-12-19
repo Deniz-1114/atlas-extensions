@@ -81,6 +81,7 @@ def _reduced_environment(state: Path) -> Iterator[dict[str, str]]:
         "HT_YT_PROXY": "",
         "HT_WARP": "0",
         "HT_WARP_ROTATE": "0",
+        "HT_READAHEAD": "0",
         "HT_WARP_CLI": "",
         "HT_SABR": "0",
         "HT_YTDLP_ENABLED": "0",
@@ -379,7 +380,11 @@ def _process_smoke(
     checks: dict[str, str] = {}
     attempts: list[dict] = []
     health: dict = {}
+    config_path = roots["data"] / "state" / "config.json"
+    preserved_fixture = {"HT_ACCOUNTS": "1", "HT_GUESTS": "1", "HT_PUBLIC_MODE": "0"}
     for attempt in (1, 2):
+        if attempt == 1 and config_path.exists():
+            raise RuntimeError("Clean-state process smoke unexpectedly started with config.json")
         processes, log_paths = launch(attempt)
         try:
             health = wait_for_health(processes, log_paths)
@@ -424,9 +429,28 @@ def _process_smoke(
                 checks["disabledOfflineSaveRoute"] = "passed"
             else:
                 checks["processRestartHealth"] = "passed"
+                status, _, payload = _request(router_port, "GET", "/api/p/auth/me", timeout=5)
+                identity = json.loads(payload)
+                assert status == 200 and identity.get("accounts") is True and identity.get("guests") is True
+                checks["preservedConfigAuthMode"] = "passed"
+                status, _, payload = _request(router_port, "GET", "/api/p/yt/lib", timeout=5)
+                assert status == 401 and b"sign in" in payload.lower()
+                checks["preservedConfigPersonalRouteRequiresSignIn"] = "passed"
         finally:
             stop_results = _stop_processes(processes)
-        attempts.append({"attempt": attempt, "health": True, "stop": stop_results})
+        attempts.append({
+            "attempt": attempt,
+            "configuration": "clean-state" if attempt == 1 else "preserved-config-fixture",
+            "health": True,
+            "stop": stop_results,
+        })
+        if attempt == 1:
+            # Non-secret fixture only: prove which upstream settings survive a
+            # restart without calling this newer-version migration acceptance.
+            config_path.parent.mkdir(parents=True, exist_ok=True)
+            config_path.write_text(json.dumps(preserved_fixture), encoding="utf-8")
+            if json.loads(config_path.read_text(encoding="utf-8")) != preserved_fixture:
+                raise RuntimeError("Unable to stage the preserved-config process fixture")
 
     return {
         "checks": checks,
@@ -446,10 +470,12 @@ def _process_smoke(
         "stopMethod": "test-harness terminate with kill fallback",
         "starterJobObjectTested": False,
         "cleanMachine": False,
+        "persistedConfigurationAcceptance": "not-run",
         "installationPermissionGranted": False,
         "note": (
-            "Real OS processes were launched from temporary manual staging. This is not CLI installation, "
-            "Starter Job Object supervision, real search/playback, or clean Windows 10/11 acceptance."
+            "Real OS processes were launched from temporary manual staging. The second attempt uses a non-secret "
+            "preserved-config fixture; this is not CLI installation, a newer-version migration, Starter Job Object "
+            "supervision, real search/playback, or clean Windows 10/11 acceptance."
         ),
     }
 
@@ -484,7 +510,11 @@ def main() -> int:
         issues = validate_manifest(manifest, manifest_path=manifest_path, schema=manifest_schema, check_local_files=True)
         if issues:
             fail("VALIDATION_FAILED", "Manifest is invalid", issues=issues)
-        artifact = next(item for item in manifest["artifacts"] if item["id"] == "tubehaus-source-v2-10-0")
+        artifact = next(
+            item for item in manifest["artifacts"]
+            if item["dependencyId"] == "tubehaus-server"
+            and item["id"] in manifest["actions"]["install"]["artifactIds"]
+        )
         source_receipt = verify_file(source, artifact)
         packages = {item["id"]: item for item in manifest["packageFiles"]}
         adaptations = {item["id"]: item for item in manifest["adaptations"]}

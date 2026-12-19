@@ -2,96 +2,104 @@
 
 - Date: **2026-12-19**
 - Working branch: `arena/119fe4fd-atlas-extensions`, branched from `7205e518ba7d83dc354234da39c764f2745e38c2`.
-- Scoped execution evidence: `extensions/tubehaus/evidence/windows-ci-install-run.json`; current-package applicability is recorded explicitly.
+- Current package: **TubeHaus `0.3.0`**, unreleased server `main` commit `41edb3dcc8723c8ebaa6ec9a082024735a9e9be3`; upstream still reports `VERSION = "2.10.0"`, so artifact/dependency version is `2.10.0+main.41edb3d`.
+- This is **not** released server 3.0.0 and not the separate `app-v3.0.0` desktop release. Upstream app packaging versions are independent of the selected server source.
+- Scoped historical Windows evidence: `extensions/tubehaus/evidence/windows-ci-install-run.json`; `appliesToCurrentPackage` is explicitly false. Current-payload CI has a separate receipt, `windows-ci-main-41edb3d.json`.
 - Manifest contract: `1.2.0`; helper package: `1.2.0`; separate catalog contract: `1.0.0`.
-- Manifest SHA-256: `5d18a42c13fe7ebfdf6c4d48298270de37aefb100fc0e0ae6ca4317d170ff5e9`.
-- Catalog: version 13, synchronized to that manifest hash.
+- Final manifest SHA-256: `e9519ba56347e5db41f0a6d68b059a6f00a1307df62d052957585e120e25070b`.
+- Catalog: version **16**, synchronized to that manifest hash.
 
 ## Outcome and authorization boundary
 
-The repository contains versioned catalog/schema validation, fail-closed helper tooling, tests, CI, documentation, and an evidence-backed TubeHaus reduced-core package.
+The repository contains versioned catalog/schema validation, fail-closed helper tooling, tests, CI, documentation, and a TubeHaus reduced-core package upgraded to the owner-selected server main snapshot.
 
-**TubeHaus `0.2.2` is `installable` through an explicit owner-authorized unverified opt-in; it is not `supported`.** Windows platform support remains `unverified`, clean-target verification remains `not-run`, and trust review remains `proposed` with zero reviewers. Reduced-core lifecycle actions and both core processes are enabled. At the owner's explicit request, install/update/configure/start/health operations no longer require typed acknowledgement; receipts record `unverified-owner-opt-in`. Uninstall remains receipt-bound and preserves data by default.
+**TubeHaus `0.3.0` is `installable` through an explicit owner-authorized unverified opt-in; it is not `supported`.** Windows platform support remains `unverified`, clean-target verification remains `not-run`, and trust review remains `proposed` with zero reviewers. Reduced-core lifecycle actions and both core processes are enabled. At the owner's explicit request, install/update/configure/start/health operations require no typed acknowledgement; receipts record `unverified-owner-opt-in`. Uninstall remains receipt-bound and preserves data by default.
 
-The repository owner explicitly authorized this narrow per-user opt-in on 2026-12-19. An earlier unapproved status flip was reverted at commit `1e0c87efc036de28e6be042ba7fa4a37d48d1d22`; the current path was implemented only after explicit authorization. The exception applies only to the identified TubeHaus reduced-core bytes. It does not authorize other extensions, optional helpers, blocked/failed targets, or artifact-hash bypasses, and it did not automatically transfer to later changes.
+The repository owner freshly retained this narrow per-user no-prompt opt-in for the changed main payload and package `0.3.0` on 2026-12-19. This authorization does **not** waive payload hashes, transaction safeguards, reduced-core/helper limits, port `8086`, fresh Windows evidence, or independent review. It does not authorize other extensions, optional helpers, blocked/failed targets, or artifact-hash bypasses. The record is `extensions/tubehaus/evidence/unverified-owner-opt-in-main-41edb3d.json`; the earlier policy request remains separately preserved.
 
-Package `0.2.2` retains web router port **8086** after the user reported a `WinError 10013` bind denial on `8080` and explicitly requested `8086`; the upstream TubeHaus listener remains on `3010`. The manifest overrides the router source's standalone `8080` fallback, and the pinned router/adaptation payload hashes are unchanged. The user report is preserved separately in `extensions/tubehaus/evidence/windows-port-8080-user-report.json` and is not represented as agent access or a successful result.
-
-The owner's latest request explicitly reversed the earlier TubeHaus typed-acknowledgement requirement. The manifest now records `acknowledgementRequired: false` and omits `confirmationPhrase`; the installer has no confirmation parameter, prompt, or `--accept-unverified` argument. The generic policy still requires a phrase by default for other manifests. This change is recorded in `extensions/tubehaus/evidence/unverified-acknowledgement-removal.json`; it is not support promotion, independent review, clean-target acceptance, or evidence from the user's physical machine.
+Package `0.3.0` retains temporary web router port **8086** after the user reported a `WinError 10013` bind denial on `8080` and explicitly requested `8086`; the upstream TubeHaus listener remains on `3010`. The denial reason is not established, no agent access to the user's machine is claimed, and no result shows that `8086` works there. The user report is preserved separately in `extensions/tubehaus/evidence/windows-port-8080-user-report.json`.
 
 The transaction selects only:
 
-- verified TubeHaus `v2.10.0` source;
-- verified pinned CPython `3.12.16+20261215` Windows x64;
-- the AGPL license, 14-target/52-replacement hash-gated adaptation, and native loopback router.
+- verified exact TubeHaus server main `41edb3d` source;
+- unchanged pinned CPython `3.12.16+20261215` Windows x64;
+- the AGPL license, **15-target/53-replacement** hash-gated adaptation, and native loopback router.
 
-Deno/SABR, yt-dlp, FFmpeg, bgutil, Caddy, whisper, and WARP helpers are not selected. Configuration keeps them disabled and requires loopback binding/direct egress. No Docker, WSL2, WARP, compatibility-layer, or desktop-app substitute is included or accepted.
+Deno/SABR, yt-dlp, FFmpeg, bgutil, Caddy, whisper, and WARP helpers are not selected. Configuration keeps them disabled and requires loopback binding/direct egress. New upstream `HT_READAHEAD` buffering is set to `0`, and the adaptation rejects nonzero values and reports `read_ahead` health state. No Docker, WSL2, WARP, compatibility-layer, or desktop-app substitute is included or accepted. Manually enabling SABR or supplying Deno is outside this opt-in; upstream `--allow-all` remains unapproved and untested.
 
 ## Current local checks
 
-Commands ran from the repository root on Linux with Python **3.11.2**, using `/tmp/atlas-ext-final-venv` and external temporary directories.
+Commands ran from the repository root on **Linux**, Python **3.11.2**, using the external pinned venv `/tmp/atlas-main-upgrade-venv` and external temporary directories. Hashed requirements installed exactly: `fastjsonschema 2.22.3`, `setuptools 80.9.0`, and `wheel 0.45.1`.
 
 | Check | Observed result | Boundary |
 |---|---|---|
-| Repository test entry point | **108 run, 108 passed, 0 skipped**, final `OK` | Atlas helper/router/package tests, not clean Windows acceptance. |
-| Swap fault injection | Program-swap and configuration-swap failures both restored prior program/config/receipt bytes and preserved user data | Synthetic fault injection, distinct from real Windows checksum refusal. |
-| Python compilation | `compileall` passed for tools, scripts, tests, and reduced-core tests | Does not execute Windows binaries. |
-| Catalog freshness | `current: true`, extension count 1, catalog version 13 | Matches the manifest hash above. |
-| Repository validation | `valid: true`, `issues: []` | Includes schemas, semantic checks, evidence links, and local package hashes. |
-| Diff whitespace | `git diff --check` passed | Does not substitute for behavioral tests. |
-| Static adaptation verification | Fourteen exact before/after target hash pairs matched; all 14 adapted Python targets compiled | Static application only. |
-| Reduced-core runtime | **14 passed**, with `ResourceWarning` as an error | Hermetic disabled-helper/path/process/worker tests. |
-| Router protocol runtime | **16 passed** | Includes raw connection-desynchronization and Windows static-name regressions. |
-| Loopback integration | Seven checks passed in the promoted hermetic run | Health, pinned index/auth, static asset, HTML routing, and disabled routes only. |
-| Verified artifact evidence | Five current-manifest payloads have recomputed size/SHA-256 evidence, including CPython | Publisher-only/unverified optional candidates remain unselected and unpromoted. |
-| Policy gates | Phrase-required synthetic manifests still reject missing/wrong phrases; TubeHaus passes without one; hash, blocked/failed-target, and optional-helper selection negatives still fail | A gate pass is not support evidence. |
-| Installed CLI policy probes | Installed helper `1.2.0` reported no acknowledgement requirement and completed `plan-stop` without a phrase, with `shell: false` and no roots created; mocked health and phrase-required negative tests also passed | Installed Linux CLI evidence only, not Windows installation evidence. |
+| Repository test entry point | **110 run, 110 passed, 0 skipped**, final `OK`, exit 0 | Atlas helper/router/package tests, not clean Windows acceptance. The earlier stale-catalog failure was corrected before this clean final run. |
+| Python compilation | `compileall` exited 0 for tools, scripts, tests, reduced-core tests, and the router | Does not execute Windows binaries. |
+| Catalog freshness | `current: true`, extension count 1, catalog version 16, exit 0 | Matches final manifest hash above. |
+| Repository validation | `valid: true`, `issues: []`, exit 0 | Includes schemas, semantic checks, evidence links, and local package hashes. |
+| Exact source archive | Size/SHA-256/CRC and defensive extraction passed; **318/318 files byte-match** exact Git commit `41edb3d…`; 365 ZIP entries, 26,448,437 uncompressed bytes | Byte identity is not safety, Windows support, or a publisher signature. |
+| Combined adaptation verification | Exact source hash matched; all **15** before/after target hash pairs matched and all 15 adapted Python targets compiled | Final receipt matches manifest `e9519ba…`; static application is not behavioral proof. |
+| Reduced-core runtime | **21 passed**, with `ResourceWarning` as an error | Hermetic disabled-helper/path/process/worker and settings-characterization tests, including read-ahead off/nonzero rejection and no-Deno SABR dispatch. |
+| Router protocol runtime | **16 passed** | Linux protocol tests, including raw connection-desynchronization and Windows static-name regressions. |
+| Loopback integration | **Seven checks passed** | Health, pinned index/auth, static asset, HTML routing, disabled routes, and staged router configuration only. |
+| Real OS-process smoke | **Ten checks passed** over two attempts on local Linux/external Python | Attempt 1 used clean state; attempt 2 used a non-secret preserved-config fixture and checked account/guest mode plus personal-route sign-in refusal. Harness SIGTERM stops returned `-15`; graceful stop was not accepted. |
+| Policy gates | Package tests confirm no-prompt owner opt-in while hash, blocked/failed-target, and optional-helper selection negatives still fail | A gate pass is not support evidence. Generic phrase-required behavior remains covered by the full suite. |
+| Verified artifact recompute | New TubeHaus source passed; broader script stopped when unchanged CPython download failed with release-asset TLS/SSL EOF | **No full five-artifact recompute or fresh CPython pass is claimed.** Earlier CPython evidence remains separately scoped. |
 
 ### Exact package identities
 
-- Adaptation package SHA-256: `7d3d3694523c8458aa2be53b67c9bcb3aea14f2eebb46a6204de7d52f5fb5290`.
+- Source artifact: `tubehaus-source-main-41edb3d`.
+- Adaptation: `native-windows-runtime-main-41edb3d`; patch `native-windows-runtime.main-41edb3d.proposed.json`.
+- Adaptation package SHA-256: `89cbd130c35e05b611ff8261c86dd9e590c5ba86049df167b6e431a1c289a815`.
 - Router SHA-256: `08d712a87671cbb1cbd023d3edf5988f58c7873c1401b2edcf5baa19eb30aa99`.
 - AGPL license SHA-256: `0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0`.
-- Source ZIP: 13,523,213 bytes; SHA-256 `2fe034b3a683a51f85e547f3fef66810d4524cae5a834105a24381659a39ada4`.
-- CPython archive: 22,404,750 bytes; SHA-256 `51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da`.
+- Source ZIP: **13,575,992 bytes**; SHA-256 `8251b2ff8b080513de93f9b8f289f4ae6652f6f1b406331f5e495f70d85b0d98`; extraction limit 26,448,437 bytes.
+- CPython archive pin remains: 22,404,750 bytes; SHA-256 `51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da`; this upgrade attempt did not freshly recompute it because download failed.
 
-Machine-readable static/runtime results record their own historical manifest/package digests in `extensions/tubehaus/evidence/adaptation-static-verification.json` and `adaptation-runtime-verification.json`; later evidence does not rewrite those records.
+The machine-readable combined result is `extensions/tubehaus/evidence/adaptation-final-verification.json`; its raw output is `adaptation-final-verification.txt`, and the repository suite output is `repository-tests-final.txt`. The receipt records manifest SHA-256 `e9519ba…`, `windowsTested: false`, `embeddedRuntimeTested: false`, and explicit search/playback/update/uninstall/graceful-stop boundaries. The older `adaptation-static-verification.json`, `adaptation-runtime-verification.json`, and `adaptation-process-smoke-verification.json` receipts retain their earlier manifest `443b5d17…` identity and are not represented as the final receipt. Current source recompute and the failed broader-download boundary are recorded in `artifact-verification-main-41edb3d.json`.
 
 ### Commands used
 
 ```sh
-PYTHONPATH=tools /tmp/atlas-ext-final-venv/bin/python scripts/run_tests.py -v
-/tmp/atlas-ext-final-venv/bin/python -m compileall -q \
-  tools scripts tests extensions/tubehaus/tests
-PYTHONPATH=tools /tmp/atlas-ext-final-venv/bin/python scripts/sync_catalog.py --check
-PYTHONPATH=tools /tmp/atlas-ext-final-venv/bin/python scripts/validate_repository.py
-git diff --check
+PYTHONPATH=tools /tmp/atlas-main-upgrade-venv/bin/python scripts/run_tests.py -v
+/tmp/atlas-main-upgrade-venv/bin/python -m compileall -q \
+  tools scripts tests extensions/tubehaus/tests extensions/tubehaus/patches/native_router.py
+PYTHONPATH=tools /tmp/atlas-main-upgrade-venv/bin/python scripts/sync_catalog.py --check
+PYTHONPATH=tools /tmp/atlas-main-upgrade-venv/bin/python scripts/validate_repository.py
+PYTHONPATH=tools /tmp/atlas-main-upgrade-venv/bin/python \
+  scripts/verify_tubehaus_adaptation.py \
+  --source /tmp/tubehaus-41edb3dcc8723c8ebaa6ec9a082024735a9e9be3.zip \
+  --runtime-tests --process-smoke --external-runtime
 ```
 
-## Upstream 447-test context — not completely green
+## Upstream delta and historical 447-test context
 
-An earlier exact-tag baseline passed **447 run, `OK (skipped=3)`**. Two final-proposal adapted runs each finished **447 run, 1 failed, 3 skipped**. The only failure was `VisitorIdentity.test_failed_refresh_keeps_the_old_one`; it passed in isolation. A fresh unmodified exact-tag control under the same environment failed identically, demonstrating an upstream order-dependent full-suite issue rather than a regression introduced by this adaptation. The final adapted 447-test suite is therefore **not claimed as passing**.
+The selected v2.10.0...main delta was **24 commits ahead, zero behind**. GitHub and Git reported **62 changed files with rename detection**; a fresh archive comparison without rename detection enumerated **65 paths**, because the three Winget version-directory changes appear as deletion/addition pairs. Both counting methods are recorded in `extensions/tubehaus/evidence/main-41edb3d-semantic-audit.md`.
 
-Both control and adapted runs emitted upstream test/`translate.py` file-handle warnings. The adapted caption-cache handles were fixed, and the promoted reduced-core tests treat `ResourceWarning` as an error. Full details are in `extensions/tubehaus/evidence/test-results.md`.
+Changed server files include `engine_tv.py`, `googlevideo.py`, `handler.py`, `limits.py`, `music.py`, `server_settings.py`, and `sabr/sabr.mjs`; web/tests/docs/packaging also changed. Every old and new adaptation replacement was inspected, all 53 replacements were dispositioned, and a fresh application matched every adapted hash. Read-ahead buffer creation and fresh-address refresh are unreachable at `HT_READAHEAD=0`; slow-connection resume remains separate active streaming logic. This is not a playback fix, JavaScript/behavioral suite result, or independent security approval.
+
+Persisted upstream `config.json` authentication/public/guest settings can take effect when corresponding environment values are absent. Focused tests characterize that fallback and the public-settings password/token lockout; the process fixture checks one preserved account/guest configuration. Full persisted-settings migration, authentication, public-mode, OIDC, and admin-token acceptance remains not-run. Loopback bind/Host controls are separate and do not prove those acceptance steps.
+
+Historical exact-tag context remains in `extensions/tubehaus/evidence/test-results.md`: an earlier v2.10.0 baseline passed **447 run, `OK (skipped=3)`**, while two old final-proposal adapted runs each finished **447 run, 1 failed, 3 skipped**. The only failure was `VisitorIdentity.test_failed_refresh_keeps_the_old_one`; it passed in isolation and an unmodified exact-tag control failed identically. **No current main-snapshot 447-test run or pass is claimed.**
 
 ## GitHub Actions and real Windows scope
 
-The authoritative latest scoped installer result is [`extensions/tubehaus/evidence/windows-ci-install-run.json`](extensions/tubehaus/evidence/windows-ci-install-run.json). It records the exact tested commit, manifest SHA-256, run/job IDs, timestamps, and steps. [CI verification](docs/ci-verification.md) retains earlier runs and failures.
+The authoritative historical installer result is [`extensions/tubehaus/evidence/windows-ci-install-run.json`](extensions/tubehaus/evidence/windows-ci-install-run.json). It records exact tested commits, manifest SHA-256, run/job IDs, timestamps, and steps for **package `0.2.2` / v2.10.0**, and explicitly says it does not apply to package `0.3.0`.
 
-Real `windows-latest` jobs have executed the pinned embedded runtime, TubeHaus server/router startup and health, the actual per-user PowerShell installer, native Job Object smoke, same-manifest update/restart, corrupt-update checksum refusal with prior receipt/program/configuration/data byte-identical, prior-installation restart, uninstall, and data-sentinel preservation. For package `0.2.2` / router `8086` without typed acknowledgement, candidate commit `6e0b2cde5aeacf76ba6991ffd7ac1944dd55c717` passed push run `50501153472` and PR run `50501165477`, including installer jobs `155824839783` and `155824870272`. Both invoked the real installer without a confirmation argument and asserted the `unverified-owner-opt-in` receipt plus generated port/public URL `8086`. The earlier `0.2.1` acknowledged run remains historical. Final-HEAD results for the following documentation/evidence commit are recorded on PR #6. Separate local fault-injection tests cover program/configuration swap rollback.
+Real `windows-latest` jobs previously executed the pinned embedded runtime, old TubeHaus source/router startup and health, the actual per-user PowerShell installer, native Job Object smoke, same-manifest update/restart, corrupt-update checksum refusal with prior receipt/program/configuration/data byte-identical, prior-installation restart, uninstall, and data-sentinel preservation. For historical package `0.2.2`, candidate commit `6e0b2cde5aeacf76ba6991ffd7ac1944dd55c717` passed push run `50501153472` and PR run `50501165477`. Those results are **not transferred** to main `41edb3d` or package `0.3.0`.
 
-These are real Windows CI results, **not** a user physical machine or clean Windows 10/11 acceptance. The successful update used the same manifest/version, not a newer-version migration. The real Windows corrupt-update case failed checksum verification before swap; it is not represented as a Windows swap-fault rollback. Raw log archives were not attached where GitHub retrieval failed; step conclusions were verified through the Actions API and `gh run watch`.
+Current-payload CI status is recorded separately in [`extensions/tubehaus/evidence/windows-ci-main-41edb3d.json`](extensions/tubehaus/evidence/windows-ci-main-41edb3d.json), initially `not-run`. Only an identified Actions run bound to the exact commit and manifest `e9519ba…` may change that receipt. Any scoped `windows-latest` result remains distinct from the user's physical machine and clean Windows 10/11 acceptance. The historical successful update used the same manifest/version, not a newer-version migration. Real Windows corrupt-update coverage failed checksum verification before swap; it is not represented as a Windows swap-fault rollback. Separate local fault-injection tests cover synthetic swap rollback only.
 
 ## Explicitly NOT RUN / unresolved
 
-- No access to or results from the user's physical Windows machine; no clean Windows 10 or Windows 11 acceptance.
+- **No clean Windows 10 or Windows 11 acceptance**, and no access to or results from the user's physical Windows machine. Current-payload scoped CI status is only the separate receipt identified above.
 - No real search, metadata/playback/range acceptance, clean socket/firewall inspection, or persistent-library acceptance.
-- No newer-version migration or clean Windows update/rollback acceptance; same-manifest CI and synthetic swap faults have only their stated scope.
+- No newer-version migration or clean Windows update/rollback acceptance; the local preserved-config fixture and historical same-manifest CI have only their stated scope.
 - No SSL certificate validation or real Starter integration.
 - No independent source/router/artifact/security approval; zero trust reviewers are recorded.
-- No real Deno/SABR/BotGuard, EJS, FFmpeg, whisper.cpp/model, bgutil token-generation, yt-dlp.exe, or Caddy integration.
+- No real Deno/SABR/BotGuard, EJS, FFmpeg, whisper.cpp/model, bgutil token-generation, yt-dlp.exe, or Caddy integration. Enabled SABR with a supplied Deno would retain upstream broad privileges and is outside owner approval.
 - Upstream SABR/BotGuard broad privileges and browser/process cleanup remain unresolved and excluded.
-- Direct-egress reliability, complete optional transitive dependencies, and clean-target native path/DLL/layout behavior remain unverified.
-- The complete adapted upstream 447-test suite is not green, as detailed above.
+- Direct-egress reliability, complete optional transitive dependencies, clean-target native path/DLL/layout behavior, JavaScript behavior, and all changed main-delta behavior remain unverified. Read-ahead rejection is not a playback fix.
+- The full all-verified-artifact recompute did not complete because CPython download failed with TLS/SSL EOF; no current main-snapshot full 447-test suite pass is claimed.
 
-The clean Windows procedure remains at [docs/smoke-tests/windows-clean-machine.md](docs/smoke-tests/windows-clean-machine.md), and its result is explicitly [NOT RUN](extensions/tubehaus/evidence/windows-smoke-not-run.json). Do not claim `supported`/`passed` or remove the unverified warning until final-byte independent reviews and exact-target acceptance are complete.
+The clean Windows procedure remains at [docs/smoke-tests/windows-clean-machine.md](docs/smoke-tests/windows-clean-machine.md), and its current-package result is explicitly [NOT RUN](extensions/tubehaus/evidence/windows-smoke-not-run.json). Do not claim `supported`/`passed` or treat the owner opt-in or a scoped CI run as a substitute until final-byte independent reviews and exact-target acceptance are complete.

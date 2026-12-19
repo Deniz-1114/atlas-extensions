@@ -82,7 +82,7 @@ jobs:
       - name: Verify the proposed TubeHaus adaptation and hermetic runtime
         env:
           ATLAS_ARTIFACT_CACHE: ${{ runner.temp }}/atlas-extension-artifacts
-        run: python scripts/verify_tubehaus_adaptation.py --source "$ATLAS_ARTIFACT_CACHE/tubehaus-source-v2-10-0.zip" --runtime-tests
+        run: python scripts/verify_tubehaus_adaptation.py --source "$ATLAS_ARTIFACT_CACHE/tubehaus-source-main-41edb3d.zip" --runtime-tests
 
   verify-tubehaus-windows-process:
     name: Run TubeHaus with embedded Python on Windows
@@ -115,7 +115,7 @@ jobs:
           ATLAS_ARTIFACT_CACHE: ${{ runner.temp }}/atlas-windows-process
         run: >-
           python scripts/verify_tubehaus_adaptation.py
-          --source "${env:ATLAS_ARTIFACT_CACHE}/tubehaus-source-v2-10-0.zip"
+          --source "${env:ATLAS_ARTIFACT_CACHE}/tubehaus-source-main-41edb3d.zip"
           --runtime-tests
           --process-smoke
           --python-archive "${env:ATLAS_ARTIFACT_CACHE}/python-windows-x64.tar.gz"
@@ -219,7 +219,7 @@ jobs:
           shutil.copytree(workspace / "extensions", corrupt / "extensions")
           path = corrupt / "extensions" / "tubehaus" / "tubehaus.manifest.json"
           manifest = json.loads(path.read_text(encoding="utf-8"))
-          artifact = next(item for item in manifest["artifacts"] if item["id"] == "tubehaus-source-v2-10-0")
+          artifact = next(item for item in manifest["artifacts"] if item["id"] == "tubehaus-source-main-41edb3d")
           digest = artifact["sha256"]
           artifact["sha256"] = ("0" if digest[0] != "0" else "1") + digest[1:]
           path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

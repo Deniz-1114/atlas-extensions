@@ -2,6 +2,8 @@
 
 Audit date: 2026-12-19. Downloaded payloads were kept outside the repository; no large binary is committed.
 
+> **Historical ledger plus current source addendum:** the v2.10.0 source row and real Windows CI statements below describe package `0.2.2`, not current package `0.3.0`. The current source artifact is unreleased main commit `41edb3dcc8723c8ebaa6ec9a082024735a9e9be3` (upstream VERSION `2.10.0`, package version `2.10.0+main.41edb3d`), 13,575,992 bytes, SHA-256 `8251b2ff8b080513de93f9b8f289f4ae6652f6f1b406331f5e495f70d85b0d98`, 365 ZIP entries, 318 files, 26,448,437 uncompressed bytes, CRC passed, and all 318 files byte-match that exact Git commit. See `artifact-verification-main-41edb3d.json`. A subsequent all-verified-artifact attempt stopped on a CPython release-asset TLS/SSL EOF; it is recorded as a failed download, not a new CPython verification or a full-suite pass. Earlier CPython and optional-artifact evidence below remains scoped to its original payload and is not Windows evidence for main `41edb3d`.
+
 **Status meanings:** `verified` means the payload was downloaded, its size and SHA-256 were recomputed, and the stated archive checks passed. `publisher-reported` means only publisher metadata/checksum text was obtained; the payload was not recomputed. `unverified` means the contract lacks an acceptable payload-derived SHA-256. None of these statuses alone establishes safety, Windows compatibility, clean-target acceptance, or support.
 
 ## Payload-derived verification completed
