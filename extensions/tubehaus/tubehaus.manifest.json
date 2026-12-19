@@ -16,10 +16,7 @@
     {
       "os": "windows",
       "architecture": "x64",
-      "versions": [
-        "10",
-        "11"
-      ],
+      "versions": ["10", "11"],
       "support": "blocked",
       "verification": "blocked",
       "evidence": [
@@ -45,17 +42,9 @@
       "version": "2.10.0",
       "required": true,
       "status": "verified",
-      "features": [
-        "server-source",
-        "web-source"
-      ],
-      "artifacts": [
-        "tubehaus-source-v2-10-0"
-      ],
-      "evidence": [
-        "evidence/artifact-verification.md",
-        "evidence/windows-source-audit.md"
-      ],
+      "features": ["server-source", "web-source"],
+      "artifacts": ["tubehaus-source-v2-10-0"],
+      "evidence": ["evidence/artifact-verification.md", "evidence/windows-source-audit.md"],
       "notes": "Verified means the pinned source bytes and all 303 file payloads match the exact tag. It does not mean the source builds, is safe, or works on Windows."
     },
     {
@@ -64,18 +53,15 @@
       "projectUrl": "https://github.com/astral-sh/python-build-standalone",
       "version": "3.12.16+20261215",
       "required": true,
-      "status": "blocked",
-      "features": [
-        "python"
-      ],
-      "artifacts": [
-        "python-windows-x64"
-      ],
+      "status": "verified",
+      "features": ["python"],
+      "artifacts": ["python-windows-x64"],
       "evidence": [
         "evidence/artifact-verification.md",
-        "evidence/dependency-audit.md"
+        "evidence/dependency-audit.md",
+        "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50482182207"
       ],
-      "notes": "Candidate only. Payload retrieval failed. Publisher API digest 51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da is audit metadata only, not locally verified or promoted to the manifest pin. Archive layout, pip availability, SSL certificates, and native Windows startup are unverified."
+      "notes": "Payload size and SHA-256 were recomputed on Windows CI and defensive tar extraction passed (run 50482182207). This verifies bytes and layout only; embedded python.exe startup, SSL certificates, and clean Windows acceptance are separate runtime gates."
     },
     {
       "id": "deno-runtime",
@@ -84,18 +70,9 @@
       "version": "2.9.9",
       "required": false,
       "status": "unverified",
-      "features": [
-        "sabr",
-        "javascript",
-        "bgutil"
-      ],
-      "artifacts": [
-        "deno-windows-x64"
-      ],
-      "evidence": [
-        "evidence/artifact-verification.md",
-        "evidence/dependency-audit.md"
-      ],
+      "features": ["sabr", "javascript", "bgutil"],
+      "artifacts": ["deno-windows-x64"],
+      "evidence": ["evidence/artifact-verification.md", "evidence/dependency-audit.md"],
       "notes": "Optional and not selected by the reduced-core transaction. Publisher hash only; payload not recomputed. Upstream SABR uses Deno --allow-all and bgutil has native install-script/FFI risks, so these helpers remain disabled and review-gated."
     },
     {
@@ -105,18 +82,9 @@
       "version": "2026.12.12",
       "required": false,
       "status": "unverified",
-      "features": [
-        "live-streams",
-        "captions"
-      ],
-      "artifacts": [
-        "yt-dlp-wheel",
-        "yt-dlp-windows-exe"
-      ],
-      "evidence": [
-        "evidence/artifact-verification.md",
-        "evidence/dependency-audit.md"
-      ],
+      "features": ["live-streams", "captions"],
+      "artifacts": ["yt-dlp-wheel", "yt-dlp-windows-exe"],
+      "evidence": ["evidence/artifact-verification.md", "evidence/dependency-audit.md"],
       "notes": "Wheel bytes are verified; standalone executable is publisher-reported only. Default-extra transitive dependencies are not fully pinned and bgutil plugin compatibility is untested."
     },
     {
@@ -126,18 +94,9 @@
       "version": "2.0.2",
       "required": false,
       "status": "unverified",
-      "features": [
-        "po-token",
-        "live-streams"
-      ],
-      "artifacts": [
-        "bgutil-wheel",
-        "bgutil-source-v2-0-2"
-      ],
-      "evidence": [
-        "evidence/artifact-verification.md",
-        "evidence/dependency-audit.md"
-      ],
+      "features": ["po-token", "live-streams"],
+      "artifacts": ["bgutil-wheel", "bgutil-source-v2-0-2"],
+      "evidence": ["evidence/artifact-verification.md", "evidence/dependency-audit.md"],
       "notes": "Python wheel and source bytes are verified. The 363-dependency JavaScript lock is not installed; canvas/@swc/core scripts, FFI, and token generation lack Windows evidence."
     },
     {
@@ -147,17 +106,9 @@
       "version": "8.1.4-43-gfc652537fd",
       "required": false,
       "status": "unverified",
-      "features": [
-        "offline-save",
-        "live-captions"
-      ],
-      "artifacts": [
-        "ffmpeg-windows-x64"
-      ],
-      "evidence": [
-        "evidence/artifact-verification.md",
-        "evidence/dependency-audit.md"
-      ],
+      "features": ["offline-save", "live-captions"],
+      "artifacts": ["ffmpeg-windows-x64"],
+      "evidence": ["evidence/artifact-verification.md", "evidence/dependency-audit.md"],
       "notes": "Publisher SHA-256 only; payload not recomputed. DLL layout, license notices, PATH handling, codecs, and actual merge/transcode behavior require review and Windows tests."
     },
     {
@@ -167,17 +118,9 @@
       "version": "2.11.9",
       "required": false,
       "status": "unverified",
-      "features": [
-        "web-routing",
-        "reverse-proxy"
-      ],
-      "artifacts": [
-        "caddy-windows-x64"
-      ],
-      "evidence": [
-        "evidence/artifact-verification.md",
-        "evidence/windows-source-audit.md"
-      ],
+      "features": ["web-routing", "reverse-proxy"],
+      "artifacts": ["caddy-windows-x64"],
+      "evidence": ["evidence/artifact-verification.md", "evidence/windows-source-audit.md"],
       "notes": "Optional audit candidate only; not selected or needed by the proposed standard-library native router. No Caddy payload has been verified."
     },
     {
@@ -187,14 +130,9 @@
       "version": "1.9.4",
       "required": false,
       "status": "blocked",
-      "features": [
-        "live-captions"
-      ],
+      "features": ["live-captions"],
       "artifacts": [],
-      "evidence": [
-        "evidence/dependency-audit.md",
-        "evidence/artifact-verification.md"
-      ],
+      "evidence": ["evidence/dependency-audit.md", "evidence/artifact-verification.md"],
       "notes": "Optional and disabled. The release query returned zero assets; no verified Windows binary, build toolchain, model digest, or caption runtime test is available."
     }
   ],
@@ -204,9 +142,7 @@
       "dependencyId": "tubehaus-server",
       "version": "2.10.0",
       "url": "https://codeload.github.com/biolend83/tubehaus/zip/refs/tags/v2.10.0",
-      "allowedHosts": [
-        "codeload.github.com"
-      ],
+      "allowedHosts": ["codeload.github.com"],
       "sha256": "2fe034b3a683a51f85e547f3fef66810d4524cae5a834105a24381659a39ada4",
       "size": 13523213,
       "format": "zip",
@@ -214,16 +150,12 @@
       "stripComponents": 1,
       "include": [],
       "maxExtractedBytes": 26381458,
-      "platforms": [
-        "windows-x64"
-      ],
+      "platforms": ["windows-x64"],
       "verification": {
         "status": "verified",
         "method": "recomputed-sha256",
         "checkedAt": "2026-12-19",
-        "evidence": [
-          "evidence/artifact-verification.md"
-        ]
+        "evidence": ["evidence/artifact-verification.md"]
       }
     },
     {
@@ -231,27 +163,20 @@
       "dependencyId": "python-runtime",
       "version": "3.12.16+20261215",
       "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
-      "allowedHosts": [
-        "github.com",
-        "release-assets.githubusercontent.com"
-      ],
-      "sha256": null,
+      "allowedHosts": ["github.com", "release-assets.githubusercontent.com"],
+      "sha256": "51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da",
       "size": 22404750,
       "format": "tar.gz",
       "destination": "python",
       "stripComponents": 1,
       "include": [],
       "maxExtractedBytes": 150000000,
-      "platforms": [
-        "windows-x64"
-      ],
+      "platforms": ["windows-x64"],
       "verification": {
-        "status": "unverified",
-        "method": null,
-        "checkedAt": null,
-        "evidence": [
-          "evidence/artifact-verification.md"
-        ]
+        "status": "verified",
+        "method": "recomputed-sha256",
+        "checkedAt": "2026-12-19",
+        "evidence": ["evidence/artifact-verification.md", "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50482182207"]
       }
     },
     {
@@ -259,29 +184,20 @@
       "dependencyId": "deno-runtime",
       "version": "2.9.9",
       "url": "https://github.com/denoland/deno/releases/download/v2.9.9/deno-x86_64-pc-windows-msvc.zip",
-      "allowedHosts": [
-        "github.com",
-        "release-assets.githubusercontent.com"
-      ],
+      "allowedHosts": ["github.com", "release-assets.githubusercontent.com"],
       "sha256": "efdeb5d780faba02b4af2dddaaae6b360c188f97f0e43774df56e0240b7aeade",
       "size": 44360302,
       "format": "zip",
       "destination": "deno",
       "stripComponents": 0,
-      "include": [
-        "deno.exe"
-      ],
+      "include": ["deno.exe"],
       "maxExtractedBytes": 200000000,
-      "platforms": [
-        "windows-x64"
-      ],
+      "platforms": ["windows-x64"],
       "verification": {
         "status": "publisher-reported",
         "method": "publisher-metadata",
         "checkedAt": "2026-12-19",
-        "evidence": [
-          "evidence/artifact-verification.md"
-        ]
+        "evidence": ["evidence/artifact-verification.md"]
       }
     },
     {
@@ -289,9 +205,7 @@
       "dependencyId": "yt-dlp",
       "version": "2026.12.12",
       "url": "https://files.pythonhosted.org/packages/c8/b0/648ddb4e9c0a03af66f85e363f8034def1ca281c48e73118238e00676299/yt_dlp-2026.12.12-py3-none-any.whl",
-      "allowedHosts": [
-        "files.pythonhosted.org"
-      ],
+      "allowedHosts": ["files.pythonhosted.org"],
       "sha256": "76b13e5485f34841bf10807be1103bb9d8e0551c0aef9aedbfd0e8eb69d9d974",
       "size": 3201786,
       "format": "zip",
@@ -299,16 +213,12 @@
       "stripComponents": 0,
       "include": [],
       "maxExtractedBytes": 10745693,
-      "platforms": [
-        "windows-x64"
-      ],
+      "platforms": ["windows-x64"],
       "verification": {
         "status": "verified",
         "method": "recomputed-sha256",
         "checkedAt": "2026-12-19",
-        "evidence": [
-          "evidence/artifact-verification.md"
-        ]
+        "evidence": ["evidence/artifact-verification.md"]
       }
     },
     {
@@ -316,10 +226,7 @@
       "dependencyId": "yt-dlp",
       "version": "2026.12.12",
       "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp.exe",
-      "allowedHosts": [
-        "github.com",
-        "release-assets.githubusercontent.com"
-      ],
+      "allowedHosts": ["github.com", "release-assets.githubusercontent.com"],
       "sha256": "4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6",
       "size": 23676803,
       "format": "file",
@@ -327,16 +234,12 @@
       "stripComponents": 0,
       "include": [],
       "maxExtractedBytes": 23676803,
-      "platforms": [
-        "windows-x64"
-      ],
+      "platforms": ["windows-x64"],
       "verification": {
         "status": "publisher-reported",
         "method": "publisher-metadata",
         "checkedAt": "2026-12-19",
-        "evidence": [
-          "evidence/artifact-verification.md"
-        ]
+        "evidence": ["evidence/artifact-verification.md"]
       }
     },
     {
@@ -344,9 +247,7 @@
       "dependencyId": "bgutil-provider",
       "version": "2.0.2",
       "url": "https://files.pythonhosted.org/packages/fa/ac/9da2e48eb58bbeb2c56739eed37c0e4c17b3c20c4c53a49c5a62c47a1148/bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl",
-      "allowedHosts": [
-        "files.pythonhosted.org"
-      ],
+      "allowedHosts": ["files.pythonhosted.org"],
       "sha256": "4f488008d25a715837df79472aad06ea052d20e14ad3a02609bbb0fbd746b8be",
       "size": 12778,
       "format": "zip",
@@ -354,16 +255,12 @@
       "stripComponents": 0,
       "include": [],
       "maxExtractedBytes": 34141,
-      "platforms": [
-        "windows-x64"
-      ],
+      "platforms": ["windows-x64"],
       "verification": {
         "status": "verified",
         "method": "recomputed-sha256",
         "checkedAt": "2026-12-19",
-        "evidence": [
-          "evidence/artifact-verification.md"
-        ]
+        "evidence": ["evidence/artifact-verification.md"]
       }
     },
     {
@@ -371,9 +268,7 @@
       "dependencyId": "bgutil-provider",
       "version": "2.0.2",
       "url": "https://codeload.github.com/Brainicism/bgutil-ytdlp-pot-provider/zip/refs/tags/2.0.2",
-      "allowedHosts": [
-        "codeload.github.com"
-      ],
+      "allowedHosts": ["codeload.github.com"],
       "sha256": "df68ee6210e4960757bceae298927fb2ebd4d5cd9d390f9ff3a8287b0d2d1054",
       "size": 129088,
       "format": "zip",
@@ -381,17 +276,12 @@
       "stripComponents": 1,
       "include": [],
       "maxExtractedBytes": 426759,
-      "platforms": [
-        "windows-x64"
-      ],
+      "platforms": ["windows-x64"],
       "verification": {
         "status": "verified",
         "method": "recomputed-sha256",
         "checkedAt": "2026-12-19",
-        "evidence": [
-          "evidence/artifact-verification.md",
-          "evidence/dependency-audit.md"
-        ]
+        "evidence": ["evidence/artifact-verification.md", "evidence/dependency-audit.md"]
       }
     },
     {
@@ -399,10 +289,7 @@
       "dependencyId": "ffmpeg",
       "version": "8.1.4-43-gfc652537fd",
       "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-18-12-47/ffmpeg-n8.1.4-43-gfc652537fd-win64-lgpl-shared-8.1.zip",
-      "allowedHosts": [
-        "github.com",
-        "release-assets.githubusercontent.com"
-      ],
+      "allowedHosts": ["github.com", "release-assets.githubusercontent.com"],
       "sha256": "275ecd881e628915b1f3d523d2bff857139cd63de43ff7c1d97b43ea62732f50",
       "size": 81419728,
       "format": "zip",
@@ -410,16 +297,12 @@
       "stripComponents": 1,
       "include": [],
       "maxExtractedBytes": 500000000,
-      "platforms": [
-        "windows-x64"
-      ],
+      "platforms": ["windows-x64"],
       "verification": {
         "status": "publisher-reported",
         "method": "publisher-metadata",
         "checkedAt": "2026-12-19",
-        "evidence": [
-          "evidence/artifact-verification.md"
-        ]
+        "evidence": ["evidence/artifact-verification.md"]
       }
     },
     {
@@ -427,29 +310,20 @@
       "dependencyId": "caddy",
       "version": "2.11.9",
       "url": "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_windows_amd64.zip",
-      "allowedHosts": [
-        "github.com",
-        "release-assets.githubusercontent.com"
-      ],
+      "allowedHosts": ["github.com", "release-assets.githubusercontent.com"],
       "sha256": null,
       "size": null,
       "format": "zip",
       "destination": "caddy",
       "stripComponents": 0,
-      "include": [
-        "caddy.exe"
-      ],
+      "include": ["caddy.exe"],
       "maxExtractedBytes": 50000000,
-      "platforms": [
-        "windows-x64"
-      ],
+      "platforms": ["windows-x64"],
       "verification": {
         "status": "unverified",
         "method": null,
         "checkedAt": null,
-        "evidence": [
-          "evidence/artifact-verification.md"
-        ]
+        "evidence": ["evidence/artifact-verification.md"]
       }
     }
   ],
@@ -502,18 +376,9 @@
     "install": {
       "type": "artifact-transaction",
       "enabled": false,
-      "artifactIds": [
-        "tubehaus-source-v2-10-0",
-        "python-windows-x64"
-      ],
-      "packageFileIds": [
-        "tubehaus-agpl-license",
-        "native-windows-adaptation",
-        "native-loopback-router"
-      ],
-      "adaptationIds": [
-        "native-windows-runtime-v2-10-0"
-      ],
+      "artifactIds": ["tubehaus-source-v2-10-0", "python-windows-x64"],
+      "packageFileIds": ["tubehaus-agpl-license", "native-windows-adaptation", "native-loopback-router"],
+      "adaptationIds": ["native-windows-runtime-v2-10-0"],
       "preserveData": true
     },
     "configure": {
@@ -564,9 +429,7 @@
           "id": "tubehaus-server",
           "enabled": false,
           "executable": "${program}/python/python.exe",
-          "args": [
-            "${program}/tubehaus/server/tubehaus_server.py"
-          ],
+          "args": ["${program}/tubehaus/server/tubehaus_server.py"],
           "cwd": "${program}/tubehaus",
           "env": {
             "HT_BIND": "127.0.0.1",
@@ -595,21 +458,15 @@
             "HT_LIVECC_ALT": "",
             "HT_EJS": "0",
             "TUBEHAUS_AUTH": "auto",
-            "HT_ADMIN_TOKEN": {
-              "secret": "HT_ADMIN_TOKEN"
-            },
-            "HT_OIDC_CLIENT_SECRET": {
-              "secret": "HT_OIDC_CLIENT_SECRET"
-            }
+            "HT_ADMIN_TOKEN": {"secret": "HT_ADMIN_TOKEN"},
+            "HT_OIDC_CLIENT_SECRET": {"secret": "HT_OIDC_CLIENT_SECRET"}
           }
         },
         {
           "id": "native-router",
           "enabled": false,
           "executable": "${program}/python/python.exe",
-          "args": [
-            "${program}/tubehaus/atlas/native_router.py"
-          ],
+          "args": ["${program}/tubehaus/atlas/native_router.py"],
           "cwd": "${program}/tubehaus",
           "env": {
             "ATLAS_ROUTER_WEB_ROOT": "${program}/tubehaus/web",
@@ -637,26 +494,14 @@
       "url": "http://127.0.0.1:8080/api/p/health",
       "timeoutMs": 5000,
       "maxResponseBytes": 65536,
-      "expect": {
-        "field": "ok",
-        "equals": true
-      }
+      "expect": {"field": "ok", "equals": true}
     },
     "update": {
       "type": "artifact-transaction",
       "enabled": false,
-      "artifactIds": [
-        "tubehaus-source-v2-10-0",
-        "python-windows-x64"
-      ],
-      "packageFileIds": [
-        "tubehaus-agpl-license",
-        "native-windows-adaptation",
-        "native-loopback-router"
-      ],
-      "adaptationIds": [
-        "native-windows-runtime-v2-10-0"
-      ],
+      "artifactIds": ["tubehaus-source-v2-10-0", "python-windows-x64"],
+      "packageFileIds": ["tubehaus-agpl-license", "native-windows-adaptation", "native-loopback-router"],
+      "adaptationIds": ["native-windows-runtime-v2-10-0"],
       "preserveData": true
     },
     "uninstall": {
@@ -666,11 +511,7 @@
       "dataRemoval": {
         "requiresExplicitConfirmation": true,
         "confirmationPhrase": "DELETE TUBEHAUS USER DATA",
-        "paths": [
-          "${data}",
-          "${cache}",
-          "${logs}"
-        ]
+        "paths": ["${data}", "${cache}", "${logs}"]
       }
     }
   },
@@ -714,249 +555,42 @@
   ],
   "environment": {
     "variables": [
-      {
-        "name": "HT_BIND",
-        "value": "127.0.0.1",
-        "required": true,
-        "secret": false,
-        "description": "Loopback-only API bind address."
-      },
-      {
-        "name": "HT_PORT",
-        "value": "3010",
-        "required": true,
-        "secret": false,
-        "description": "API/upstream TCP port."
-      },
-      {
-        "name": "HT_STATE",
-        "value": "${data}/state",
-        "required": true,
-        "secret": false,
-        "description": "Persistent library, settings, accounts, and upstream state."
-      },
-      {
-        "name": "HT_PUBLIC_URL",
-        "value": "http://127.0.0.1:8080",
-        "required": true,
-        "secret": false,
-        "description": "Proposed future loopback web origin; no listener is currently enabled."
-      },
-      {
-        "name": "HT_YT_PROXY",
-        "value": "",
-        "required": true,
-        "secret": false,
-        "description": "Empty selects direct egress; do not set the upstream WARP default."
-      },
-      {
-        "name": "HT_WARP",
-        "value": "0",
-        "required": true,
-        "secret": false,
-        "description": "WARP disabled; WARP is not installed by this package."
-      },
-      {
-        "name": "HT_WARP_ROTATE",
-        "value": "0",
-        "required": true,
-        "secret": false,
-        "description": "WARP rotation disabled."
-      },
-      {
-        "name": "HT_SABR",
-        "value": "0",
-        "required": true,
-        "secret": false,
-        "description": "SABR disabled for the unverified reduced-core proposal."
-      },
-      {
-        "name": "HT_SABR_PORT",
-        "value": "3033",
-        "required": true,
-        "secret": false,
-        "description": "Loopback SABR port if explicitly enabled after review."
-      },
-      {
-        "name": "HT_DOWNLOAD_DIR",
-        "value": "${data}/downloads",
-        "required": true,
-        "secret": false,
-        "description": "Per-user persistent offline-download workspace."
-      },
-      {
-        "name": "HT_DENO",
-        "value": "",
-        "required": true,
-        "secret": false,
-        "description": "Empty prevents SABR Deno launch; HT_SABR=0 separately disables helper connections. EJS uses HT_JS."
-      },
-      {
-        "name": "HT_JS",
-        "value": "",
-        "required": true,
-        "secret": false,
-        "description": "Empty disables the EJS JavaScript runtime."
-      },
-      {
-        "name": "HT_YTDLP",
-        "value": "",
-        "required": true,
-        "secret": false,
-        "description": "Empty disables yt-dlp; any future opt-in requires a verified absolute executable."
-      },
-      {
-        "name": "HT_WHISPER_BIN",
-        "value": "",
-        "required": true,
-        "secret": false,
-        "description": "Empty selects no whisper.cpp engine; any future engine needs an absolute executable and separate artifact review."
-      },
-      {
-        "name": "HT_WHISPER_MODEL",
-        "value": "",
-        "required": true,
-        "secret": false,
-        "description": "Empty selects no whisper.cpp model; any future engine needs an absolute model path and separate artifact review."
-      },
-      {
-        "name": "DENO_DIR",
-        "value": "${cache}/deno",
-        "required": true,
-        "secret": false,
-        "description": "Separate disposable Deno cache root."
-      },
-      {
-        "name": "NO_COLOR",
-        "value": "1",
-        "required": true,
-        "secret": false,
-        "description": "Plain logs for Starter capture."
-      },
-      {
-        "name": "HT_WARP_CLI",
-        "value": "",
-        "required": true,
-        "secret": false,
-        "description": "Empty disables WARP rotation; no WARP executable is installed or required."
-      },
-      {
-        "name": "HT_YTDLP_ENABLED",
-        "value": "0",
-        "required": true,
-        "secret": false,
-        "description": "Zero disables yt-dlp processes and uncached yt-dlp fallbacks; already cached caption data may still be read."
-      },
-      {
-        "name": "HT_FFMPEG",
-        "value": "",
-        "required": true,
-        "secret": false,
-        "description": "Empty disables FFmpeg helpers; no FFmpeg executable is installed or required."
-      },
-      {
-        "name": "HT_OFFLINE_SAVE",
-        "value": "0",
-        "required": true,
-        "secret": false,
-        "description": "Zero disables new offline-save jobs and their workers."
-      },
-      {
-        "name": "HT_AUTO_SAVE",
-        "value": "0",
-        "required": true,
-        "secret": false,
-        "description": "Zero disables autosave; the adaptation also forces it off when offline save is disabled."
-      },
-      {
-        "name": "HT_LIVE_CAPTIONS",
-        "value": "0",
-        "required": true,
-        "secret": false,
-        "description": "Zero disables live-caption engines, routes, threads, FFmpeg, and whisper.cpp."
-      },
-      {
-        "name": "HT_LIVECC_ALT",
-        "value": "",
-        "required": true,
-        "secret": false,
-        "description": "Empty lists no alternate live-caption executables."
-      },
-      {
-        "name": "HT_EJS",
-        "value": "0",
-        "required": true,
-        "secret": false,
-        "description": "Zero disables TV/EJS solving; any future opt-in requires reviewed scoped Deno permissions."
-      },
-      {
-        "name": "TUBEHAUS_AUTH",
-        "value": "auto",
-        "required": true,
-        "secret": false,
-        "description": "Shared upstream/router mode; auto, accounts, and none are proposed, while basic is refused by the router."
-      },
-      {
-        "name": "ATLAS_ROUTER_WEB_ROOT",
-        "value": "${program}/tubehaus/web",
-        "required": true,
-        "secret": false,
-        "description": "Absolute pinned web asset root for the disabled native router."
-      },
-      {
-        "name": "ATLAS_ROUTER_UPSTREAM",
-        "value": "http://127.0.0.1:3010",
-        "required": true,
-        "secret": false,
-        "description": "Loopback-only TubeHaus upstream origin."
-      },
-      {
-        "name": "ATLAS_ROUTER_BIND",
-        "value": "127.0.0.1",
-        "required": true,
-        "secret": false,
-        "description": "Loopback-only native router bind address; non-loopback values are refused."
-      },
-      {
-        "name": "ATLAS_ROUTER_PORT",
-        "value": "8080",
-        "required": true,
-        "secret": false,
-        "description": "Proposed loopback web origin port."
-      },
-      {
-        "name": "ATLAS_ROUTER_MAX_BODY_BYTES",
-        "value": "67108864",
-        "required": true,
-        "secret": false,
-        "description": "Maximum buffered router request body in bytes."
-      },
-      {
-        "name": "ATLAS_ROUTER_TIMEOUT_SECONDS",
-        "value": "60",
-        "required": true,
-        "secret": false,
-        "description": "Upstream connection/read timeout in seconds."
-      },
-      {
-        "name": "HT_ADMIN_TOKEN",
-        "value": null,
-        "required": false,
-        "secret": true,
-        "description": "Optional admin token injected in memory only; never stored in the manifest or generated JSON configuration."
-      },
-      {
-        "name": "HT_OIDC_CLIENT_SECRET",
-        "value": null,
-        "required": false,
-        "secret": true,
-        "description": "Optional OIDC client secret injected in memory only; never committed or written to configuration."
-      }
+      {"name": "HT_BIND", "value": "127.0.0.1", "required": true, "secret": false, "description": "Loopback-only API bind address."},
+      {"name": "HT_PORT", "value": "3010", "required": true, "secret": false, "description": "API/upstream TCP port."},
+      {"name": "HT_STATE", "value": "${data}/state", "required": true, "secret": false, "description": "Persistent library, settings, accounts, and upstream state."},
+      {"name": "HT_PUBLIC_URL", "value": "http://127.0.0.1:8080", "required": true, "secret": false, "description": "Proposed future loopback web origin; no listener is currently enabled."},
+      {"name": "HT_YT_PROXY", "value": "", "required": true, "secret": false, "description": "Empty selects direct egress; do not set the upstream WARP default."},
+      {"name": "HT_WARP", "value": "0", "required": true, "secret": false, "description": "WARP disabled; WARP is not installed by this package."},
+      {"name": "HT_WARP_ROTATE", "value": "0", "required": true, "secret": false, "description": "WARP rotation disabled."},
+      {"name": "HT_SABR", "value": "0", "required": true, "secret": false, "description": "SABR disabled for the unverified reduced-core proposal."},
+      {"name": "HT_SABR_PORT", "value": "3033", "required": true, "secret": false, "description": "Loopback SABR port if explicitly enabled after review."},
+      {"name": "HT_DOWNLOAD_DIR", "value": "${data}/downloads", "required": true, "secret": false, "description": "Per-user persistent offline-download workspace."},
+      {"name": "HT_DENO", "value": "", "required": true, "secret": false, "description": "Empty prevents SABR Deno launch; HT_SABR=0 separately disables helper connections. EJS uses HT_JS."},
+      {"name": "HT_JS", "value": "", "required": true, "secret": false, "description": "Empty disables the EJS JavaScript runtime."},
+      {"name": "HT_YTDLP", "value": "", "required": true, "secret": false, "description": "Empty disables yt-dlp; any future opt-in requires a verified absolute executable."},
+      {"name": "HT_WHISPER_BIN", "value": "", "required": true, "secret": false, "description": "Empty selects no whisper.cpp engine; any future engine needs an absolute executable and separate artifact review."},
+      {"name": "HT_WHISPER_MODEL", "value": "", "required": true, "secret": false, "description": "Empty selects no whisper.cpp model; any future engine needs an absolute model path and separate artifact review."},
+      {"name": "DENO_DIR", "value": "${cache}/deno", "required": true, "secret": false, "description": "Separate disposable Deno cache root."},
+      {"name": "NO_COLOR", "value": "1", "required": true, "secret": false, "description": "Plain logs for Starter capture."},
+      {"name": "HT_WARP_CLI", "value": "", "required": true, "secret": false, "description": "Empty disables WARP rotation; no WARP executable is installed or required."},
+      {"name": "HT_YTDLP_ENABLED", "value": "0", "required": true, "secret": false, "description": "Zero disables yt-dlp processes and uncached yt-dlp fallbacks; already cached caption data may still be read."},
+      {"name": "HT_FFMPEG", "value": "", "required": true, "secret": false, "description": "Empty disables FFmpeg helpers; no FFmpeg executable is installed or required."},
+      {"name": "HT_OFFLINE_SAVE", "value": "0", "required": true, "secret": false, "description": "Zero disables new offline-save jobs and their workers."},
+      {"name": "HT_AUTO_SAVE", "value": "0", "required": true, "secret": false, "description": "Zero disables autosave; the adaptation also forces it off when offline save is disabled."},
+      {"name": "HT_LIVE_CAPTIONS", "value": "0", "required": true, "secret": false, "description": "Zero disables live-caption engines, routes, threads, FFmpeg, and whisper.cpp."},
+      {"name": "HT_LIVECC_ALT", "value": "", "required": true, "secret": false, "description": "Empty lists no alternate live-caption executables."},
+      {"name": "HT_EJS", "value": "0", "required": true, "secret": false, "description": "Zero disables TV/EJS solving; any future opt-in requires reviewed scoped Deno permissions."},
+      {"name": "TUBEHAUS_AUTH", "value": "auto", "required": true, "secret": false, "description": "Shared upstream/router mode; auto, accounts, and none are proposed, while basic is refused by the router."},
+      {"name": "ATLAS_ROUTER_WEB_ROOT", "value": "${program}/tubehaus/web", "required": true, "secret": false, "description": "Absolute pinned web asset root for the disabled native router."},
+      {"name": "ATLAS_ROUTER_UPSTREAM", "value": "http://127.0.0.1:3010", "required": true, "secret": false, "description": "Loopback-only TubeHaus upstream origin."},
+      {"name": "ATLAS_ROUTER_BIND", "value": "127.0.0.1", "required": true, "secret": false, "description": "Loopback-only native router bind address; non-loopback values are refused."},
+      {"name": "ATLAS_ROUTER_PORT", "value": "8080", "required": true, "secret": false, "description": "Proposed loopback web origin port."},
+      {"name": "ATLAS_ROUTER_MAX_BODY_BYTES", "value": "67108864", "required": true, "secret": false, "description": "Maximum buffered router request body in bytes."},
+      {"name": "ATLAS_ROUTER_TIMEOUT_SECONDS", "value": "60", "required": true, "secret": false, "description": "Upstream connection/read timeout in seconds."},
+      {"name": "HT_ADMIN_TOKEN", "value": null, "required": false, "secret": true, "description": "Optional admin token injected in memory only; never stored in the manifest or generated JSON configuration."},
+      {"name": "HT_OIDC_CLIENT_SECRET", "value": null, "required": false, "secret": true, "description": "Optional OIDC client secret injected in memory only; never committed or written to configuration."}
     ],
-    "secrets": [
-      "HT_ADMIN_TOKEN",
-      "HT_OIDC_CLIENT_SECRET"
-    ]
+    "secrets": ["HT_ADMIN_TOKEN", "HT_OIDC_CLIENT_SECRET"]
   },
   "persistence": {
     "programDataSeparation": true,
@@ -989,11 +623,7 @@
     "trustReview": {
       "status": "proposed",
       "reviewers": [],
-      "evidence": [
-        "evidence/windows-source-audit.md",
-        "evidence/dependency-audit.md",
-        "evidence/artifact-verification.md"
-      ]
+      "evidence": ["evidence/windows-source-audit.md", "evidence/dependency-audit.md", "evidence/artifact-verification.md"]
     },
     "notes": "No installation trust is approved. The reduced-core transaction selects only TubeHaus source and the still-unverified CPython candidate; optional helper runtimes/artifacts are not selected or started. Upstream helper source inside the pinned archive remains disabled and review-gated. Router/reduced-core local tests are not independent review or clean Windows evidence. Per-user loopback installation remains the goal; local-machine adversaries and any future LAN/public exposure require separate review. No Docker, WSL2, WARP, credential, or arbitrary catalog shell command is permitted."
   },

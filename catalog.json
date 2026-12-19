@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "catalogVersion": 7,
-  "updatedAt": "2026-12-19T11:31:46Z",
+  "catalogVersion": 8,
+  "updatedAt": "2026-12-19T11:34:33Z",
   "extensions": [
     {
       "id": "tubehaus",
@@ -9,7 +9,7 @@
       "version": "0.1.0",
       "description": "Blocked declarative audit package for the TubeHaus v2.10.0 server on native Windows 10/11 x64. It is not installable and must not be replaced with Docker, WSL2, or WARP.",
       "manifest": "extensions/tubehaus/tubehaus.manifest.json",
-      "manifestSha256": "41dfdd405911275b7f1d5b4ce18ba1cf92d2ac3391526b4b5190bd99d1e48d09",
+      "manifestSha256": "b8590d30254dc3b4ff254b58d6fb33ef1e9f0484f13e5ba08ac147b35a12a514",
       "status": "blocked",
       "platforms": [
         {

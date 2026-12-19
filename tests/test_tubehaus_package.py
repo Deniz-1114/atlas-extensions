@@ -61,7 +61,7 @@ class TubeHausPackageTests(unittest.TestCase):
         statuses = {item["id"]: item["verification"]["status"] for item in self.manifest["artifacts"]}
         self.assertEqual(
             {key for key, value in statuses.items() if value == "verified"},
-            {"tubehaus-source-v2-10-0", "yt-dlp-wheel", "bgutil-wheel", "bgutil-source-v2-0-2"},
+            {"tubehaus-source-v2-10-0", "python-windows-x64", "yt-dlp-wheel", "bgutil-wheel", "bgutil-source-v2-0-2"},
         )
         self.assertEqual(
             {key for key, value in statuses.items() if value == "publisher-reported"},

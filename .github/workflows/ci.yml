@@ -84,39 +84,8 @@ jobs:
           ATLAS_ARTIFACT_CACHE: ${{ runner.temp }}/atlas-extension-artifacts
         run: python scripts/verify_tubehaus_adaptation.py --source "$ATLAS_ARTIFACT_CACHE/tubehaus-source-v2-10-0.zip" --runtime-tests
 
-
-  probe-windows-python:
-    name: Recompute candidate Windows Python payload
-    needs: validate-and-test
-    runs-on: windows-latest
-    env:
-      PYTHONPATH: tools
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements-dev.txt
-
-      - name: Install exact hashed dependencies
-        run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-dev.txt
-
-      - name: Download and recompute the unverified CPython candidate
-        env:
-          ATLAS_ARTIFACT_CACHE: ${{ runner.temp }}/atlas-python-probe
-        run: >-
-          python scripts/probe_artifact_candidate.py
-          --artifact-id python-windows-x64
-          --cache "$env:ATLAS_ARTIFACT_CACHE"
-          --expected-sha256 "51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da"
-          --extract
-
   verify-tubehaus-windows-process:
-    name: Run TubeHaus processes on Windows
+    name: Run TubeHaus with embedded Python on Windows
     needs: validate-and-test
     runs-on: windows-latest
     env:
@@ -135,7 +104,7 @@ jobs:
       - name: Install exact hashed dependencies
         run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-dev.txt
 
-      - name: Download and verify cached source payloads
+      - name: Download and verify all pinned payloads
         env:
           ATLAS_ARTIFACT_CACHE: ${{ runner.temp }}/atlas-windows-process
         run: python scripts/verify_verified_artifacts.py --cache "$env:ATLAS_ARTIFACT_CACHE"
@@ -149,8 +118,7 @@ jobs:
           --source "${env:ATLAS_ARTIFACT_CACHE}/tubehaus-source-v2-10-0.zip"
           --runtime-tests
           --process-smoke
-          --external-runtime
+          --python-archive "${env:ATLAS_ARTIFACT_CACHE}/python-windows-x64.tar.gz"
 
-      # These jobs do not pass the installation gate or certify clean Windows
-      # 10/11. The external-runtime run isolates adaptation bugs from the separate
-      # embeddable-CPython payload probe; neither grants installation permission.
+      # This launches the pinned embedded python.exe but does not pass the
+      # installation gate, supervise through Starter, or certify clean Windows 10/11.
