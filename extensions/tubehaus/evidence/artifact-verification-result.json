@@ -2,6 +2,8 @@
   "format": "atlas-artifact-verification-result-v1",
   "checkedAt": "2026-12-19",
   "mode": "offline-cache-recompute-and-defensive-extract",
+  "recordScope": "Historical offline result before CPython payload verification and before the owner-authorized unverified opt-in; not current package status.",
+  "currentEvidence": "artifact-verification.md and windows-ci-install-run.json",
   "extensionStatus": "blocked",
   "installationGateEvaluated": false,
   "installationPermissionGranted": false,
@@ -38,5 +40,5 @@
     {"id": "ffmpeg-windows-x64", "status": "publisher-reported"},
     {"id": "caddy-windows-x64", "status": "unverified"}
   ],
-  "note": "Local cache paths are intentionally omitted. Skipped candidates were not downloaded or verified by this check. No installation permission is granted."
+  "note": "Local cache paths are intentionally omitted. Skipped candidates were not downloaded or verified by this historical check. CPython was verified later; see artifact-verification.md. This record itself grants no installation permission or support status."
 }

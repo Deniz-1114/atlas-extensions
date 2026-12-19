@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Deniz-1114/atlas-extensions/main/schema/extension-manifest.v1.schema.json",
   "title": "Atlas extension manifest",
-  "description": "Version 1.0.0 of the declarative contract consumed by the Atlas Server Starter. Schema validity alone never makes a package installable; semantic review, artifact verification, and platform smoke evidence are also required.",
+  "description": "Version 1.1.0 of the declarative contract consumed by the Atlas Server Starter. Schema validity alone never makes a package safe or supported. Reviewed installation requires semantic review, artifact verification, and exact-target evidence; an explicit owner-authorized unverifiedInstallation policy instead requires exact acknowledgement and never bypasses payload hashes or blocked/failed targets.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,7 +12,7 @@
     "environment", "persistence", "security", "integration"
   ],
   "properties": {
-    "schemaVersion": { "const": "1.0.0" },
+    "schemaVersion": { "const": "1.1.0" },
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$" },
     "name": { "type": "string", "minLength": 1, "maxLength": 100 },
     "description": { "type": "string", "minLength": 20, "maxLength": 1000 },
@@ -30,6 +30,7 @@
       }
     },
     "status": { "enum": ["installable", "unverified", "blocked", "deprecated"] },
+    "unverifiedInstallation": { "$ref": "#/$defs/unverifiedInstallation" },
     "platforms": {
       "type": "array", "minItems": 1, "uniqueItems": true,
       "items": { "$ref": "#/$defs/platform" }
@@ -144,6 +145,17 @@
     }
   },
   "$defs": {
+    "unverifiedInstallation": {
+      "description": "A narrow owner-authorized opt-in exception, not self-service approval. It requires an exact acknowledgement, preserves every artifact/transaction safeguard, refuses blocked or failed targets, and never promotes support or review status.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "confirmationPhrase", "notes"],
+      "properties": {
+        "enabled": { "const": true },
+        "confirmationPhrase": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "notes": { "type": "string", "minLength": 20, "maxLength": 1000 }
+      }
+    },
     "platform": {
       "type": "object",
       "additionalProperties": false,

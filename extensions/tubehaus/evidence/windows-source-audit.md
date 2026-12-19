@@ -4,15 +4,15 @@
 - Exact tag: `v2.10.0`; exact commit: `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`.
 - Upstream: https://github.com/biolend83/tubehaus/tree/010a16779ef8a928e3b957e5b1d2cf02e5d258ba
 - Release: https://github.com/biolend83/tubehaus/releases/tag/v2.10.0
-- Execution host: Linux audit environment, not Windows. No clean-machine or native Windows TubeHaus test has run.
+- Original execution host: Linux audit environment, not Windows. Later scoped real Windows CI results are recorded separately in `windows-ci-install-run.json`; no clean Windows 10/11 acceptance has run.
 
 ## Conclusion
 
 The **full, unmodified TubeHaus server remains blocked** for the proposed native Windows 10/11 x64 installation because of specific feature-path defects, broad optional-helper privileges, and unverified dependencies.
 
-A reduced-core proposal now exists: 14 hash-gated source targets with 52 replacements, plus a separate standard-library loopback router. Static application/compilation and hermetic Linux tests pass, as recorded in `adaptation-static-verification.json` and `adaptation-runtime-verification.json`. This improves the proposal's evidence but does **not** establish native Windows feasibility, real search/playback, independent security review, or installability.
+A reduced-core package now exists: 14 hash-gated source targets with 52 replacements, plus a separate standard-library loopback router. Static application/compilation, hermetic tests, and scoped real Windows CI server/router/installer smoke pass as separately recorded. Scoped CI also passed a same-manifest update/restart and corrupt-update checksum refusal with prior bytes preserved; separate fault-injection tests cover swap rollback. The repository owner explicitly authorized an unverified per-user opt-in on 2026-12-19; this does **not** establish clean Windows 10/11 support, real search/playback, independent security review, newer-version migration, or real Starter compatibility.
 
-Every lifecycle action and both proposed processes remain disabled. The install/update transaction selects only the verified TubeHaus source, the still-unverified CPython candidate, the AGPL license, the adaptation, and the router. Optional helper packages are not selected. The required CPython payload has not been retrieved or locally verified.
+The reduced-core lifecycle actions and both core processes are enabled only behind exact acknowledgement. The install/update transaction selects verified TubeHaus source, verified CPython, the AGPL license, the adaptation, and the router. Optional helper packages are not selected. Platform support remains `unverified`, clean-target verification remains `not-run`, and trust review remains `proposed`.
 
 ## Exact-tag findings and proposal disposition
 
@@ -31,8 +31,8 @@ Line references below describe the **unmodified exact tag**, not shifted adapted
 | SABR temporary default needs context | `server/sabr/sabr.mjs` has a `/tmp` fallback, but `engine_video.py` explicitly passes `HT_SABR_DIR=STATE/sabr` and `DENO_DIR=STATE/deno`. | The fallback alone is not called the normal-path Windows blocker. Actual cache/data layout still needs Windows testing. |
 | Browser stale-process cleanup is platform-specific | `server/sabr/sabr.mjs` reads `/proc/<pid>/cmdline` before `Deno.kill` and launches Chrome with `Deno.Command`. | Remains unresolved. Starter-owned Job Object cleanup and clean-profile restart tests are required before SABR/browser mode. |
 | Broad runtime privileges | `server/parts/engine_video.py` starts SABR with Deno `--allow-all`; `server/sabr/botguard.mjs` starts child processes with `run -A`. | Still present behind manual opt-in and remains a security-review blocker. Reduced-core transaction does not select Deno/SABR/bgutil helpers. |
-| Web routing is external to the Python server | `deploy/Caddyfile.docker` serves `web/` and reverse-proxies other routes; the web app uses same-origin API routes. | A separate original native router is proposed and loopback-tested. It is not independently reviewed or native-Windows accepted; Caddy is not selected. |
-| Core implementation | `server/tubehaus_server.py` loads standard-library Python parts and optional FFmpeg/yt-dlp/whisper tools. | Supports investigating a reduced core only. No native Windows core smoke test has run. |
+| Web routing is external to the Python server | `deploy/Caddyfile.docker` serves `web/` and reverse-proxies other routes; the web app uses same-origin API routes. | A separate original native router is loopback-tested and passed scoped real Windows CI smoke. It is not independently reviewed or clean-Windows-10/11 accepted; Caddy is not selected. |
+| Core implementation | `server/tubehaus_server.py` loads standard-library Python parts and optional FFmpeg/yt-dlp/whisper tools. | Supports the reduced core only. Scoped native Windows CI core startup/health passed; clean Windows 10/11 and real search/playback have not run. |
 
 The audited historical `main` commit `b09049599d58de7ca831eee3cd6ea0202379f46b` was compared for the offline-save and live-caption lines; the same `rm -rf`, `/var/tmp`, and `nice` lines were present at that specific commit. This says nothing about later unaudited commits.
 
@@ -44,8 +44,8 @@ Review of the original router proposal added regressions for duplicate/missing/n
 
 The final adapted 447-test upstream run has one order-dependent visitor-identity failure; the unmodified exact-tag control fails identically and the adapted test passes in isolation. Upstream test and `translate.py` file-handle warnings also remain. The adapted caption-cache warning is covered by reduced-core tests running with `ResourceWarning` as an error. See `test-results.md` for both favorable and unfavorable runs.
 
-Four audit payloads have recomputed hashes. CPython, Deno, FFmpeg, yt-dlp.exe, and Caddy do not have locally verified payload SHA-256 values; optional transitive dependencies are not a complete reproducible set. Publisher metadata is not payload verification.
+Five current-manifest payloads have recomputed hashes, including CPython. Deno, FFmpeg, yt-dlp.exe, and Caddy do not have payload-derived verified SHA-256 values; optional transitive dependencies are not a complete reproducible set. Publisher metadata is not payload verification.
 
-## Required next step
+## Required next step before supported status
 
-Obtain independent source/router/artifact reviews; retrieve and verify the exact CPython payload and its layout; resolve or explicitly exclude every optional helper and its privileges; then run `docs/smoke-tests/windows-clean-machine.md` on clean Windows 10 and 11 x64 machines. Real installation, configuration, search, metadata, playback/range requests, restart, update/rollback, uninstall, and data-preservation checks remain mandatory. Do not enable the manifest until exact-target evidence is attached and the required reviewers approve the final bytes.
+Obtain independent source/router/artifact reviews; resolve or explicitly exclude every optional helper and its privileges; then run `docs/smoke-tests/windows-clean-machine.md` on clean Windows 10 and 11 x64 machines. Real configuration, search, metadata, playback/range requests, clean restart, newer-version update/rollback, SSL validation, uninstall, and data-preservation acceptance remain mandatory. Scoped Windows CI covered the actual installer, Job Object smoke, same-manifest update/restart, corrupt-update checksum refusal with byte preservation, uninstall, and a data sentinel; separate fault-injection tests cover swap rollback. Those scoped results do not replace exact-target steps. Do not claim `supported`/`passed` or remove the unverified acknowledgement until exact-target evidence is attached and the required reviewers approve the final bytes.

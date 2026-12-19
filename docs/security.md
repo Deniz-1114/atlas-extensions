@@ -2,7 +2,9 @@
 
 ## Trust decisions
 
-A manifest is untrusted declarative input. Schema validation establishes structure, not safety. Installation requires exact-target evidence, payload-derived hashes, reviewed package files/adaptations, truthful compatibility, and at least two identifiable trust reviewers. The Starter must preserve this fail-closed boundary in its UI and automation; no “run anyway” bypass is part of the contract.
+A manifest is untrusted declarative input. Schema validation establishes structure, not safety. The normal reviewed installation path requires exact-target evidence, payload-derived hashes, reviewed package files/adaptations, truthful compatibility, and at least two identifiable trust reviewers. The Starter must preserve this fail-closed boundary in its UI and automation.
+
+Manifest contract `1.1.0` also defines `unverifiedInstallation` as a narrow **owner-authorized exception**, not a self-service “run anyway” flag. The repository owner explicitly authorized it on 2026-12-19 only for the TubeHaus reduced-core per-user Windows opt-in. The exact phrase is mandatory; blocked/failed targets still fail, every selected artifact still requires recomputed SHA-256, transactions/rollback and data preservation remain mandatory, and support/review fields are not promoted. Other extensions and optional helpers receive no authorization from this exception.
 
 Review source and runtime behavior, transitive dependencies, lifecycle/install scripts, native FFI, child privileges, network exposure, license notices, update provenance, and data deletion. A checksum proves byte identity relative to reviewed metadata, not that bytes are safe or authentically published. Publisher-reported hashes alone are insufficient for enabled transactions.
 
@@ -33,15 +35,15 @@ Program and persistent data are separate. Uninstall requires a receipt and prese
 
 Secrets are null in manifests and injected in memory. They are forbidden in generated environment JSON, receipts, command-line arguments, and evidence. Optional secrets are omitted when absent. Protect configuration, receipts, and logs with user-only ACLs; upstream logs may contain setup codes or private data even when the helper did not log a secret.
 
-Administrator requirements must be explicit and minimized. Per-user installation is the goal for TubeHaus, but no TubeHaus Windows install has run (the Windows helper CI job is not a TubeHaus install). Do not request elevation to bypass a blocked package.
+Administrator requirements must be explicit and minimized. TubeHaus uses a per-user install and does not request elevation. Real `windows-latest` CI has now executed the per-user PowerShell installer and native Job Object smoke path; the exact scoped result is `extensions/tubehaus/evidence/windows-ci-install-run.json`. This is not clean Windows 10/11 acceptance or independent review. Never request elevation to bypass a blocked/failed package or an artifact mismatch.
 
-Default listeners must be loopback. TubeHaus proposed ports are API 3010, SABR 3033 (disabled), bgutil 4416 (disabled), and future web proxy 8080 (disabled). LAN/public exposure requires a separate review of authentication, TLS, trusted proxies, rate limits, private data, and host firewall rules. Disabling a port in metadata does not replace verifying the actual socket with OS tools.
+Default listeners must be loopback. TubeHaus reduced-core ports are API 3010 and web router 8080, both enabled only for the acknowledged opt-in; SABR 3033 and bgutil 4416 remain disabled. Real Windows CI checked the declared health endpoint, but clean-machine socket/firewall inspection remains required. LAN/public exposure requires a separate review of authentication, TLS, trusted proxies, rate limits, private data, and host firewall rules. Metadata does not replace verifying actual sockets with OS tools.
 
 ## TubeHaus-specific unresolved risks
 
 The exact audited tag starts SABR with Deno `--allow-all` and BotGuard children with `run -A`; bgutil has native `canvas`/`@swc/core` install scripts and unverified FFI/token generation. These are trust blockers, not details to hide behind a checksum. WARP is not included and must remain off by default. Direct egress can change privacy and reliability and is untested.
 
-The proposed local adaptation is AGPL-3.0, isolated, notice-preserving, and hash-gated. Static application/compilation passed, but behavior and Windows runtime did not run. It is incomplete: `saved.py` cleanup, POSIX `PATH` edits, by-name FFmpeg lookup, EJS permissions, optional-route gates, broad Deno permissions, SABR browser/process cleanup, routing, and the complete dependency lock remain unresolved.
+The local adaptation is AGPL-3.0, isolated, notice-preserving, and hash-gated. Static application/compilation, hermetic reduced-core/router tests, and scoped real Windows server/router/installer smoke have passed as separately identified in the evidence. Scoped CI also passed a same-manifest update/restart and corrupt-update checksum refusal with prior bytes preserved; separate fault-injection tests cover program/configuration swap rollback. Independent review, real search/playback, newer-version migration, SSL certificate validation, and clean Windows 10/11 behavior remain unverified. Optional-helper risks are not resolved by the core smoke: `saved.py` cleanup behavior, POSIX `PATH` edits, by-name FFmpeg lookup, EJS permissions, optional-route gates, broad Deno permissions, SABR browser/process cleanup, and the complete optional dependency lock remain excluded or unresolved.
 
 ## Reporting and updates
 

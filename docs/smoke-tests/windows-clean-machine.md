@@ -1,12 +1,12 @@
 # Clean Windows 10/11 x64 smoke-test procedure
 
-## Current expected result: NOT RUN / BLOCKED
+## Current expected result: clean Windows 10/11 NOT RUN; unverified opt-in authorized
 
-No step below has been executed on a clean Windows machine for TubeHaus. The current manifest must reject installation with `EXTENSION_NOT_INSTALLABLE`. A successful negative test proves only that the gate fails closed; it is **not** platform support evidence and must not change `windows-smoke-not-run.json` to passed.
+No step below has been executed on a clean Windows 10 or Windows 11 machine for TubeHaus. The repository owner has authorized a narrow per-user opt-in with exact acknowledgement, so the package is `installable` but remains `unverified` / `not-run` with trust review `proposed`. Real `windows-latest` CI has executed the actual PowerShell installer, receipt checks, native Job Object smoke, uninstall, and data preservation; see `extensions/tubehaus/evidence/windows-ci-install-run.json` for the exact tested commit/run. That scoped CI result is **not** clean-machine evidence and must not change `windows-smoke-not-run.json` to passed.
 
-The current 14-target/52-replacement source proposal and native router have static and hermetic Linux results only. Fourteen reduced-core tests, 16 router protocol tests, and seven loopback checks pass; real search/playback and every clean-machine step below remain unrun. The selected CPython payload is still unverified and all actions/processes remain disabled.
+The 14-target/52-replacement adaptation and native router have static/hermetic results plus the separately identified Windows CI smoke. Source and CPython payload hashes are verified. Scoped CI passed a same-manifest update/restart and corrupt-update checksum refusal with prior bytes preserved; separate fault-injection tests cover swap rollback. Real search/playback, newer-version migration, SSL certificate validation, independent review, and every clean Windows 10/11 acceptance step remain unrun. Optional helpers stay disabled.
 
-The full procedure also requires a real future Starter with Job Object supervision. This repository intentionally does not include that process manager. Do not substitute Docker, WSL2, WARP, the TubeHaus desktop app, or an unreviewed manual command sequence.
+Starter compatibility requires a real future Starter with its own Job Object integration. This repository provides a narrow foreground runner, not that Starter. Do not substitute Docker, WSL2, WARP, a compatibility layer, the TubeHaus desktop app, or an unreviewed manual command sequence.
 
 ## Evidence rules
 
@@ -38,25 +38,27 @@ Mark `passed` only when every required step actually ran on that exact target, e
 
    Save the JSON output. For the current manifest, four artifacts should verify and five should be explicitly skipped. Any skipped artifact selected by a future enabled transaction blocks the test.
 
-## B. Current negative gate test (safe to run now)
+## B. Acknowledgement negative tests (safe to run now)
 
-Use new, separate roots under `$env:LOCALAPPDATA\AtlasSmoke` and run the install command with `--os windows --arch x64`. Capture stderr and `$LASTEXITCODE`.
+Use new, separate roots under `$env:LOCALAPPDATA\AtlasSmoke` and run the CLI `install` command with `--os windows --arch x64`, first without `--accept-unverified` and then with a wrong phrase. Capture stderr and `$LASTEXITCODE`.
 
-Expected: nonzero exit, JSON error code `EXTENSION_NOT_INSTALLABLE`, no download transport, and no program installation. Also run `health` with the same target and expect the same gate error before any network request. Record this as a **negative helper test only**. Stop here for the current TubeHaus package; do not proceed by editing status or enabling actions.
+Expected for each: nonzero exit, JSON error code `UNVERIFIED_INSTALLATION_ACKNOWLEDGEMENT_REQUIRED`, no download transport, and no program installation. Also run `health` without the phrase and expect the same gate error before any network request. Record these as **negative helper tests only**. Do not edit status, enable actions, or use the phrase on a blocked/failed target.
 
-## C. Full install/configure/start/health procedure (only after blockers are resolved)
+The actual opt-in command is in `extensions/tubehaus/README.md`. Its exact phrase authorizes only the reduced-core unverified installation; it is not acceptance evidence and does not authorize optional helpers.
+
+## C. Full install/configure/start/health procedure (clean acceptance remains required)
 
 1. Create the four separate per-user roots. Place a sentinel file such as `user-sentinel.txt` in the data root and an unrelated sentinel outside all four roots. Record their hashes.
-2. Run `install` with the exact reviewed manifest and explicit Windows x64 target. Require a matching `atlas-extension-receipt-v1`; verify artifact/adaptation hashes and that program files are outside data/cache/logs.
-3. Run `configure`. Parse the generated `starter-environment-json-v1` JSON. Confirm extension ID/version, `HT_BIND=127.0.0.1`, direct egress (`HT_YT_PROXY=''`), and WARP/rotation/SABR/yt-dlp/EJS/FFmpeg/offline-save/autosave/live-caption helpers off for the reduced core. Confirm router and server environment declarations match and no secret values are written. Inject any optional secrets through the Starter in memory, never through CLI arguments or files.
-4. Run `plan-start`; inspect every argv value, cwd, and environment entry. Require `shell: false` and `windowsJobObjectRequired: true`. Start through the real Starter's Job Object, recording process handles/IDs and creation times. Do not start with an unreviewed shell command.
-5. Run `health` through the reviewed router and require the expected JSON field/value. Additionally verify TubeHaus reports `warp_proxy: false`, `warp_rotate: false`, and every reduced-core `features` value false. Use `Get-NetTCPConnection` and host firewall inspection to confirm actual bind addresses. Require disabled helper ports 3033/4416 to remain closed; only the reviewed loopback API/router listeners (3010/8080) may be present after an approved start.
+2. Run the actual `install-windows.ps1` or CLI `install` with the exact manifest, explicit Windows x64 target, and exact unverified phrase. Require a matching `atlas-extension-receipt-v1` with `installationMode: unverified-acknowledged`, `platformSupport: unverified`, and `platformVerification: not-run`; verify artifact/adaptation hashes and that program files are outside data/cache/logs.
+3. The installer runs `configure` transactionally. For a manual run, invoke `configure` with the same acknowledgement. Parse the generated `starter-environment-json-v1` JSON. Confirm extension ID/version, `HT_BIND=127.0.0.1`, direct egress (`HT_YT_PROXY=''`), and WARP/rotation/SABR/yt-dlp/EJS/FFmpeg/offline-save/autosave/live-caption helpers off for the reduced core. Confirm router and server environment declarations match and no secret values are written. Inject any optional secrets through the Starter in memory, never through CLI arguments or files.
+4. Run `plan-start` with the acknowledgement; inspect every argv value, cwd, and environment entry. Require `shell: false` and `windowsJobObjectRequired: true`. For helper-runner acceptance, use the narrow foreground runner and record that scope; for Starter acceptance, start through the real Starter's Job Object and record process handles/IDs and creation times. Do not call one the other or start with an unreviewed shell command.
+5. Run `health` with the acknowledgement through the router and require the expected JSON field/value. Additionally verify TubeHaus reports `warp_proxy: false`, `warp_rotate: false`, and every reduced-core `features` value false. Use `Get-NetTCPConnection` and host firewall inspection to confirm actual bind addresses. Require disabled helper ports 3033/4416 to remain closed; only the loopback API/router listeners (3010/8080) may be present after the approved opt-in start.
 6. Exercise the reviewed core web/API routes through the reproduced same-origin router: initial setup/authentication, a search, video metadata, a short playback/range request, and a persistent library change. Record direct-egress behavior and any network-dependent failure honestly. Verify the unrelated sentinel remains unchanged.
 7. Test the native router's static assets, authentication modes, API/media proxying, Host rejection, request/response framing, and connection cleanup independently. Enable each optional helper only after its own artifact and security evidence passes: SABR/BotGuard, bgutil token generation, yt-dlp live streams, FFmpeg offline merge, and whisper live captions (which also require the reviewed yt-dlp path). Caddy is not selected; test it only under a separate reviewed transaction. For each, record startup, function, child permissions, ports, logs, stop/restart, and cleanup. A core pass does not imply optional-feature support.
 
 ## D. Stop, restart, update, and rollback
 
-1. Run `plan-stop` and stop through the Starter-owned Job Object. Require the whole child tree to exit within the grace period and all owned listeners to close. Restart and check for stale Chrome/SABR profiles or duplicate processes.
+1. Run `plan-stop` with the required roots/acknowledgement and stop through the identified Starter-owned Job Object, or use Ctrl+C in the narrow foreground runner for helper-runner acceptance. Require the whole managed child tree to exit within the grace period and all owned listeners to close. Restart and check for stale profiles or duplicate processes; do not claim Starter coverage from the helper runner.
 2. Test the verified-PID `stop-pid` fallback only with a disposable child whose PID and creation identity the test harness verified. Never use a process name or catalog-supplied PID. Job Object testing remains mandatory.
 3. Install a separately reviewed newer package with `install --update`. Require the new receipt/version, successful health, and unchanged data/unrelated sentinels.
 4. Disconnect the test VM network and attempt another update. Require an actionable download error, the old receipt/program/configuration to remain intact, and successful health after reconnecting.
@@ -90,4 +92,4 @@ Create an evidence JSON containing at least:
 }
 ```
 
-Change status/passed/cleanMachine/timestamps only to reflect work actually performed. Link redacted logs and artifact/adaptation outputs. Two reviewers must inspect the result before `supported` / `passed` and `installable` are set. If any step was not run, leave the result not-run or failed with the specific blocker.
+Change status/passed/cleanMachine/timestamps only to reflect work actually performed. Link redacted logs and artifact/adaptation outputs. Two genuine reviewers must inspect the final bytes and result before `supported` / `passed` is set or the unverified acknowledgement requirement is removed through the normal reviewed path. The current owner-authorized `installable` opt-in does not satisfy those requirements. If any step was not run, leave the clean-machine result not-run or failed with the specific blocker.

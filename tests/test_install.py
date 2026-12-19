@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,7 +13,7 @@ from atlas_ext.errors import AtlasExtensionError
 from atlas_ext.install import apply_source_adaptation, install_manifest
 from atlas_ext.paths import validate_roots
 from atlas_ext.validation import load_schemas
-from tests.support import COMMIT, REPO_ROOT, installable_example, load_example, make_roots, zip_bytes
+from tests.support import COMMIT, REPO_ROOT, installable_example, load_example, make_roots, unverified_example, zip_bytes
 
 
 class InstallTests(unittest.TestCase):
@@ -36,6 +37,46 @@ class InstallTests(unittest.TestCase):
             self.assertEqual(caught.exception.code, "EXTENSION_NOT_INSTALLABLE")
             self.assertFalse(called)
             self.assertFalse(any(path.exists() for path in roots.values()))
+
+    def test_unverified_install_receipt_records_acknowledged_mode(self) -> None:
+        payload = zip_bytes({"demo.exe": b"exe"})
+        manifest = unverified_example(payload)
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            roots = validate_roots(make_roots(base))
+            path = base / "manifest.json"
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+            receipt = install_manifest(
+                manifest, manifest_path=path, schema=self.schema, roots=roots,
+                os_name="windows", architecture="x64",
+                transport=lambda artifact, destination: destination.write_bytes(payload),
+                unverified_confirmation="INSTALL SYNTHETIC UNVERIFIED",
+            )
+            self.assertEqual(receipt["installationMode"], "unverified-acknowledged")
+            self.assertEqual(receipt["platformSupport"], "unverified")
+            self.assertEqual(receipt["platformVerification"], "not-run")
+            self.assertEqual(receipt["trustReviewStatus"], "proposed")
+            saved = json.loads((roots["program"] / "atlas-extension-receipt.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["installationMode"], "unverified-acknowledged")
+
+    def test_verified_receipt_mode_ignores_unnecessary_acknowledgement(self) -> None:
+        payload = zip_bytes({"demo.exe": b"exe"})
+        manifest = installable_example(payload)
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            roots = validate_roots(make_roots(base))
+            path = base / "manifest.json"
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+            receipt = install_manifest(
+                manifest, manifest_path=path, schema=self.schema, roots=roots,
+                os_name="windows", architecture="x64",
+                transport=lambda artifact, destination: destination.write_bytes(payload),
+                unverified_confirmation="not required for this reviewed target",
+            )
+            self.assertEqual(receipt["installationMode"], "verified")
+            self.assertEqual(receipt["platformSupport"], "supported")
+            self.assertEqual(receipt["platformVerification"], "passed")
+            self.assertEqual(receipt["trustReviewStatus"], "reviewed")
 
     def test_install_and_update_are_transactional_and_preserve_data(self) -> None:
         first = zip_bytes({"demo.exe": b"first"})
@@ -88,6 +129,65 @@ class InstallTests(unittest.TestCase):
             )
             self.assertEqual((roots["program"] / "runtime" / "demo.exe").read_bytes(), b"second")
             self.assertEqual(sentinel.read_text(encoding="utf-8"), "keep")
+
+    def test_swap_failures_roll_back_program_and_configuration(self) -> None:
+        for operation in ("program", "configuration"):
+            with self.subTest(operation=operation), tempfile.TemporaryDirectory() as temporary:
+                base = Path(temporary)
+                first = zip_bytes({"demo.exe": b"first"})
+                second = zip_bytes({"demo.exe": b"second"})
+                manifest = installable_example(first)
+                manifest["artifacts"][0]["destination"] = "runtime"
+                roots = validate_roots(make_roots(base))
+                roots["data"].mkdir(parents=True)
+                sentinel = roots["data"] / "user.txt"
+                sentinel.write_text("keep", encoding="utf-8")
+                manifest_path = base / "manifest.json"
+                manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+                install_manifest(
+                    manifest, manifest_path=manifest_path, schema=self.schema, roots=roots,
+                    os_name="windows", architecture="x64",
+                    transport=lambda artifact, destination: destination.write_bytes(first),
+                )
+                program_file = roots["program"] / "runtime" / "demo.exe"
+                config = roots["data"] / "config" / "environment.json"
+                receipt_path = roots["program"] / "atlas-extension-receipt.json"
+                old_config = config.read_bytes()
+                old_receipt = receipt_path.read_bytes()
+
+                manifest["artifacts"][0]["sha256"] = hashlib.sha256(second).hexdigest()
+                manifest["artifacts"][0]["size"] = len(second)
+                manifest["actions"]["configure"]["values"]["DEMO_MODE"] = "${data}/new-mode"
+                for variable in manifest["environment"]["variables"]:
+                    if variable["name"] == "DEMO_MODE":
+                        variable["value"] = "${data}/new-mode"
+                manifest["actions"]["start"]["processes"][0]["env"]["DEMO_MODE"] = "${data}/new-mode"
+                manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+                target = roots["program"] if operation == "program" else config
+                real_replace = os.replace
+                failed = False
+                def fail_once(source, destination) -> None:
+                    nonlocal failed
+                    if not failed and Path(destination) == target:
+                        failed = True
+                        raise OSError(f"simulated {operation} swap failure")
+                    real_replace(source, destination)
+
+                with mock.patch("atlas_ext.install.os.replace", side_effect=fail_once):
+                    with self.assertRaises(OSError):
+                        install_manifest(
+                            manifest, manifest_path=manifest_path, schema=self.schema, roots=roots,
+                            os_name="windows", architecture="x64", updating=True,
+                            transport=lambda artifact, destination: destination.write_bytes(second),
+                        )
+                self.assertTrue(failed)
+                self.assertEqual(program_file.read_bytes(), b"first")
+                self.assertEqual(config.read_bytes(), old_config)
+                self.assertEqual(receipt_path.read_bytes(), old_receipt)
+                self.assertEqual(sentinel.read_text(encoding="utf-8"), "keep")
+                self.assertFalse(list(base.glob(".program.staging-*")))
+                self.assertFalse(list(base.glob(".program.backup-*")))
 
     def test_transaction_filters_artifacts_for_the_target(self) -> None:
         windows_payload = zip_bytes({"demo.exe": b"windows"})

@@ -1,8 +1,9 @@
 """Atlas extension catalog validation and fail-closed installation helpers.
 
 This package deliberately does not implement a UI or a general process manager.
-The Starter owns child processes, Windows Job Objects, secrets, and user prompts.
+A future Starter owns its own integration, child supervision, secrets, and prompts.
+The narrow foreground runner and installer are explicit opt-in helpers, not Starter certification.
 """
 
-__version__ = "1.0.0"
-SCHEMA_VERSION = "1.0.0"
+__version__ = "1.1.0"
+SCHEMA_VERSION = "1.1.0"

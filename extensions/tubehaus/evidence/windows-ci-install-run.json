@@ -1,0 +1,68 @@
+{
+  "format": "atlas-windows-ci-install-run-v1",
+  "extensionId": "tubehaus",
+  "status": "passed",
+  "passed": true,
+  "scope": "Real GitHub-hosted Windows execution of the per-user PowerShell installer, receipt checks, native Job Object smoke start/stop, same-manifest transactional update/restart, corrupt-update checksum refusal with byte preservation, restart of prior bytes, uninstall, and data-preservation checks. This is not clean Windows 10/11 acceptance.",
+  "testedCommit": "a5e64838085a1291191cdd9742fada88de9b6efe",
+  "testedManifestSha256": "5f4e256b1286db252fe9608c8c0f30ad3e3549c463a02fcaff6099b0683f7bc7",
+  "run": {
+    "id": 50498751771,
+    "url": "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50498751771",
+    "jobId": 155817406950,
+    "jobName": "Install and run TubeHaus through the Windows installer",
+    "runnerLabel": "windows-latest",
+    "operatingSystem": "not recorded in the retrieved step metadata",
+    "startedAt": "2026-12-19T14:27:03Z",
+    "completedAt": "2026-12-19T14:28:12Z",
+    "conclusion": "success"
+  },
+  "observedSteps": {
+    "powerShellInstallerExecuted": "passed",
+    "transactionalInstall": "passed",
+    "receiptAndPinnedRuntimeAssertions": "passed",
+    "nativeJobObjectSmokeStartHealthStop": "passed",
+    "sameManifestTransactionalUpdateAndRestart": "passed",
+    "updateReceiptAndPersistentDataSentinel": "passed",
+    "corruptUpdateChecksumMismatchRefusal": "passed",
+    "priorReceiptProgramConfigurationAndDataByteIdenticalAfterRefusal": "passed",
+    "priorInstallationRestartAfterRefusal": "passed",
+    "uninstall": "passed",
+    "persistentDataSentinelPreservedAfterUninstall": "passed"
+  },
+  "receiptAssertions": {
+    "installationMode": "unverified-acknowledged",
+    "platformSupport": "unverified",
+    "platformVerification": "not-run",
+    "trustReviewStatus": "proposed",
+    "installOperation": "install",
+    "updateOperation": "update"
+  },
+  "actualWindowsExecution": true,
+  "userPhysicalMachineAccess": false,
+  "cleanMachine": false,
+  "windows10Acceptance": "not-run",
+  "windows11Acceptance": "not-run",
+  "independentTrustReviewCount": 0,
+  "supportPromoted": false,
+  "optionalHelpersEnabled": false,
+  "realSearchAndPlayback": "not-run",
+  "updateAndRollback": {
+    "sameManifestUpdateAndRestart": "passed",
+    "corruptUpdateChecksumRefusalAndBytePreservation": "passed",
+    "priorInstallationRestart": "passed",
+    "newerVersionMigration": "not-run",
+    "cleanWindows10And11Acceptance": "not-run"
+  },
+  "swapFaultInjection": "Separate Linux unit tests simulate program-swap and configuration-swap failures and verify rollback; the real Windows corrupt-update case fails checksum verification before swap.",
+  "sslCertificateValidation": "not-run",
+  "rawLogArchive": "Not attached; step conclusions were verified through the Actions API and gh run watch.",
+  "limitations": [
+    "windows-latest is not identified here as Windows 10 or Windows 11 and is not a user physical machine.",
+    "A scoped CI pass does not promote platform support, complete independent review, or verify real search/playback.",
+    "The successful update used the same manifest/version; it is not a newer-version migration test.",
+    "The real Windows corrupt-update case proves checksum refusal and byte preservation before swap, not a Windows swap-fault rollback; swap rollback is covered separately by synthetic fault-injection tests.",
+    "Optional SABR, FFmpeg, whisper, bgutil, yt-dlp, Deno, Caddy, WARP, Docker, and WSL2 remain excluded or disabled.",
+    "The exact tested commit and manifest hash are recorded above; later executable/manifest changes require their own execution evidence."
+  ]
+}

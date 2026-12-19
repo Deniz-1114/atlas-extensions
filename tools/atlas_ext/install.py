@@ -12,7 +12,12 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
-from .actions import assert_installable, check_required_artifacts, platform_key
+from .actions import (
+    assert_installable,
+    check_required_artifacts,
+    platform_key,
+    requires_unverified_acknowledgement,
+)
 from .artifacts import copy_verified_file, extract_archive, http_fetch, verify_file
 from .config import environment_config_bytes
 from .errors import AtlasExtensionError, fail
@@ -107,6 +112,7 @@ def install_manifest(
     architecture: str,
     updating: bool = False,
     transport: Transport | None = None,
+    unverified_confirmation: str | None = None,
 ) -> dict[str, Any]:
     """Install/update with staging, verification, atomic swap, and rollback."""
     manifest_path = Path(manifest_path)
@@ -114,8 +120,17 @@ def install_manifest(
     if issues:
         fail("VALIDATION_FAILED", "Manifest validation failed; nothing was installed", issues=issues)
     roots = validate_roots(roots)
-    assert_installable(manifest, os_name, architecture)
+    assert_installable(manifest, os_name, architecture, unverified_confirmation=unverified_confirmation)
     target = platform_key(os_name, architecture)
+    platform = next(
+        item for item in manifest["platforms"]
+        if platform_key(item["os"], item["architecture"]) == target
+    )
+    installation_mode = (
+        "unverified-acknowledged"
+        if requires_unverified_acknowledgement(manifest, platform)
+        else "verified"
+    )
     action_name = "update" if updating else "install"
     transaction = manifest["actions"][action_name]
     artifacts = {item["id"]: item for item in manifest["artifacts"]}
@@ -198,6 +213,10 @@ def install_manifest(
             "installedAt": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"),
             "manifestSha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
             "platform": target,
+            "installationMode": installation_mode,
+            "platformSupport": platform["support"],
+            "platformVerification": platform["verification"],
+            "trustReviewStatus": manifest["security"]["trustReview"]["status"],
             "operation": action_name,
             "artifacts": verified,
             "adaptations": adaptation_results,
