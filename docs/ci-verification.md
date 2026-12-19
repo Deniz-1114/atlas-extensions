@@ -2,6 +2,19 @@
 
 Last updated: 2026-12-19.
 
+## Current scoped TubeHaus Windows evidence
+
+The authoritative latest scoped result is [`../extensions/tubehaus/evidence/windows-ci-install-run.json`](../extensions/tubehaus/evidence/windows-ci-install-run.json), which records the exact tested commit, manifest SHA-256, Actions run/job IDs, timestamps, and executed steps. The current workflow separately runs:
+
+| Job | Purpose | Acceptance boundary |
+|---|---|---|
+| Ubuntu/Windows helper validation | Hashed dependencies, compilation, schema/catalog validation, 103 offline tests, wheel/installed CLI | Helper evidence only. |
+| Ubuntu artifact recomputation | Downloaded-byte size/SHA-256 and defensive extraction for verified payloads; adaptation static/hermetic verification | Does not promote publisher-only/unverified candidates or grant support. |
+| Windows embedded-runtime process smoke | Real pinned `python.exe`, adapted TubeHaus server, native router, health/assets/disabled routes/restart | Real Windows execution, but not the per-user installer or clean Windows 10/11. |
+| Windows per-user installer | Actual `install-windows.ps1`, receipt checks, Job Object smoke, same-manifest update/restart, corrupt-update checksum refusal with byte preservation, prior-installation restart, uninstall, and data sentinel | Real scoped Windows CI only; same-version update is not newer-version migration, and checksum refusal before swap is not swap-fault rollback. Separate unit fault injection covers swap rollback. |
+
+Raw log archives have repeatedly been unavailable through TLS/redirect EOF in this environment. Missing logs are not treated as test results; the recorded conclusions come from the Actions API and `gh run watch`. None of these jobs is a user physical machine, clean Windows 10/11 acceptance, independent trust review, real search/playback, SSL certificate validation, or real Starter integration. Support remains `unverified` / `not-run` and trust review `proposed`.
+
 ## Historical passing run before the TubeHaus opt-in
 
 [Run 50474842938](https://github.com/Deniz-1114/atlas-extensions/actions/runs/50474842938) completed successfully at `2026-12-19T10:13:12Z` for source commit `ebcb87637fe48c68580ff8b219fec9c2e6d05650` on `arena/119fe4fd-atlas-extensions`.
@@ -26,4 +39,6 @@ The local Linux suite at the same source commit ran **74 tests, 74 passed, 0 ski
 | `50474556794` / `c448a8d` | Annotations identified a short-vs-long Windows temp-path assertion and a ZIP fixture whose backslash was normalized by `zipfile` on Windows. | Canonicalized the path comparison and made the fixture preserve exact archived names. Updated pinned Actions to Node 24-based `checkout v7.0.1` and `setup-python v7.1.0`, removing the Node 20 deprecation warnings. |
 | `50474713126` / `774f237` | The path assertion passed. The backslash archive case still failed because Windows also normalizes names while reading the ZIP central directory. | Validated `ZipInfo.orig_filename`, which retains the original archived name, instead of trusting normalized `filename`. Added a regression test simulating Windows normalization on every host. Run `50474842938` passed. |
 
-Earlier failed runs remain in Actions history; they are not represented as passes. The final passing run supersedes them for the identified source commit only.
+| `50483167736` / `00981f1` | Workflow parser rejected job-level `${{ runner.temp }}` before any jobs started. That commit also made an unapproved policy change and was reverted at `1e0c87e`. | Moved the install-root selection into a step using `GITHUB_ENV`; subsequent run `50497047441` created and passed its jobs. The opt-in was reapplied only after explicit owner authorization. |
+
+Earlier failed runs remain in Actions history; they are not represented as passes. Each passing run supersedes earlier failures only for its identified source commit and scope.

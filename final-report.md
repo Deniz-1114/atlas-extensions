@@ -2,88 +2,92 @@
 
 - Date: **2026-12-19**
 - Working branch: `arena/119fe4fd-atlas-extensions`, branched from `7205e518ba7d83dc354234da39c764f2745e38c2`.
-- Manifest SHA-256: `9d293cbe014eecf80181faeb2cffe64d362207057274342980342af1604645d4`.
-- Catalog: version 6, synchronized to that manifest hash.
+- Locally validated candidate: `a5e64838085a1291191cdd9742fada88de9b6efe`.
+- Manifest contract: `1.1.0`; helper package: `1.1.0`; separate catalog contract: `1.0.0`.
+- Manifest SHA-256: `5f4e256b1286db252fe9608c8c0f30ad3e3549c463a02fcaff6099b0683f7bc7`.
+- Catalog: version 11, synchronized to that manifest hash.
 
-## Outcome
+## Outcome and authorization boundary
 
-The repository contains versioned catalog/schema validation, fail-closed helper tooling, tests, CI configuration, documentation, and an evidence-backed TubeHaus audit package.
+The repository contains versioned catalog/schema validation, fail-closed helper tooling, tests, CI, documentation, and an evidence-backed TubeHaus reduced-core package.
 
-**TubeHaus remains `blocked`, inert, and not installable.** Every lifecycle action and both proposed processes (`tubehaus-server` and `native-router`) are disabled. No Docker, WSL2, or WARP substitute is included or accepted. Local proposal tests are not installation permission.
+**TubeHaus `0.2.0` is `installable` only through an explicit unverified opt-in; it is not `supported`.** Windows platform support remains `unverified`, clean-target verification remains `not-run`, and trust review remains `proposed` with zero reviewers. Reduced-core lifecycle actions and both core processes are enabled; install/update/configure/start/health operations require the exact phrase `INSTALL UNVERIFIED TUBEHAUS ON WINDOWS`, while uninstall remains receipt-bound and preserves data by default.
 
-The current reduced-core transaction selects only:
+The repository owner explicitly authorized this narrow per-user opt-in on 2026-12-19. An earlier unapproved status flip was reverted at commit `1e0c87efc036de28e6be042ba7fa4a37d48d1d22`; the current path was implemented only after explicit authorization. The exception applies only to the identified TubeHaus reduced-core bytes. It does not authorize other extensions, optional helpers, later changes, blocked/failed targets, or artifact-hash bypasses.
+
+The transaction selects only:
 
 - verified TubeHaus `v2.10.0` source;
-- the required but **unverified** CPython Windows x64 candidate;
-- the AGPL license, 14-target/52-replacement adaptation proposal, and native loopback router proposal.
+- verified pinned CPython `3.12.16+20261215` Windows x64;
+- the AGPL license, 14-target/52-replacement hash-gated adaptation, and native loopback router.
 
-Deno/SABR, yt-dlp, FFmpeg, bgutil, Caddy, and whisper helpers are not selected. Proposed configuration disables optional helpers and requires loopback binding/direct egress.
+Deno/SABR, yt-dlp, FFmpeg, bgutil, Caddy, whisper, and WARP helpers are not selected. Configuration keeps them disabled and requires loopback binding/direct egress. No Docker, WSL2, WARP, compatibility-layer, or desktop-app substitute is included or accepted.
 
 ## Current local checks
 
-Commands ran from the repository root on Linux with Python **3.11.2**, using `/tmp/atlas-ext-final-venv` and an external artifact cache.
+Commands ran from the repository root on Linux with Python **3.11.2**, using `/tmp/atlas-ext-final-venv` and external temporary directories.
 
 | Check | Observed result | Boundary |
 |---|---|---|
-| Repository test entry point | **92 run, 92 passed, 0 skipped**, final `OK` | Atlas helper/router/package tests, not TubeHaus Windows runtime. |
-| Python compilation | `compileall` passed for tools, scripts, tests, reduced-core tests, and router | Does not execute Windows binaries. |
-| Catalog freshness | `current: true`, extension count 1 | Catalog version 4 matches the manifest. |
+| Repository test entry point | **103 run, 103 passed, 0 skipped**, final `OK` | Atlas helper/router/package tests, not clean Windows acceptance. |
+| Swap fault injection | Program-swap and configuration-swap failures both restored prior program/config/receipt bytes and preserved user data | Synthetic fault injection, distinct from real Windows checksum refusal. |
+| Python compilation | `compileall` passed for tools, scripts, tests, and reduced-core tests | Does not execute Windows binaries. |
+| Catalog freshness | `current: true`, extension count 1, catalog version 11 | Matches the manifest hash above. |
 | Repository validation | `valid: true`, `issues: []` | Includes schemas, semantic checks, evidence links, and local package hashes. |
 | Diff whitespace | `git diff --check` passed | Does not substitute for behavioral tests. |
-| Static adaptation verification | Fourteen exact before/after target hash pairs matched; all 14 adapted Python targets compiled | Temporary extraction; static only. |
+| Static adaptation verification | Fourteen exact before/after target hash pairs matched; all 14 adapted Python targets compiled | Static application only. |
 | Reduced-core runtime | **14 passed**, with `ResourceWarning` as an error | Hermetic disabled-helper/path/process/worker tests. |
 | Router protocol runtime | **16 passed** | Includes raw connection-desynchronization and Windows static-name regressions. |
-| Loopback integration | Seven checks passed | Health, pinned index/auth, static asset, HTML routing only, disabled live/offline routes, staged configuration. |
-| Verified artifact recomputation | Four cached payloads passed size/SHA-256 and defensive extraction; five explicitly skipped | Required CPython remains unverified. |
-| Installed CLI negative install | Exit 1, `EXTENSION_NOT_INSTALLABLE`; no program/data/cache/log root created | Expected fail-closed behavior. |
-| Installed CLI negative health | Exit 1, `EXTENSION_NOT_INSTALLABLE` before health network access | Expected fail-closed behavior. |
+| Loopback integration | Seven checks passed in the promoted hermetic run | Health, pinned index/auth, static asset, HTML routing, and disabled routes only. |
+| Verified artifact evidence | Five current-manifest payloads have recomputed size/SHA-256 evidence, including CPython | Publisher-only/unverified optional candidates remain unselected and unpromoted. |
+| Acknowledgement negatives | Missing/wrong phrases fail before transport/writes; exact phrase passes only the gate | Hash mismatches and blocked/failed targets still fail; a gate pass is not support evidence. |
+| Installed CLI gate probes | Missing/wrong install phrases each exited 1 with `UNVERIFIED_INSTALLATION_ACKNOWLEDGEMENT_REQUIRED` and created no roots; exact-phrase `plan-stop` exited 0 without creating roots | Installed Linux CLI gate evidence only, not Windows installation evidence. |
 
-### Exact proposal identities
+### Exact package identities
 
-- Adaptation SHA-256: `c6b9372299d76994560dcead7c6b9d8e408c72328d3366f41366824b748ce5f6`.
+- Adaptation package SHA-256: `7d3d3694523c8458aa2be53b67c9bcb3aea14f2eebb46a6204de7d52f5fb5290`.
 - Router SHA-256: `08d712a87671cbb1cbd023d3edf5988f58c7873c1401b2edcf5baa19eb30aa99`.
+- AGPL license SHA-256: `0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0`.
 - Source ZIP: 13,523,213 bytes; SHA-256 `2fe034b3a683a51f85e547f3fef66810d4524cae5a834105a24381659a39ada4`.
+- CPython archive: 22,404,750 bytes; SHA-256 `51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da`.
 
-Machine-readable static/runtime results record these identities in `extensions/tubehaus/evidence/adaptation-static-verification.json` and `adaptation-runtime-verification.json`.
+Machine-readable static/runtime results record their own historical manifest/package digests in `extensions/tubehaus/evidence/adaptation-static-verification.json` and `adaptation-runtime-verification.json`; later evidence does not rewrite those records.
 
 ### Commands used
 
 ```sh
 PYTHONPATH=tools /tmp/atlas-ext-final-venv/bin/python scripts/run_tests.py -v
 /tmp/atlas-ext-final-venv/bin/python -m compileall -q \
-  tools scripts tests extensions/tubehaus/tests \
-  extensions/tubehaus/patches/native_router.py
+  tools scripts tests extensions/tubehaus/tests
 PYTHONPATH=tools /tmp/atlas-ext-final-venv/bin/python scripts/sync_catalog.py --check
 PYTHONPATH=tools /tmp/atlas-ext-final-venv/bin/python scripts/validate_repository.py
-PYTHONPATH=tools /tmp/atlas-ext-final-venv/bin/python scripts/verify_verified_artifacts.py \
-  --cache /tmp/atlas-ext-verify-cache --offline
-PYTHONPATH=tools /tmp/atlas-ext-final-venv/bin/python scripts/verify_tubehaus_adaptation.py \
-  --source /tmp/atlas-ext-verify-cache/tubehaus-source-v2-10-0.zip --runtime-tests
 git diff --check
 ```
 
 ## Upstream 447-test context — not completely green
 
-An earlier exact-tag baseline passed **447 run, `OK (skipped=3)`**. An earlier intermediate adapted proposal also passed with optional helpers enabled and `/bin/true` stand-ins; it predates the final proposal.
+An earlier exact-tag baseline passed **447 run, `OK (skipped=3)`**. Two final-proposal adapted runs each finished **447 run, 1 failed, 3 skipped**. The only failure was `VisitorIdentity.test_failed_refresh_keeps_the_old_one`; it passed in isolation. A fresh unmodified exact-tag control under the same environment failed identically, demonstrating an upstream order-dependent full-suite issue rather than a regression introduced by this adaptation. The final adapted 447-test suite is therefore **not claimed as passing**.
 
-Two final-proposal adapted runs each finished **447 run, 1 failed, 3 skipped**. The only failure was `VisitorIdentity.test_failed_refresh_keeps_the_old_one`; it passed in isolation. A fresh unmodified exact-tag control under the same environment failed identically, demonstrating an upstream order-dependent full-suite issue rather than a regression introduced by this adaptation. The final adapted 447-test suite is therefore **not claimed as passing**.
+Both control and adapted runs emitted upstream test/`translate.py` file-handle warnings. The adapted caption-cache handles were fixed, and the promoted reduced-core tests treat `ResourceWarning` as an error. Full details are in `extensions/tubehaus/evidence/test-results.md`.
 
-Both control and adapted runs emitted upstream test/`translate.py` file-handle warnings. The adapted caption-cache handles were fixed, and the promoted reduced-core tests now treat `ResourceWarning` as an error. Full details are in `extensions/tubehaus/evidence/test-results.md`.
+## GitHub Actions and real Windows scope
 
-## GitHub Actions boundary
+The authoritative latest scoped installer result is [`extensions/tubehaus/evidence/windows-ci-install-run.json`](extensions/tubehaus/evidence/windows-ci-install-run.json). It records the exact tested commit, manifest SHA-256, run/job IDs, timestamps, and steps. [CI verification](docs/ci-verification.md) retains earlier runs and failures.
 
-Previous run [50475379207](https://github.com/Deniz-1114/atlas-extensions/actions/runs/50475379207) passed Ubuntu, `windows-latest`, and artifact jobs for merged commit `2b2e08abe9c115ee6ad4403825ead5f6a77d8ebc`. It predates the current proposal. The workflow now also requests `--runtime-tests` in the Ubuntu artifact job; exact branch/PR checks are required in addition to these local results.
+Real `windows-latest` jobs have executed the pinned embedded runtime, TubeHaus server/router startup and health, the actual per-user PowerShell installer, native Job Object smoke, same-manifest update/restart, corrupt-update checksum refusal with prior receipt/program/configuration/data byte-identical, prior-installation restart, uninstall, and data-sentinel preservation. Separate local fault-injection tests cover program/configuration swap rollback.
 
-GitHub `windows-latest` is a helper-test runner, not a clean Windows 10/11 machine. No previous or current helper job installs or starts TubeHaus or grants support status.
+These are real Windows CI results, **not** a user physical machine or clean Windows 10/11 acceptance. The successful update used the same manifest/version, not a newer-version migration. The real Windows corrupt-update case failed checksum verification before swap; it is not represented as a Windows swap-fault rollback. Raw log archives were not attached where GitHub retrieval failed; step conclusions were verified through the Actions API and `gh run watch`.
 
 ## Explicitly NOT RUN / unresolved
 
-- No TubeHaus execution on native Windows, clean-machine installation, or Windows 10/11 smoke test.
-- No real search, metadata/playback/range request, restart, update/rollback, uninstall, data-preservation test, or real Starter/Job Object integration.
-- No independent source/router/artifact/security approval.
-- No local payload verification for the selected CPython candidate or for Deno, FFmpeg, yt-dlp.exe, and Caddy candidates; publisher metadata is not payload verification.
-- No real Deno/SABR/BotGuard, EJS, FFmpeg, whisper.cpp/model, bgutil token-generation, or Caddy integration.
+- No access to or results from the user's physical Windows machine; no clean Windows 10 or Windows 11 acceptance.
+- No real search, metadata/playback/range acceptance, clean socket/firewall inspection, or persistent-library acceptance.
+- No newer-version migration or clean Windows update/rollback acceptance; same-manifest CI and synthetic swap faults have only their stated scope.
+- No SSL certificate validation or real Starter integration.
+- No independent source/router/artifact/security approval; zero trust reviewers are recorded.
+- No real Deno/SABR/BotGuard, EJS, FFmpeg, whisper.cpp/model, bgutil token-generation, yt-dlp.exe, or Caddy integration.
 - Upstream SABR/BotGuard broad privileges and browser/process cleanup remain unresolved and excluded.
-- Direct-egress reliability, complete transitive dependencies, and native path/DLL/layout behavior remain unverified.
+- Direct-egress reliability, complete optional transitive dependencies, and clean-target native path/DLL/layout behavior remain unverified.
+- The complete adapted upstream 447-test suite is not green, as detailed above.
 
-The clean Windows procedure remains at [docs/smoke-tests/windows-clean-machine.md](docs/smoke-tests/windows-clean-machine.md), and its result is explicitly [NOT RUN](extensions/tubehaus/evidence/windows-smoke-not-run.json). Do not enable actions or change support status until final-byte reviews, payload verification, and exact-target acceptance are complete.
+The clean Windows procedure remains at [docs/smoke-tests/windows-clean-machine.md](docs/smoke-tests/windows-clean-machine.md), and its result is explicitly [NOT RUN](extensions/tubehaus/evidence/windows-smoke-not-run.json). Do not claim `supported`/`passed` or remove the unverified acknowledgement until final-byte independent reviews and exact-target acceptance are complete.

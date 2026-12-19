@@ -4,11 +4,11 @@ Target: TubeHaus `v2.10.0`, commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`; a
 
 ## Historical Atlas repository checks before the unverified opt-in
 
-- `PYTHONPATH=tools python scripts/run_tests.py -v`: **92 run, 92 passed, 0 skipped**, final `OK`. This includes 16 native-router protocol tests and the blocked/inert package gates.
+- Historical result at that commit: `PYTHONPATH=tools python scripts/run_tests.py -v` completed **92 run, 92 passed, 0 skipped**, final `OK`. This included 16 native-router protocol tests and the then-blocked/inert package gates.
 - `python -m compileall -q tools scripts tests extensions/tubehaus/tests extensions/tubehaus/patches/native_router.py`: exit 0.
-- `scripts/sync_catalog.py --check` and `scripts/validate_repository.py`: passed; catalog version 6 names manifest SHA-256 `9d293cbe014eecf80181faeb2cffe64d362207057274342980342af1604645d4`.
+- At that historical commit, `scripts/sync_catalog.py --check` and `scripts/validate_repository.py` passed; catalog version 6 named manifest SHA-256 `9d293cbe014eecf80181faeb2cffe64d362207057274342980342af1604645d4`.
 - Installed-CLI install and health probes: each exited 1 with `EXTENSION_NOT_INSTALLABLE`; no program/data/cache/log root was created. These are negative gate tests, not support evidence.
-- Offline artifact recomputation/defensive extraction: four verified payloads passed; five candidates were explicitly skipped. CPython remains unverified.
+- At that historical run, offline artifact recomputation/defensive extraction passed for four verified payloads and explicitly skipped five candidates; CPython had not yet been verified. Current status is in `artifact-verification.md`.
 
 ## Promoted adaptation and router verification
 
