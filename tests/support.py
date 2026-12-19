@@ -57,7 +57,14 @@ def zip_bytes(members: dict[str, bytes], *, strip_name: str | None = None) -> by
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as bundle:
         for name, data in members.items():
-            bundle.writestr(name, data)
+            info = zipfile.ZipInfo(name)
+            # ZipInfo normalizes backslashes to forward slashes on Windows while
+            # constructing the object. Restore the exact hostile archive name so
+            # extraction tests exercise the same bytes on every host OS.
+            info.filename = name
+            info.orig_filename = name
+            info.compress_type = zipfile.ZIP_DEFLATED
+            bundle.writestr(info, data)
     return output.getvalue()
 
 

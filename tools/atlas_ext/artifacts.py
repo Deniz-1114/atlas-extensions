@@ -253,13 +253,18 @@ def extract_archive(artifact: Mapping[str, Any], archive: Path, program_root: Pa
     if fmt == "zip":
         with zipfile.ZipFile(archive) as bundle:
             for member in bundle.infolist():
+                # On Windows ZipInfo.__init__ rewrites backslashes in filename to
+                # forward slashes. orig_filename retains the central-directory
+                # bytes, so validate that original name instead of allowing a
+                # hostile archive to become safe merely by being read on Windows.
+                archived_name = member.orig_filename
                 directory = member.is_dir()
-                parts = _member_parts(member.filename, strip, directory=directory)
+                parts = _member_parts(archived_name, strip, directory=directory)
                 if parts is None:
                     continue
                 unix_mode = (member.external_attr >> 16) & 0xFFFF
                 if stat.S_ISLNK(unix_mode):
-                    fail("UNSAFE_ARCHIVE", "ZIP symbolic links are forbidden", path=member.filename)
+                    fail("UNSAFE_ARCHIVE", "ZIP symbolic links are forbidden", path=archived_name)
                 output = _output_path(root, artifact, parts, seen)
                 if output is None:
                     continue
@@ -267,7 +272,7 @@ def extract_archive(artifact: Mapping[str, Any], archive: Path, program_root: Pa
                     output.mkdir(parents=True, exist_ok=True)
                     continue
                 if member.flag_bits & 0x1:
-                    fail("UNSAFE_ARCHIVE", "Encrypted ZIP members are forbidden", path=member.filename)
+                    fail("UNSAFE_ARCHIVE", "Encrypted ZIP members are forbidden", path=archived_name)
                 total += member.file_size
                 if total > maximum:
                     fail("ARCHIVE_TOO_LARGE", "Archive exceeds maxExtractedBytes", maximum=maximum)

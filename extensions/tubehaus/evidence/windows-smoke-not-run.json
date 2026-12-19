@@ -10,10 +10,11 @@
   "tester": null,
   "evidence": [],
   "blockers": [
-    "Native Windows has not been executed.",
-    "Full-package source blockers are documented in extensions/tubehaus/evidence/windows-source-audit.md.",
-    "Several runtime payloads lack payload-derived SHA-256 verification.",
-    "The proposed adaptation and direct no-WARP configuration are untested."
+    "TubeHaus has not been executed on native Windows; GitHub windows-latest helper tests are not TubeHaus runtime evidence.",
+    "Full-package source blockers are documented in extensions/tubehaus/evidence/windows-source-audit.md, including saved-job cleanup, POSIX PATH edits, and optional routes without complete disable gates.",
+    "Several runtime payloads lack payload-derived SHA-256 verification and the transitive dependency set is incomplete.",
+    "The proposed adaptation is incomplete and untested; direct no-WARP search/playback, real routing, lifecycle, update/rollback, and uninstall behavior are unverified.",
+    "No clean Windows 10 or Windows 11 machine test and no required independent artifact/adaptation reviews have completed."
   ],
   "procedure": "docs/smoke-tests/windows-clean-machine.md",
   "note": "This file intentionally records NOT RUN. It must not be represented as a passed smoke test."

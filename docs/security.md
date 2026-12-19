@@ -33,7 +33,7 @@ Program and persistent data are separate. Uninstall requires a receipt and prese
 
 Secrets are null in manifests and injected in memory. They are forbidden in generated environment JSON, receipts, command-line arguments, and evidence. Optional secrets are omitted when absent. Protect configuration, receipts, and logs with user-only ACLs; upstream logs may contain setup codes or private data even when the helper did not log a secret.
 
-Administrator requirements must be explicit and minimized. Per-user installation is the goal for TubeHaus, but no Windows install has run. Do not request elevation to bypass a blocked package.
+Administrator requirements must be explicit and minimized. Per-user installation is the goal for TubeHaus, but no TubeHaus Windows install has run (the Windows helper CI job is not a TubeHaus install). Do not request elevation to bypass a blocked package.
 
 Default listeners must be loopback. TubeHaus proposed ports are API 3010, SABR 3033 (disabled), bgutil 4416 (disabled), and future web proxy 8080 (disabled). LAN/public exposure requires a separate review of authentication, TLS, trusted proxies, rate limits, private data, and host firewall rules. Disabling a port in metadata does not replace verifying the actual socket with OS tools.
 
@@ -41,7 +41,7 @@ Default listeners must be loopback. TubeHaus proposed ports are API 3010, SABR 3
 
 The exact audited tag starts SABR with Deno `--allow-all` and BotGuard children with `run -A`; bgutil has native `canvas`/`@swc/core` install scripts and unverified FFI/token generation. These are trust blockers, not details to hide behind a checksum. WARP is not included and must remain off by default. Direct egress can change privacy and reliability and is untested.
 
-The proposed local adaptation is AGPL-3.0, isolated, notice-preserving, and hash-gated. Static application/compilation passed, but behavior and Windows runtime did not run. Broad Deno permissions, SABR browser cleanup, routing, and the complete dependency lock remain unresolved.
+The proposed local adaptation is AGPL-3.0, isolated, notice-preserving, and hash-gated. Static application/compilation passed, but behavior and Windows runtime did not run. It is incomplete: `saved.py` cleanup, POSIX `PATH` edits, by-name FFmpeg lookup, EJS permissions, optional-route gates, broad Deno permissions, SABR browser/process cleanup, routing, and the complete dependency lock remain unresolved.
 
 ## Reporting and updates
 

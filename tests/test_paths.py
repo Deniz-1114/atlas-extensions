@@ -41,7 +41,9 @@ class PathTests(unittest.TestCase):
             root = Path(temporary)
             with self.assertRaises(AtlasExtensionError):
                 safe_join(root, "../outside")
-            self.assertEqual(safe_join(root, "a/b"), root / "a" / "b")
+            # The Actions runner exposes a short temp path which Python resolves
+            # to its long form; compare canonical paths rather than their aliases.
+            self.assertEqual(safe_join(root, "a/b").resolve(), (root / "a" / "b").resolve())
 
     @unittest.skipIf(os.name == "nt", "Creating symlinks requires additional Windows privilege")
     def test_symlink_is_rejected_even_when_it_stays_inside_root(self) -> None:

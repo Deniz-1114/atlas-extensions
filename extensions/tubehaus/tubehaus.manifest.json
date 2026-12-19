@@ -25,7 +25,7 @@
         "evidence/artifact-verification.md",
         "evidence/windows-smoke-not-run.json"
       ],
-      "notes": "Full native server package is blocked by exact-tag feature-path defects, broad Deno privileges, and unverified dependencies. Reduced core-only feasibility is unverified. No Windows test has run."
+      "notes": "Full native server package is blocked by exact-tag feature-path defects, broad Deno privileges, and unverified dependencies. Reduced core-only feasibility is unverified. No native TubeHaus execution or clean Windows 10/11 test has run; helper CI on windows-latest is not support evidence."
     }
   ],
   "compatibility": {
