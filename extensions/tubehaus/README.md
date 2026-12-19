@@ -1,6 +1,6 @@
 # TubeHaus extension package
 
-**Status: INSTALLABLE ONLY WITH EXPLICIT UNVERIFIED ACKNOWLEDGEMENT — NOT SUPPORTED.** Target declared: native Windows 10/11 x64, TubeHaus server `v2.10.0` at commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`, package `0.2.0`, manifest contract `1.1.0`.
+**Status: INSTALLABLE ONLY WITH EXPLICIT UNVERIFIED ACKNOWLEDGEMENT — NOT SUPPORTED.** Target declared: native Windows 10/11 x64, TubeHaus server `v2.10.0` at commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`, package `0.2.1`, manifest contract `1.1.0`.
 
 The repository owner explicitly authorized a narrow per-user opt-in on 2026-12-19. Platform support remains `unverified`, platform verification for clean Windows 10/11 remains `not-run`, and trust review remains `proposed` with zero reviewers. Real `windows-latest` CI has executed the actual PowerShell install/start/health/stop/uninstall path; [the evidence](evidence/windows-ci-install-run.json) records the exact tested commit and boundaries. That CI is not a user physical machine or clean Windows 10/11 acceptance.
 
@@ -20,7 +20,7 @@ Type exactly:
 INSTALL UNVERIFIED TUBEHAUS ON WINDOWS
 ```
 
-The installer creates a separate helper venv, verifies and installs the pinned payloads transactionally, checks the receipt, and starts TubeHaus plus the native router in a foreground Windows Job Object. Open **http://127.0.0.1:8080** and keep the window open. Press **Ctrl+C** to stop the group.
+The installer creates a separate helper venv, verifies and installs the pinned payloads transactionally, checks the receipt, and starts TubeHaus plus the native router in a foreground Windows Job Object. Open **http://127.0.0.1:8086** and keep the window open. Press **Ctrl+C** to stop the group.
 
 For one start/health/stop cycle, append `-SmokeOnce`. Rerunning with an existing receipt uses `install --update`; persistent data is preserved. Default roots are under `%LOCALAPPDATA%\Atlas\TubeHaus`, with the helper venv separately under `%LOCALAPPDATA%\Atlas\TubeHausHelper`.
 

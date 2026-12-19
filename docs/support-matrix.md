@@ -6,7 +6,7 @@ Last updated: 2026-12-19. “Tested” below refers only to explicitly identifie
 
 | Extension / component | Target | Support | Verification | Evidence / consequence |
 |---|---|---|---|---|
-| TubeHaus server `v2.10.0`, package `0.2.0` | Windows 10 x64 | **Unverified opt-in** | **Clean target not run** | Actual installer/runtime path has scoped Windows CI evidence; no clean Windows 10 acceptance and zero independent trust reviewers. Exact phrase required. |
+| TubeHaus server `v2.10.0`, package `0.2.1` | Windows 10 x64 | **Unverified opt-in** | **Clean target not run** | Actual installer/runtime path has scoped Windows CI evidence; no clean Windows 10 acceptance and zero independent trust reviewers. Exact phrase required. |
 | Same | Windows 11 x64 | **Unverified opt-in** | **Clean target not run** | Same package and missing exact-target evidence; no clean Windows 11 test. Windows CI is not substituted for it. |
 | TubeHaus reduced core | Windows 10/11 x64 | **Unverified opt-in** | Static/hermetic tests + scoped real Windows CI | Fourteen targets/52 replacements compile; 14 reduced-core tests and scoped server startup/health pass. Real search/playback and clean-target acceptance remain unrun. |
 | Native loopback router | Windows 10/11 x64 | **Unverified opt-in** | 16 protocol tests + scoped real Windows CI | Static/auth/proxy/framing tests and scoped startup/health pass; independent security review and clean Windows acceptance are missing. Loopback only. |
@@ -27,7 +27,7 @@ Last updated: 2026-12-19. “Tested” below refers only to explicitly identifie
 
 | Check | Observed result | Limit |
 |---|---|---|
-| Repository schema/catalog/semantic validation | Passed locally; catalog version 11 matches manifest SHA-256 `5f4e256b1286db252fe9608c8c0f30ad3e3549c463a02fcaff6099b0683f7bc7` | Validity and installability do not mean supported. |
+| Repository schema/catalog/semantic validation | Passed locally; catalog version 12 matches manifest SHA-256 `7eaa0b8b9b1799d0cf22dc13d23333e5126bd57e535c7720c87872d0c3a2987c` | Validity and installability do not mean supported. |
 | Offline helper unit/integration tests | **103 passed, 0 skipped** locally on Linux with Python 3.11.2 | Includes acknowledgement, receipt, router, and swap-fault rollback tests; not clean Windows evidence. |
 | Swap fault injection | Simulated program-swap and configuration-swap failures both restored prior program/config/receipt bytes and preserved the data sentinel | Synthetic fault injection; real Windows corrupt-update evidence is recorded separately. |
 | Promoted adaptation static verification | Fourteen before/after target hash pairs matched and all 14 adapted Python files compiled | Static application only. |

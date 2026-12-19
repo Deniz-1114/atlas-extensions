@@ -6,6 +6,7 @@
   "scope": "Real GitHub-hosted Windows execution of the per-user PowerShell installer, receipt checks, native Job Object smoke start/stop, same-manifest transactional update/restart, corrupt-update checksum refusal with byte preservation, restart of prior bytes, uninstall, and data-preservation checks. This is not clean Windows 10/11 acceptance.",
   "testedCommit": "a5e64838085a1291191cdd9742fada88de9b6efe",
   "testedManifestSha256": "5f4e256b1286db252fe9608c8c0f30ad3e3549c463a02fcaff6099b0683f7bc7",
+  "routerPort": 8080,
   "run": {
     "id": 50498751771,
     "url": "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50498751771",

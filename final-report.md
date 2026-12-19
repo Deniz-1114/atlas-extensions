@@ -2,18 +2,20 @@
 
 - Date: **2026-12-19**
 - Working branch: `arena/119fe4fd-atlas-extensions`, branched from `7205e518ba7d83dc354234da39c764f2745e38c2`.
-- Locally validated candidate: `a5e64838085a1291191cdd9742fada88de9b6efe`.
+- Exact executed commit/run: recorded separately in `extensions/tubehaus/evidence/windows-ci-install-run.json`.
 - Manifest contract: `1.1.0`; helper package: `1.1.0`; separate catalog contract: `1.0.0`.
-- Manifest SHA-256: `5f4e256b1286db252fe9608c8c0f30ad3e3549c463a02fcaff6099b0683f7bc7`.
-- Catalog: version 11, synchronized to that manifest hash.
+- Manifest SHA-256: `7eaa0b8b9b1799d0cf22dc13d23333e5126bd57e535c7720c87872d0c3a2987c`.
+- Catalog: version 12, synchronized to that manifest hash.
 
 ## Outcome and authorization boundary
 
 The repository contains versioned catalog/schema validation, fail-closed helper tooling, tests, CI, documentation, and an evidence-backed TubeHaus reduced-core package.
 
-**TubeHaus `0.2.0` is `installable` only through an explicit unverified opt-in; it is not `supported`.** Windows platform support remains `unverified`, clean-target verification remains `not-run`, and trust review remains `proposed` with zero reviewers. Reduced-core lifecycle actions and both core processes are enabled; install/update/configure/start/health operations require the exact phrase `INSTALL UNVERIFIED TUBEHAUS ON WINDOWS`, while uninstall remains receipt-bound and preserves data by default.
+**TubeHaus `0.2.1` is `installable` only through an explicit unverified opt-in; it is not `supported`.** Windows platform support remains `unverified`, clean-target verification remains `not-run`, and trust review remains `proposed` with zero reviewers. Reduced-core lifecycle actions and both core processes are enabled; install/update/configure/start/health operations require the exact phrase `INSTALL UNVERIFIED TUBEHAUS ON WINDOWS`, while uninstall remains receipt-bound and preserves data by default.
 
 The repository owner explicitly authorized this narrow per-user opt-in on 2026-12-19. An earlier unapproved status flip was reverted at commit `1e0c87efc036de28e6be042ba7fa4a37d48d1d22`; the current path was implemented only after explicit authorization. The exception applies only to the identified TubeHaus reduced-core bytes. It does not authorize other extensions, optional helpers, later changes, blocked/failed targets, or artifact-hash bypasses.
+
+Package `0.2.1` selects web router port **8086** after the user reported a `WinError 10013` bind denial on `8080` and explicitly requested `8086`; the upstream TubeHaus listener remains on `3010`. This separate request authorized the configuration revision rather than transferring the earlier approval automatically. It changes configuration/tests/documentation: the manifest overrides the router source's standalone `8080` fallback, and the pinned router/adaptation payload hashes are unchanged. The user report is preserved separately in `extensions/tubehaus/evidence/windows-port-8080-user-report.json` and is not represented as agent access or a successful result.
 
 The transaction selects only:
 

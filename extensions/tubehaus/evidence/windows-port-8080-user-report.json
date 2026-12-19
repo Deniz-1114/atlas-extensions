@@ -1,0 +1,17 @@
+{
+  "format": "atlas-user-windows-report-v1",
+  "reportedAt": "2026-12-19",
+  "source": "User-provided console output",
+  "agentAccessedMachine": false,
+  "platform": "Native Windows; exact version and clean-machine state were not provided",
+  "operation": "Native router socket bind during installer startup",
+  "port": 8080,
+  "result": "failed",
+  "errorCode": "PROCESS_EXITED",
+  "process": "native-router",
+  "returnCode": 2,
+  "osError": "WinError 10013",
+  "requestedChange": "Use port 8086 for now",
+  "cleanMachineAcceptance": "not-run",
+  "note": "This is a user-reported failure, not an agent-observed result. Personal paths and the localized system error text are intentionally omitted. It does not imply that port 8086 has succeeded; current execution evidence is recorded separately in windows-ci-install-run.json."
+}

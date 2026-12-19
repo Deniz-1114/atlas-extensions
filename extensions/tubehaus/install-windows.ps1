@@ -104,6 +104,6 @@ $runArguments = @("--repo-root", $RepoRoot, "run") + $common + @(
 if ($SmokeOnce) {
     $runArguments += "--smoke-once"
 }
-Write-Host "TubeHaus will use http://127.0.0.1:8080 (loopback only)."
+Write-Host "TubeHaus will use http://127.0.0.1:8086 (loopback only)."
 Write-Host "Keep this window open. Press Ctrl+C to stop the complete Windows Job Object."
 Invoke-Atlas -Arguments $runArguments

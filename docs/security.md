@@ -37,7 +37,7 @@ Secrets are null in manifests and injected in memory. They are forbidden in gene
 
 Administrator requirements must be explicit and minimized. TubeHaus uses a per-user install and does not request elevation. Real `windows-latest` CI has now executed the per-user PowerShell installer and native Job Object smoke path; the exact scoped result is `extensions/tubehaus/evidence/windows-ci-install-run.json`. This is not clean Windows 10/11 acceptance or independent review. Never request elevation to bypass a blocked/failed package or an artifact mismatch.
 
-Default listeners must be loopback. TubeHaus reduced-core ports are API 3010 and web router 8080, both enabled only for the acknowledged opt-in; SABR 3033 and bgutil 4416 remain disabled. Real Windows CI checked the declared health endpoint, but clean-machine socket/firewall inspection remains required. LAN/public exposure requires a separate review of authentication, TLS, trusted proxies, rate limits, private data, and host firewall rules. Metadata does not replace verifying actual sockets with OS tools.
+Default listeners must be loopback. TubeHaus reduced-core ports are API 3010 and web router 8086, both enabled only for the acknowledged opt-in; SABR 3033 and bgutil 4416 remain disabled. Real Windows CI checked the declared health endpoint, but clean-machine socket/firewall inspection remains required. LAN/public exposure requires a separate review of authentication, TLS, trusted proxies, rate limits, private data, and host firewall rules. Metadata does not replace verifying actual sockets with OS tools.
 
 ## TubeHaus-specific unresolved risks
 
