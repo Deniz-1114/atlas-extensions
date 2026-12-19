@@ -1,0 +1,37 @@
+{
+  "format": "atlas-helper-candidate-references-v1",
+  "recordScope": "Publisher reference metadata for candidate recomputation only; not verified evidence, manifest promotion, or installation permission",
+  "checkedAt": "2026-12-19",
+  "manifest": "extensions/tubehaus/tubehaus.manifest.json",
+  "localAudit": "Direct release-asset downloads from this sandbox failed with TLS EOF at release-assets.githubusercontent.com. That transport result is not evidence that any candidate payload is bad or good.",
+  "candidates": [
+    {
+      "artifactId": "deno-windows-x64",
+      "expectedSha256": "efdeb5d780faba02b4af2dddaaae6b360c188f97f0e43774df56e0240b7aeade",
+      "expectedSize": 44360302,
+      "referenceType": "github-release-api-asset-digest",
+      "referenceUrl": "https://api.github.com/repos/denoland/deno/releases/tags/v2.9.9"
+    },
+    {
+      "artifactId": "yt-dlp-windows-exe",
+      "expectedSha256": "4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6",
+      "expectedSize": 23676803,
+      "referenceType": "github-release-api-asset-digest",
+      "referenceUrl": "https://api.github.com/repos/yt-dlp/yt-dlp/releases/tags/2026.12.12"
+    },
+    {
+      "artifactId": "ffmpeg-windows-x64",
+      "expectedSha256": "275ecd881e628915b1f3d523d2bff857139cd63de43ff7c1d97b43ea62732f50",
+      "expectedSize": 81419728,
+      "referenceType": "github-release-api-asset-digest",
+      "referenceUrl": "https://api.github.com/repos/FFmpeg-Builds/FFmpeg-Builds/releases/tags/autobuild-2026-12-18-12-47"
+    },
+    {
+      "artifactId": "caddy-windows-x64",
+      "expectedSha256": "ad93112d335ee687100c4c9f11bced16ca590377976b7fe7883882b9e797e472",
+      "expectedSize": 18384117,
+      "referenceType": "github-release-api-asset-digest",
+      "referenceUrl": "https://api.github.com/repos/caddyserver/caddy/releases/tags/v2.11.9"
+    }
+  ]
+}

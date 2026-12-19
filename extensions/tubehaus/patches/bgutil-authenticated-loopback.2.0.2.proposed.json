@@ -1,0 +1,132 @@
+{
+  "format": "atlas-source-adaptation-v1",
+  "id": "bgutil-authenticated-loopback-2-0-2",
+  "upstreamCommit": "26475e9d3665b972c4aeb83b4dbaafcf64b88438",
+  "license": "GPL-3.0-only",
+  "status": "proposed-not-reviewed-not-tested-on-windows",
+  "notice": "Proposal-only Atlas adaptation of bgutil-ytdlp-pot-provider 2.0.2. Upstream license and notices are preserved. No helper execution or support claim is made.",
+  "tracking": "Rebase manually for every upstream commit; never carry these hashes forward automatically.",
+  "runtimeExcludedPaths": [
+    "server/src/generate_once.ts",
+    "plugin/yt_dlp_plugins/extractor/getpot_bgutil_script.py"
+  ],
+  "securityGate": "BotGuard fetches and evaluates remote interpreter JavaScript. A Job Object is not a security sandbox; restricted-process/AppContainer design and independent security review are mandatory before execution.",
+  "wheelIntegration": {
+    "sourcePluginPath": "plugin/yt_dlp_plugins/extractor/getpot_bgutil_http.py",
+    "wheelPluginPath": "yt_dlp_plugins/extractor/getpot_bgutil_http.py",
+    "excludedWheelPaths": [
+      "yt_dlp_plugins/extractor/getpot_bgutil_script.py"
+    ],
+    "recordRegeneration": "sha256-urlsafe-base64-no-padding; ZIP_STORED; deterministic 2020-02-02 timestamps; fixed Unix mode 0644; original entry order minus exclusions with RECORD last"
+  },
+  "targets": [
+    {
+      "path": "server/src/main.ts",
+      "expectedSha256": "238a1ba5fc2b4591b5207bfcbf95e8a84b9653359fe35781f6a45460423924f7",
+      "adaptedSha256": "143866921ae897e0abadadbf6dddf63d64a79f9517c34a9b92175783b14a5cdf",
+      "reason": "Authenticated numeric-loopback bgutil HTTP provider; refuse TLS disabling, arbitrary proxy/source-address controls, host browser/script provider use, and cache inspection.",
+      "replacements": [
+        {
+          "old": "import net from \"node:net\";",
+          "new": "import net from \"node:net\";\nimport crypto from \"node:crypto\";"
+        },
+        {
+          "old": "const cliOptions = program.opts();",
+          "new": "const cliOptions = program.opts();\n\n// Atlas all-helper proposal: loopback callers must prove knowledge of a\n// per-user token. The token is never accepted as a command-line argument.\nconst AUTH_TOKEN = process.env.HT_BGUTIL_TOKEN || \"\";\nif (!/^[A-Za-z0-9_-]{43}$/.test(AUTH_TOKEN)) {\n    throw new Error(\"HT_BGUTIL_TOKEN must be a 32-byte base64url token\");\n}\nconst LOOPBACK_HOSTS = new Set([\"127.0.0.1\", \"::1\", \"localhost\"]);\n\nfunction normalizedHostname(hostname: string): string {\n    return hostname.startsWith(\"[\") && hostname.endsWith(\"]\")\n        ? hostname.slice(1, -1)\n        : hostname;\n}\n\nfunction approvedProxy(value: unknown): boolean {\n    if (value === undefined || value === \"\") return true;\n    if (typeof value !== \"string\") return false;\n    try {\n        const parsed = new URL(value.includes(\"://\") ? value : `http://${value}`);\n        return parsed.protocol === \"http:\"\n            && [\"127.0.0.1\", \"::1\"].includes(normalizedHostname(parsed.hostname))\n            && parsed.port === \"40000\"\n            && !parsed.username && !parsed.password\n            && [\"\", \"/\"].includes(parsed.pathname)\n            && !parsed.search && !parsed.hash;\n    } catch {\n        return false;\n    }\n}"
+        },
+        {
+          "old": "const PORT_NUMBER = cliOptions.port || 4416;",
+          "new": "if (cliOptions.port !== undefined && String(cliOptions.port) !== \"4416\") {\n    throw new Error(\"Atlas proposal fixes bgutil on loopback port 4416\");\n}\nconst PORT_NUMBER = 4416;"
+        },
+        {
+          "old": "const server = http.createServer(httpServer);",
+          "new": "const server = http.createServer(httpServer);\n    server.requestTimeout = 10000;\n    server.headersTimeout = 5000;\n    server.maxRequestsPerSocket = 100;"
+        },
+        {
+          "old": "const httpServer = express();\nhttpServer.use((request, response, next) => {",
+          "new": "const httpServer = express();\nhttpServer.use((request, response, next) => {\n    let validHost = false;\n    try {\n        const host = new URL(`http://${request.get(\"Host\") || \"\"}`);\n        validHost = LOOPBACK_HOSTS.has(normalizedHostname(host.hostname))\n            && host.port === String(PORT_NUMBER)\n            && [\"\", \"/\"].includes(host.pathname)\n            && !host.username && !host.password && !host.search && !host.hash;\n    } catch {\n        validHost = false;\n    }\n    const supplied = Buffer.from(request.get(\"Authorization\") || \"\");\n    const expected = Buffer.from(`Bearer ${AUTH_TOKEN}`);\n    if (!validHost || supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) {\n        return response.status(403).send({ error: \"Authenticated loopback request required\" });\n    }\n    next();\n});\nhttpServer.use((request, response, next) => {"
+        },
+        {
+          "old": "function getListenAddresses(hosts: string[]) {\n    if (hosts.length === 0) return LISTEN_ADDRESSES;\n    return hosts.map((host) =>",
+          "new": "function getListenAddresses(hosts: string[]) {\n    if (hosts.some((host) => ![\"127.0.0.1\", \"::1\"].includes(host))) {\n        throw new Error(\"Atlas proposal permits only numeric loopback bind addresses\");\n    }\n    if (hosts.length === 0) return LISTEN_ADDRESSES;\n    return hosts.map((host) =>"
+        },
+        {
+          "old": "    const disableTlsVerification: boolean =\n        body.disable_tls_verification || false;\n\n    try {",
+          "new": "    if (body.disable_tls_verification) {\n        return response.status(403).send({ error: \"TLS verification cannot be disabled\" });\n    }\n    if (!approvedProxy(body.proxy) || body.source_address !== undefined) {\n        return response.status(403).send({ error: \"Only the approved loopback WARP proxy is allowed\" });\n    }\n    const disableTlsVerification = false;\n\n    try {"
+        },
+        {
+          "old": "httpServer.post(\"/invalidate_caches\", async (request, response) => {\n    sessionManager.invalidateCaches();\n    response.status(204).send();\n});",
+          "new": "httpServer.post(\"/invalidate_caches\", async (_request, response) => {\n    response.status(404).send({ error: \"Cache mutation is disabled\" });\n});"
+        },
+        {
+          "old": "httpServer.post(\"/invalidate_it\", async (request, response) => {\n    sessionManager.invalidateIT();\n    response.status(204).send();\n});",
+          "new": "httpServer.post(\"/invalidate_it\", async (_request, response) => {\n    response.status(404).send({ error: \"Cache mutation is disabled\" });\n});"
+        },
+        {
+          "old": "httpServer.get(\"/minter_cache\", async (request, response) => {\n    console.debug(sessionManager.minterCache);\n    response.send(Array.from(sessionManager.minterCache.keys()));\n});",
+          "new": "httpServer.get(\"/minter_cache\", async (_request, response) => {\n    response.status(404).send({ error: \"Cache inspection is disabled\" });\n});"
+        }
+      ]
+    },
+    {
+      "path": "plugin/yt_dlp_plugins/extractor/getpot_bgutil_http.py",
+      "expectedSha256": "af05a9eeb7a96a132fe79083b7e5f292d3115432eb5f557bfb8373a13be09501",
+      "adaptedSha256": "8a43c6abf504e4d60bf76e042ce39446f8401dd79bf17fff64b6f8a9bea04ebc",
+      "reason": "Authenticated numeric-loopback bgutil HTTP provider; refuse TLS disabling, arbitrary proxy/source-address controls, host browser/script provider use, and cache inspection.",
+      "replacements": [
+        {
+          "old": "    PoTokenProviderError,",
+          "new": "    ExternalRequestFeature,\n    PoTokenProviderError,"
+        },
+        {
+          "old": "    DEFAULT_BASE_URL = 'http://127.0.0.1:4416'",
+          "new": "    DEFAULT_BASE_URL = 'http://127.0.0.1:4416'\n    _SUPPORTED_EXTERNAL_REQUEST_FEATURES = (ExternalRequestFeature.PROXY_SCHEME_HTTP,)"
+        },
+        {
+          "old": "import functools\nimport json\nimport time",
+          "new": "import functools\nimport json\nimport os\nimport re\nimport time\nimport urllib.parse"
+        },
+        {
+          "old": "        self.logger.debug(\n            f'No base_url provided, defaulting to {self.DEFAULT_BASE_URL}')\n        return self.DEFAULT_BASE_URL\n\n    def _check_server_availability(self, ctx: PoTokenRequest):\n        if self._last_server_check + 60 > time.time():",
+          "new": "        self.logger.debug(\n            f'No base_url provided, defaulting to {self.DEFAULT_BASE_URL}')\n        return self.DEFAULT_BASE_URL\n\n    def _auth_headers(self):\n        path = self._configuration_arg('token_file', default=[None])[0]\n        if (not path or not os.path.isabs(path) or os.path.islink(path)\n                or os.path.realpath(path) != os.path.abspath(path) or not os.path.isfile(path)):\n            raise PoTokenProviderRejectedRequest('An absolute, non-link bgutil token file is required')\n        with open(path, encoding='ascii') as handle:\n            token = handle.read().strip()\n        if not re.fullmatch(r'[A-Za-z0-9_-]{43}', token):\n            raise PoTokenProviderRejectedRequest('Invalid bgutil token file')\n        return {'Authorization': f'Bearer {token}'}\n\n    def _validate_base_url(self):\n        parsed = urllib.parse.urlsplit(self._base_url)\n        try:\n            port = parsed.port\n        except ValueError:\n            port = None\n        if (parsed.scheme != 'http' or parsed.hostname not in {'127.0.0.1', '::1'}\n                or port != 4416 or parsed.username or parsed.password\n                or parsed.path not in {'', '/'} or parsed.query or parsed.fragment):\n            raise PoTokenProviderRejectedRequest('bgutil requires the loopback HTTP provider on port 4416')\n\n    def _check_server_availability(self, ctx: PoTokenRequest):\n        self._validate_base_url()\n        if self._last_server_check + 60 > time.time():"
+        },
+        {
+          "old": "    def _real_request_pot(",
+          "new": "    def _validate_request(self, request):\n        if request.request_verify_tls is False:\n            raise PoTokenProviderRejectedRequest('bgutil will not disable TLS verification')\n        if request.request_source_address is not None:\n            raise PoTokenProviderRejectedRequest('bgutil refuses source-address overrides')\n        proxy = request.request_proxy\n        if proxy:\n            parsed = urllib.parse.urlsplit(proxy if '://' in proxy else 'http://' + proxy)\n            try:\n                port = parsed.port\n            except ValueError:\n                port = None\n            if (parsed.scheme != 'http' or parsed.hostname not in {'127.0.0.1', '::1'}\n                    or port != 40000 or parsed.username or parsed.password\n                    or parsed.path not in {'', '/'} or parsed.query or parsed.fragment):\n                raise PoTokenProviderRejectedRequest('Only the approved numeric-loopback HTTP proxy is allowed')\n\n    def _real_request_pot("
+        },
+        {
+          "old": "f'{self._base_url}/ping', extensions={'timeout': self._GET_SERVER_VSN_TIMEOUT}, proxies={'all': None}),",
+          "new": "f'{self._base_url}/ping', headers=self._auth_headers(), extensions={'timeout': self._GET_SERVER_VSN_TIMEOUT}, proxies={'all': None}),"
+        },
+        {
+          "old": "    ) -> PoTokenResponse:\n        if not self._check_server_availability(request):",
+          "new": "    ) -> PoTokenResponse:\n        self._validate_request(request)\n        if not self._check_server_availability(request):"
+        },
+        {
+          "old": "            self._check_version(response.get('version', ''), name='HTTP server')",
+          "new": "            if response.get('version') != self.PROVIDER_VERSION:\n                self._warn_and_raise('Exact bgutil server version 2.0.2 is required')"
+        },
+        {
+          "old": "headers={'Content-Type': 'application/json'},",
+          "new": "headers={'Content-Type': 'application/json', **self._auth_headers()},"
+        }
+      ]
+    },
+    {
+      "path": "server/src/generate_once.ts",
+      "expectedSha256": "c8a2a22a07d9576c73377ce79edced330fce69c86d3bb901bd81032fa43ab2cd",
+      "adaptedSha256": "c2e205777c2ab81be90bc030b40ad869370c6ae8afb95f3eb428915d7fec9341",
+      "reason": "Authenticated numeric-loopback bgutil HTTP provider; refuse TLS disabling, arbitrary proxy/source-address controls, host browser/script provider use, and cache inspection.",
+      "replacements": [
+        {
+          "old": "import * as path from \"node:path\";",
+          "new": "import * as path from \"node:path\";\n\nfunction approvedProxy(value: string): boolean {\n    if (!value) return true;\n    try {\n        const parsed = new URL(value.includes(\"://\") ? value : `http://${value}`);\n        const hostname = parsed.hostname.startsWith(\"[\") ? parsed.hostname.slice(1, -1) : parsed.hostname;\n        return parsed.protocol === \"http:\" && [\"127.0.0.1\", \"::1\"].includes(hostname)\n            && parsed.port === \"40000\" && !parsed.username && !parsed.password\n            && [\"\", \"/\"].includes(parsed.pathname) && !parsed.search && !parsed.hash;\n    } catch {\n        return false;\n    }\n}"
+        },
+        {
+          "old": "    const contentBinding = options.contentBinding;\n    const proxy = options.proxy || \"\";",
+          "new": "    if (options.disableTlsVerification || options.sourceAddress || !approvedProxy(options.proxy || \"\")) {\n        console.error(\"Atlas proposal refuses TLS disabling, source-address overrides, and non-loopback proxies\");\n        process.exit(2);\n    }\n    const contentBinding = options.contentBinding;\n    const proxy = options.proxy || \"\";"
+        }
+      ]
+    }
+  ]
+}

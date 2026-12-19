@@ -1,0 +1,16 @@
+{
+  "format": "atlas-helper-npm-layout-local-validation-v1",
+  "ok": true,
+  "scope": "local-defensive-npm-extract-and-listing-check-only-no-install-or-execution",
+  "npmInventorySha256": "25e86e715340f455737becf9cf2f162fe124b8ca155dcca2ac7defb96dde209b",
+  "entryCount": 363,
+  "extractedBytes": 494359248,
+  "failures": [],
+  "lifecycleScriptsExecuted": [],
+  "packagesInstalled": false,
+  "helpersExecuted": false,
+  "installationPermissionGranted": false,
+  "supportPromoted": false,
+  "registerSha256": "7e215d888770e7487e60e3ba9ae5a563e3d008ef98294b2022e2a5bf8550435c",
+  "planSha256": "8675da9124c009252ae43bc1ec581f4001e50a59140dda951fdd2c20906892f3"
+}

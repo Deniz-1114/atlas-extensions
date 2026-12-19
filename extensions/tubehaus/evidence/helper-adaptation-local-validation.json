@@ -1,0 +1,121 @@
+{
+  "format": "atlas-helper-adaptation-local-validation-v1",
+  "ok": true,
+  "scope": "local-defensive-extract-exact-adapt-compile-and-wheel-rebuild-only-no-helper-execution",
+  "planSha256": "8675da9124c009252ae43bc1ec581f4001e50a59140dda951fdd2c20906892f3",
+  "registerSha256": "7e215d888770e7487e60e3ba9ae5a563e3d008ef98294b2022e2a5bf8550435c",
+  "activeFilesSha256": {
+    "extensions/tubehaus/tubehaus.manifest.json": "e9519ba56347e5db41f0a6d68b059a6f00a1307df62d052957585e120e25070b",
+    "extensions/tubehaus/patches/native-windows-runtime.main-41edb3d.proposed.json": "89cbd130c35e05b611ff8261c86dd9e590c5ba86049df167b6e431a1c289a815",
+    "extensions/tubehaus/patches/native_router.py": "08d712a87671cbb1cbd023d3edf5988f58c7873c1401b2edcf5baa19eb30aa99"
+  },
+  "activeFilesUnchanged": true,
+  "steps": [
+    {
+      "id": "extract-tubehaus-source-main-41edb3d",
+      "action": "extract",
+      "inputSha256": "8251b2ff8b080513de93f9b8f289f4ae6652f6f1b406331f5e495f70d85b0d98",
+      "layout": {
+        "fileCount": 318,
+        "bytes": 26448437,
+        "filesSha256": "4437efc398c68686791a08bd02267fec151486c4e06d0fce7120b284f88b50b2"
+      }
+    },
+    {
+      "id": "apply-reduced-core",
+      "action": "apply-adaptation",
+      "adaptationSha256": "89cbd130c35e05b611ff8261c86dd9e590c5ba86049df167b6e431a1c289a815",
+      "targetCount": 15,
+      "addedFileCount": 0
+    },
+    {
+      "id": "apply-helper-overlay",
+      "action": "apply-adaptation",
+      "adaptationSha256": "1e64088f33107e287450715e07f2eeb77e2dc7028f3001950837305930df7b48",
+      "targetCount": 10,
+      "addedFileCount": 3
+    },
+    {
+      "id": "extract-yt-dlp-wheel",
+      "action": "extract",
+      "inputSha256": "76b13e5485f34841bf10807be1103bb9d8e0551c0aef9aedbfd0e8eb69d9d974",
+      "layout": {
+        "fileCount": 1058,
+        "bytes": 10745693,
+        "filesSha256": "94c1ab4cabec0b9fd16e44066c250e7cf9e38dd5a829d04d3bd7be495573fb50"
+      }
+    },
+    {
+      "id": "extract-bgutil-source-v2-0-2",
+      "action": "extract",
+      "inputSha256": "df68ee6210e4960757bceae298927fb2ebd4d5cd9d390f9ff3a8287b0d2d1054",
+      "layout": {
+        "fileCount": 31,
+        "bytes": 426759,
+        "filesSha256": "5c801355c051ebb8bf3b91875e78a7e79b110a163916535bb257c2628ae03371"
+      }
+    },
+    {
+      "id": "apply-bgutil",
+      "action": "apply-adaptation",
+      "adaptationSha256": "a00cbb2d6aa49c2989908b52a6a2600c1099b3957c157bd0e087b836472c878a",
+      "targetCount": 3,
+      "addedFileCount": 0
+    },
+    {
+      "id": "build-bgutil-wheel",
+      "action": "build-bgutil-wheel",
+      "wheelSha256": "b42935cf64784d386d4b55786e9380af7b7fb174f7b5b5f55617e4c5af9e7575",
+      "wheelSize": 25357,
+      "recordVerified": true,
+      "layout": {
+        "fileCount": 5,
+        "bytes": 24491,
+        "filesSha256": "3a8b1d8cff7997407f6acf13663fac7b4f325e6a827e1884f7f136eb5941c875"
+      },
+      "imported": false,
+      "installed": false
+    },
+    {
+      "id": "extract-whisper-source-v1-9-4",
+      "action": "extract",
+      "inputSha256": "873e67727d51213d3a14a6700c7415900a6645b78c4e6edad9328eea90e53572",
+      "layout": {
+        "fileCount": 1959,
+        "bytes": 38530573,
+        "filesSha256": "a24a5a5fbbb8fd4762538f41fbe1c3dfc2ea1437e298d1b8d27fba3a9108e71c"
+      }
+    },
+    {
+      "id": "extract-cmake-windows-x64",
+      "action": "extract",
+      "inputSha256": "bbaed969cef3c427f4f17591feb28db4ae595e3a4bbd45cb35522cee14df6a32",
+      "layout": {
+        "fileCount": 3802,
+        "bytes": 83761732,
+        "filesSha256": "1faaa9159ac8db14a54db1b1fe0383e5b1b1672dd7bba5df28504a7b9ecb556b"
+      }
+    },
+    {
+      "id": "extract-ninja-windows-x64",
+      "action": "extract",
+      "inputSha256": "1293f4078278b70d0ee4b6cc8f3a9e030656c9b2f59909970343c4fe76070118",
+      "layout": {
+        "fileCount": 12,
+        "bytes": 632826,
+        "filesSha256": "56ff48549abe394a981e7d65f6ef284fde4c8f105584700dd34012cfd80b1aca"
+      }
+    }
+  ],
+  "pythonFilesCompiled": 47,
+  "directHelperSubprocessCallsOutsideSupervisor": [],
+  "windowsExecuted": false,
+  "helperExecuted": false,
+  "helpersImported": false,
+  "installed": false,
+  "completeFunctionalCoverage": false,
+  "cleanWindowsAcceptance": false,
+  "installationPermissionGranted": false,
+  "supportPromoted": false,
+  "note": "Local static/construction evidence only. No npm install, TypeScript build, native build, helper import/start, token generation, Windows behavior, independent review, or promotion is claimed."
+}

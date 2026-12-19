@@ -1,0 +1,129 @@
+{
+  "format": "atlas-helper-local-test-results-v1",
+  "ok": true,
+  "reportedAt": "2026-12-19",
+  "scope": "offline-local-validation-and-construction-only-no-helper-execution",
+  "planSha256": "8675da9124c009252ae43bc1ec581f4001e50a59140dda951fdd2c20906892f3",
+  "registerSha256": "7e215d888770e7487e60e3ba9ae5a563e3d008ef98294b2022e2a5bf8550435c",
+  "pythonVersion": "3.11.2",
+  "fullRepositoryTests": {
+    "ran": 162,
+    "passed": 162,
+    "failed": 0,
+    "resourceWarningsAsErrors": true
+  },
+  "targetedHelperTests": {
+    "ran": 52,
+    "passed": 52,
+    "failed": 0,
+    "resourceWarningsAsErrors": true
+  },
+  "repositoryValidation": {
+    "ok": true,
+    "valid": true,
+    "issues": [],
+    "extensionCount": 1
+  },
+  "catalogSynchronization": {
+    "ok": true,
+    "current": true,
+    "extensionCount": 1
+  },
+  "compileall": {
+    "ok": true,
+    "scope": "tools, scripts, proposal helpers, and tests"
+  },
+  "workflowYaml": {
+    "parser": "PyYAML 6.0.5",
+    "parsedFiles": [
+      "ci.yml",
+      "helper-candidate-audit.yml",
+      "helper-infrastructure.yml"
+    ],
+    "helperPushAndPullRequestPathFiltersMatch": true,
+    "hostedCiSemanticValidation": "not-run",
+    "gitHubActionsExecutedForThisProposal": false
+  },
+  "package": {
+    "fileName": "atlas_extension_tools-1.2.0-py3-none-any.whl",
+    "bytes": 37166,
+    "sha256": "876453c42a1a429dd735ff9023a7c42986aa5ccfcd59d089cda419f33b2173cb",
+    "cleanExternalBuild": true,
+    "cleanExternalInstall": true,
+    "installedCliValidate": true,
+    "installedCliHelp": true,
+    "wheelCommitted": false,
+    "installedInExternalTemporaryVenv": true
+  },
+  "staticPlanCheck": {
+    "ok": true,
+    "executionReady": false,
+    "blockingGateCount": 24,
+    "staleBindingGateCount": 0,
+    "strictCiFlag": "--require-current-bindings",
+    "note": "Pre-commit local check includes the expected dirty-worktree gate; static mode never performs GitHub review API verification. Hosted strict CI has not run."
+  },
+  "partialOfflineCoverage": {
+    "availableInputCount": 370,
+    "passedInputCount": 370,
+    "selectedPrimaryInputCount": 16,
+    "fullSelectedInputCountWithNpm": 379,
+    "missingSelectedPrimaryInputIds": [
+      "python-windows-x64",
+      "deno-windows-x64",
+      "ffmpeg-windows-x64",
+      "caddy-windows-x64",
+      "node-windows-x64-zip",
+      "canvas-win32-x64-napi-v7-prebuild",
+      "whisper-model-base-q5-1",
+      "llvm-mingw-ucrt-x64",
+      "warp-windows-x64-msi"
+    ],
+    "completeRegisterCoverage": false
+  },
+  "constructionEvidence": {
+    "all-helper-local-recompute.json": {
+      "sha256": "abac1929f67a7f743dd4b24c2a0bba4363f3368874e91bebf20281da59be1abc",
+      "bytes": 294853
+    },
+    "bgutil-adapted-wheel-local-recompute.json": {
+      "sha256": "e5478cebbb84b0d4a30a4be49020dc74c55ee7763cfbab422e00ba897e5bef2f",
+      "bytes": 1469
+    },
+    "helper-adaptation-local-validation.json": {
+      "sha256": "577c451fb7afd6b0bdbb8c8c56b4e8cc2d50d6c2d36e2b57c5120e22b514aa1c",
+      "bytes": 4522
+    },
+    "npm-layout-local-validation.json": {
+      "sha256": "8d635ed056c84856cfb241c60c1bb2d8113f5e3897b2579428ac9cee9df46524",
+      "bytes": 661
+    }
+  },
+  "reviewVerification": {
+    "mockedReviewFetcherAndAncestryTestsPassed": true,
+    "realGitHubReviewApiVerificationRequests": 0,
+    "genuineIndependentTrustReviewCount": 0,
+    "reviewedCommitMustBeAncestorOfCleanHead": true,
+    "latestDecisionPerReviewerRequired": true
+  },
+  "activeFilesSha256": {
+    "extensions/tubehaus/tubehaus.manifest.json": "e9519ba56347e5db41f0a6d68b059a6f00a1307df62d052957585e120e25070b",
+    "extensions/tubehaus/patches/native-windows-runtime.main-41edb3d.proposed.json": "89cbd130c35e05b611ff8261c86dd9e590c5ba86049df167b6e431a1c289a815",
+    "extensions/tubehaus/patches/native_router.py": "08d712a87671cbb1cbd023d3edf5988f58c7873c1401b2edcf5baa19eb30aa99"
+  },
+  "activeFilesMatchPlan": true,
+  "implementationFilesMatchPlan": true,
+  "elevationPerformed": false,
+  "cleanWindowsAcceptance": "not-run",
+  "completeCiRecompute": false,
+  "independentTrustReviewCount": 0,
+  "installationPermissionGranted": false,
+  "supportPromoted": false,
+  "note": "These are local offline/static/construction results with pinned dependencies. They are not hosted CI, real Windows 10/11 acceptance, functional helper evidence, genuine independent review, elevation, installation permission, or support promotion.",
+  "windowsPayloadExecutionPerformed": false,
+  "downloadedPayloadHelpersImported": false,
+  "downloadedPayloadHelpersInstalled": false,
+  "downloadedPayloadHelpersExecuted": false,
+  "proposalInfrastructureModulesLoadedByLinuxUnitTests": true,
+  "helperInstallationPerformed": false
+}

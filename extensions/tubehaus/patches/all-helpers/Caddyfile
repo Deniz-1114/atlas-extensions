@@ -1,0 +1,33 @@
+# PROPOSAL ONLY: loopback parity frontend; not the active router and not support evidence.
+# Expected upstream is the unchanged native router at 127.0.0.1:8086.
+# Real caddy validate, route/auth parity, timeouts, and Windows acceptance are not run.
+{
+	admin off
+	auto_https off
+}
+
+http://127.0.0.1:8087 {
+	bind 127.0.0.1
+
+	@rejectedHost not header Host 127.0.0.1:8087
+	respond @rejectedHost 400
+
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "same-origin"
+		Permissions-Policy "interest-cohort=(), browsing-topics=()"
+	}
+
+	reverse_proxy 127.0.0.1:8086 {
+		header_up Host 127.0.0.1:8086
+		header_up X-Forwarded-For ""
+		header_up X-Forwarded-Proto ""
+		header_up X-Forwarded-Host ""
+		request_body {
+			max_size 67108864
+		}
+		flush_interval -1
+	}
+}

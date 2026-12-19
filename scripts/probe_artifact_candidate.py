@@ -46,6 +46,7 @@ def main() -> int:
         issues = validate_manifest(manifest, manifest_path=manifest_path, schema=manifest_schema, check_local_files=True)
         if issues:
             fail("VALIDATION_FAILED", "Manifest is invalid", issues=issues)
+        manifest_digest = sha256_file(manifest_path)
         artifact = next((item for item in manifest["artifacts"] if item["id"] == arguments.artifact_id), None)
         if artifact is None:
             fail("ARTIFACT_NOT_FOUND", "Unknown artifact id", artifact=arguments.artifact_id)
@@ -77,12 +78,26 @@ def main() -> int:
         }
         if arguments.extract:
             with tempfile.TemporaryDirectory(prefix=f"{artifact['id']}-probe-", dir=cache) as temporary:
-                result["extractedFiles"] = extract_archive(artifact, destination, Path(temporary))
+                extraction_root = Path(temporary)
+                extracted_count = extract_archive(artifact, destination, extraction_root)
+                extracted_files = sorted(
+                    path.relative_to(extraction_root).as_posix()
+                    for path in extraction_root.rglob("*")
+                    if path.is_file()
+                )
+                if len(extracted_files) != extracted_count:
+                    fail("EXTRACTION_COUNT_MISMATCH", "Defensive extraction count differs from the extracted file listing")
+                result["extractedFiles"] = extracted_files
+                result["extractedFileCount"] = extracted_count
+        manifest_modified = manifest_digest != sha256_file(manifest_path)
+        if manifest_modified:
+            fail("MANIFEST_CHANGED_DURING_PROBE", "The active manifest changed while the candidate was being probed")
         print(json.dumps({
             "ok": True,
             "candidate": result,
             "verification": "payload-sha256-recomputed-and-matched-supplied-reference",
-            "manifestModified": False,
+            "manifestModified": manifest_modified,
+            "manifestSha256": manifest_digest,
             "installationPermissionGranted": False,
             "note": "This probe does not promote the artifact, establish safety, or grant installation permission.",
         }, indent=2))
