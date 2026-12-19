@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from atlas_ext import SCHEMA_VERSION
 from atlas_ext.actions import assert_installable
 from atlas_ext.errors import AtlasExtensionError
 from atlas_ext.install import install_manifest
@@ -25,6 +26,7 @@ class TubeHausPackageTests(unittest.TestCase):
     def test_real_package_is_installable_but_explicitly_unverified(self) -> None:
         issues = validate_manifest(self.manifest, manifest_path=self.path, schema=self.schema, check_local_files=True)
         self.assertEqual(issues, [])
+        self.assertEqual(self.manifest["schemaVersion"], SCHEMA_VERSION)
         self.assertEqual(self.manifest["status"], "installable")
         platform = self.manifest["platforms"][0]
         self.assertEqual(platform["support"], "unverified")
@@ -146,6 +148,14 @@ class TubeHausPackageTests(unittest.TestCase):
         self.assertFalse(result["passed"])
         self.assertFalse(result["cleanMachine"])
         self.assertIsNone(result["completedAt"])
+        ci = load_json(REPO_ROOT / "extensions" / "tubehaus" / "evidence" / "windows-ci-install-run.json")
+        self.assertTrue(ci["passed"])
+        self.assertTrue(ci["actualWindowsExecution"])
+        self.assertFalse(ci["cleanMachine"])
+        self.assertFalse(ci["userPhysicalMachineAccess"])
+        self.assertFalse(ci["supportPromoted"])
+        self.assertEqual(ci["windows10Acceptance"], "not-run")
+        self.assertEqual(ci["windows11Acceptance"], "not-run")
 
 
 if __name__ == "__main__":

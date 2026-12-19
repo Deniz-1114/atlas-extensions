@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "id": "tubehaus",
   "name": "TubeHaus Server (native Windows reduced core)",
   "description": "Installable reduced-core TubeHaus v2.10.0 server for per-user native Windows x64 use. Explicit acknowledgement is required because Windows 10/11 support and independent review remain unverified; optional helpers stay disabled.",
@@ -15,7 +15,7 @@
   "unverifiedInstallation": {
     "enabled": true,
     "confirmationPhrase": "INSTALL UNVERIFIED TUBEHAUS ON WINDOWS",
-    "notes": "Permits a per-user, loopback-only reduced-core installation while support and independent review are incomplete. It does not certify Windows 10/11, real search/playback, optional helpers, or Starter compatibility. Payload hashes remain mandatory."
+    "notes": "Owner-authorized on 2026-12-19 only for this TubeHaus per-user, loopback-only reduced-core opt-in while support and independent review are incomplete. It does not certify Windows 10/11, real search/playback, optional helpers, other extensions, or Starter compatibility. Payload hashes and blocked/failed-target refusals remain mandatory."
   },
   "platforms": [
     {
@@ -29,9 +29,10 @@
         "evidence/test-results.md",
         "evidence/artifact-verification.md",
         "evidence/windows-smoke-not-run.json",
+        "evidence/windows-ci-install-run.json",
         "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50482439575"
       ],
-      "notes": "The pinned embedded python.exe started TubeHaus and the router on windows-latest; health, web assets, disabled-helper routes, and restart passed in run 50482439575. Clean Windows 10/11 installation, real search/playback, independent review, and Starter Job Object acceptance have not run. Installation requires exact unverified acknowledgement."
+      "notes": "Real windows-latest CI executed the per-user PowerShell install, receipt checks, native Job Object smoke start/health/stop, uninstall, and data preservation; see evidence/windows-ci-install-run.json for the exact tested commit and run. Clean Windows 10/11 acceptance, real search/playback, successful update/rollback, SSL certificate validation, independent review, and real Starter integration have not run. Support remains unverified and installation requires exact acknowledgement."
     }
   ],
   "compatibility": {
@@ -67,7 +68,7 @@
         "evidence/dependency-audit.md",
         "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50482182207"
       ],
-      "notes": "Payload size and SHA-256 were recomputed on Windows CI and defensive tar extraction passed (run 50482182207). This verifies bytes and layout only; embedded python.exe startup, SSL certificates, and clean Windows acceptance are separate runtime gates."
+      "notes": "Payload size and SHA-256 were recomputed on Windows CI and defensive tar extraction passed (run 50482182207). The pinned embedded python.exe subsequently started TubeHaus and the router in real Windows CI, including the per-user installer/Job Object path recorded in evidence/windows-ci-install-run.json. SSL certificate validation and clean Windows 10/11 acceptance remain separate unrun gates."
     },
     {
       "id": "deno-runtime",
@@ -359,7 +360,7 @@
       "sha256": "08d712a87671cbb1cbd023d3edf5988f58c7873c1401b2edcf5baa19eb30aa99",
       "license": "AGPL-3.0",
       "reviewStatus": "proposed",
-      "notes": "Original Atlas standard-library loopback static/auth/proxy router. Local protocol/loopback tests only; independent review and native Windows acceptance remain required."
+      "notes": "Original Atlas standard-library loopback static/auth/proxy router. Linux protocol/loopback tests and scoped real Windows CI smoke passed; independent review and clean Windows 10/11 acceptance remain required."
     }
   ],
   "adaptations": [
@@ -556,7 +557,7 @@
       "protocol": "tcp",
       "required": true,
       "exposure": "loopback",
-      "notes": "Proposed disabled native-router listener. It serves pinned web assets and proxies to 127.0.0.1:3010; Host is restricted to loopback and HTTP Basic mode is refused. No LAN/public exposure is approved."
+      "notes": "Enabled only for the acknowledged reduced-core opt-in. The native router serves pinned web assets and proxies to 127.0.0.1:3010; Host is restricted to loopback and HTTP Basic mode is refused. Real Windows CI smoke startup/health passed, but independent review and clean Windows acceptance remain incomplete. No LAN/public exposure is approved."
     }
   ],
   "environment": {
@@ -564,7 +565,7 @@
       {"name": "HT_BIND", "value": "127.0.0.1", "required": true, "secret": false, "description": "Loopback-only API bind address."},
       {"name": "HT_PORT", "value": "3010", "required": true, "secret": false, "description": "API/upstream TCP port."},
       {"name": "HT_STATE", "value": "${data}/state", "required": true, "secret": false, "description": "Persistent library, settings, accounts, and upstream state."},
-      {"name": "HT_PUBLIC_URL", "value": "http://127.0.0.1:8080", "required": true, "secret": false, "description": "Proposed future loopback web origin; no listener is currently enabled."},
+      {"name": "HT_PUBLIC_URL", "value": "http://127.0.0.1:8080", "required": true, "secret": false, "description": "Loopback web origin for the acknowledged reduced-core opt-in; no LAN/public origin is claimed."},
       {"name": "HT_YT_PROXY", "value": "", "required": true, "secret": false, "description": "Empty selects direct egress; do not set the upstream WARP default."},
       {"name": "HT_WARP", "value": "0", "required": true, "secret": false, "description": "WARP disabled; WARP is not installed by this package."},
       {"name": "HT_WARP_ROTATE", "value": "0", "required": true, "secret": false, "description": "WARP rotation disabled."},
@@ -587,7 +588,7 @@
       {"name": "HT_LIVECC_ALT", "value": "", "required": true, "secret": false, "description": "Empty lists no alternate live-caption executables."},
       {"name": "HT_EJS", "value": "0", "required": true, "secret": false, "description": "Zero disables TV/EJS solving; any future opt-in requires reviewed scoped Deno permissions."},
       {"name": "TUBEHAUS_AUTH", "value": "auto", "required": true, "secret": false, "description": "Shared upstream/router mode; auto, accounts, and none are proposed, while basic is refused by the router."},
-      {"name": "ATLAS_ROUTER_WEB_ROOT", "value": "${program}/tubehaus/web", "required": true, "secret": false, "description": "Absolute pinned web asset root for the disabled native router."},
+      {"name": "ATLAS_ROUTER_WEB_ROOT", "value": "${program}/tubehaus/web", "required": true, "secret": false, "description": "Absolute pinned web asset root for the native router enabled only by the acknowledged reduced-core opt-in."},
       {"name": "ATLAS_ROUTER_UPSTREAM", "value": "http://127.0.0.1:3010", "required": true, "secret": false, "description": "Loopback-only TubeHaus upstream origin."},
       {"name": "ATLAS_ROUTER_BIND", "value": "127.0.0.1", "required": true, "secret": false, "description": "Loopback-only native router bind address; non-loopback values are refused."},
       {"name": "ATLAS_ROUTER_PORT", "value": "8080", "required": true, "secret": false, "description": "Proposed loopback web origin port."},
@@ -631,7 +632,7 @@
       "reviewers": [],
       "evidence": ["evidence/windows-source-audit.md", "evidence/dependency-audit.md", "evidence/artifact-verification.md"]
     },
-    "notes": "Reduced-core installation is available only with exact unverified acknowledgement because package files, adaptation, router, and trust review remain proposed. Source and CPython payload hashes are verified and mandatory. Per-user loopback only; optional helpers are not selected. No Windows 10/11 support, real search/playback, Docker, WSL2, WARP, desktop-app substitute, or arbitrary shell command is claimed."
+    "notes": "The repository owner explicitly authorized this TubeHaus-only reduced-core opt-in on 2026-12-19; installation still requires exact unverified acknowledgement because package files, adaptation, router, and trust review remain proposed. Source and CPython payload hashes are verified and mandatory. Per-user loopback only; optional helpers are not selected. No Windows 10/11 support, real search/playback, authorization for other extensions, Docker, WSL2, WARP, desktop-app substitute, or arbitrary shell command is claimed."
   },
   "integration": {
     "links": [

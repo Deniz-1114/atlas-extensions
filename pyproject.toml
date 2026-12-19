@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-extension-tools"
-version = "1.0.0"
+version = "1.1.0"
 description = "Fail-closed validation and installation helpers for the Atlas extension catalog"
 requires-python = ">=3.11"
 dependencies = ["fastjsonschema==2.22.3"]

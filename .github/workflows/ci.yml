@@ -177,9 +177,113 @@ jobs:
           assert receipt['platformSupport']=='unverified';
           assert receipt['platformVerification']=='not-run';
           assert receipt['trustReviewStatus']=='proposed';
+          assert receipt['operation']=='install';
           assert (root/'program/python/python.exe').is_file();
           assert (root/'data/config/environment.json').is_file();
           print(json.dumps(receipt))"
+
+      - name: Run same-manifest transactional update and restart
+        shell: pwsh
+        run: |
+          $installer = Join-Path "${{ github.workspace }}" "extensions/tubehaus/install-windows.ps1"
+          & pwsh -NoProfile -ExecutionPolicy RemoteSigned -File $installer -RepoRoot "${{ github.workspace }}" -InstallRoot $env:ATLAS_INSTALL_ROOT -Confirmation $env:ATLAS_UNVERIFIED_PHRASE -SmokeOnce
+          if ($LASTEXITCODE -ne 0) { throw "TubeHaus update failed with exit code $LASTEXITCODE" }
+
+      - name: Check update receipt and preserved data
+        shell: pwsh
+        run: >-
+          python -c "import json,os,pathlib; root=pathlib.Path(os.environ['ATLAS_INSTALL_ROOT']);
+          receipt=json.loads((root/'program/atlas-extension-receipt.json').read_text());
+          assert receipt['operation']=='update';
+          assert receipt['installationMode']=='unverified-acknowledged';
+          assert (root/'data/user-sentinel.txt').read_text()=='preserve';
+          assert (root/'data/config/environment.json').is_file();
+          print('same-manifest update passed; data sentinel preserved')"
+
+      - name: Prepare disposable corrupt-update repository
+        shell: pwsh
+        run: |
+          $code = @'
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+
+          workspace = Path(os.environ["GITHUB_WORKSPACE"])
+          corrupt = Path(os.environ["RUNNER_TEMP"]) / "atlas-corrupt-repo"
+          if corrupt.exists():
+              shutil.rmtree(corrupt)
+          corrupt.mkdir(parents=True)
+          shutil.copytree(workspace / "schema", corrupt / "schema")
+          shutil.copytree(workspace / "extensions", corrupt / "extensions")
+          path = corrupt / "extensions" / "tubehaus" / "tubehaus.manifest.json"
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          artifact = next(item for item in manifest["artifacts"] if item["id"] == "tubehaus-source-v2-10-0")
+          digest = artifact["sha256"]
+          artifact["sha256"] = ("0" if digest[0] != "0" else "1") + digest[1:]
+          path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          print(corrupt)
+          '@
+          & python -c $code
+          if ($LASTEXITCODE -ne 0) { throw "Unable to prepare the disposable corrupt-update copy" }
+
+      - name: Verify corrupt update fails closed and preserves prior bytes
+        shell: pwsh
+        run: |
+          $code = @'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+
+          root = Path(os.environ["ATLAS_INSTALL_ROOT"])
+          corrupt = Path(os.environ["RUNNER_TEMP"]) / "atlas-corrupt-repo"
+          tracked = [
+              root / "program" / "atlas-extension-receipt.json",
+              root / "program" / "tubehaus" / "server" / "tubehaus_server.py",
+              root / "data" / "config" / "environment.json",
+              root / "data" / "user-sentinel.txt",
+          ]
+          before = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked}
+          command = [
+              "atlas-extension", "--repo-root", str(corrupt), "install",
+              "--manifest", str(corrupt / "extensions" / "tubehaus" / "tubehaus.manifest.json"),
+              "--program", str(root / "program"),
+              "--data", str(root / "data"),
+              "--cache", str(root / "cache"),
+              "--logs", str(root / "logs"),
+              "--os", "windows", "--arch", "x64",
+              "--accept-unverified", os.environ["ATLAS_UNVERIFIED_PHRASE"],
+              "--update",
+          ]
+          completed = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
+          print(completed.stdout)
+          print(completed.stderr)
+          assert completed.returncode == 1, completed.returncode
+          error = json.loads(completed.stderr)
+          assert error["error"]["code"] == "CHECKSUM_MISMATCH", error
+          after = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked}
+          assert before == after, "receipt, program, configuration, or user data changed"
+          assert not list(root.glob(".program.staging-*"))
+          assert not list(root.glob(".program.backup-*"))
+          assert not list((root / "data" / "config").glob(".environment.json.backup-*"))
+          print("corrupt update refused; prior receipt/program/configuration/data are byte-identical")
+          '@
+          & python -c $code
+          if ($LASTEXITCODE -ne 0) { throw "Corrupt-update rollback verification failed" }
+
+      - name: Restart prior installation after refused update
+        shell: pwsh
+        run: >-
+          atlas-extension --repo-root "${{ github.workspace }}" run
+          --manifest "${{ github.workspace }}/extensions/tubehaus/tubehaus.manifest.json"
+          --program "$env:ATLAS_INSTALL_ROOT/program"
+          --data "$env:ATLAS_INSTALL_ROOT/data"
+          --cache "$env:ATLAS_INSTALL_ROOT/cache"
+          --logs "$env:ATLAS_INSTALL_ROOT/logs"
+          --os windows --arch x64 --smoke-once
+          --accept-unverified "$env:ATLAS_UNVERIFIED_PHRASE"
 
       - name: Uninstall and verify persistent data survives
         shell: pwsh

@@ -1,0 +1,52 @@
+{
+  "format": "atlas-windows-ci-install-run-v1",
+  "extensionId": "tubehaus",
+  "status": "passed",
+  "passed": true,
+  "scope": "Real GitHub-hosted Windows execution of the per-user PowerShell installer, receipt checks, native Job Object smoke start/stop, uninstall, and data-preservation checks. This is not clean Windows 10/11 acceptance.",
+  "testedCommit": "76df617d21a46c90388f5704ace9390a22f3e138",
+  "testedManifestSha256": "3075ddbbac89486051903716a5f38365c5053b0d5270f1760e6f36ff72babb9b",
+  "run": {
+    "id": 50497501055,
+    "url": "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50497501055",
+    "jobId": 155813573021,
+    "jobName": "Install and run TubeHaus through the Windows installer",
+    "runnerLabel": "windows-latest",
+    "operatingSystem": "not recorded in the retrieved step metadata",
+    "startedAt": "2026-12-19T14:14:42Z",
+    "completedAt": "2026-12-19T14:15:30Z",
+    "conclusion": "success"
+  },
+  "observedSteps": {
+    "powerShellInstallerExecuted": "passed",
+    "transactionalInstall": "passed",
+    "receiptAndPinnedRuntimeAssertions": "passed",
+    "nativeJobObjectSmokeStartHealthStop": "passed",
+    "uninstall": "passed",
+    "persistentDataSentinelPreserved": "passed"
+  },
+  "receiptAssertions": {
+    "installationMode": "unverified-acknowledged",
+    "platformSupport": "unverified",
+    "platformVerification": "not-run",
+    "trustReviewStatus": "proposed"
+  },
+  "actualWindowsExecution": true,
+  "userPhysicalMachineAccess": false,
+  "cleanMachine": false,
+  "windows10Acceptance": "not-run",
+  "windows11Acceptance": "not-run",
+  "independentTrustReviewCount": 0,
+  "supportPromoted": false,
+  "optionalHelpersEnabled": false,
+  "realSearchAndPlayback": "not-run",
+  "successfulUpdateAndRollback": "not-run",
+  "sslCertificateValidation": "not-run",
+  "rawLogArchive": "Not retrieved because the GitHub log download ended with TLS EOF; step conclusions were verified through the Actions API and gh run watch.",
+  "limitations": [
+    "windows-latest is not identified here as Windows 10 or Windows 11 and is not a user physical machine.",
+    "A scoped CI pass does not promote platform support, complete independent review, or verify real search/playback.",
+    "Optional SABR, FFmpeg, whisper, bgutil, yt-dlp, Deno, Caddy, WARP, Docker, and WSL2 remain excluded or disabled.",
+    "The exact tested commit and manifest hash are recorded above; later changes require their own execution evidence."
+  ]
+}

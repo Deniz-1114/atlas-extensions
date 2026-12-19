@@ -9,14 +9,15 @@
   "completedAt": null,
   "tester": null,
   "evidence": [],
+  "relatedScopedCiEvidence": "windows-ci-install-run.json",
   "blockers": [
-    "TubeHaus has not been executed on native Windows; GitHub windows-latest helper tests and Linux loopback tests are not TubeHaus native Windows evidence.",
-    "The 14-target/52-replacement source proposal and native router have static and hermetic Linux results but still require independent source, security, and artifact reviews.",
-    "The selected CPython payload lacks payload-derived SHA-256 verification; optional helper and transitive dependency sets are not selected or fully verified.",
-    "Real direct-egress search/playback, routing/authentication, restart, update/rollback, uninstall, and data-preservation behavior remain unverified.",
-    "Upstream SABR/BotGuard broad privileges, browser cleanup, and other optional-helper risks remain excluded and unresolved.",
-    "No clean Windows 10 or Windows 11 machine test has completed."
+    "No clean Windows 10 or Windows 11 machine acceptance has completed; GitHub windows-latest CI is separate scoped evidence, not either exact target.",
+    "Independent source, router, artifact, adaptation, and security reviews remain incomplete with zero recorded trust reviewers.",
+    "Real direct-egress search, metadata, playback/range requests, routing/authentication acceptance, and persistent library behavior have not been accepted on clean Windows 10/11.",
+    "Successful update, failed-update rollback, SSL certificate validation, restart acceptance, and real Starter integration remain not-run; scoped CI did cover install, Job Object smoke, uninstall, and a data-preservation sentinel.",
+    "Upstream SABR/BotGuard broad privileges, browser cleanup, FFmpeg/whisper/bgutil/yt-dlp/Deno/Caddy behavior, and other optional-helper risks remain excluded or unresolved.",
+    "The owner-authorized unverified opt-in does not satisfy clean-machine or two-review requirements and does not promote support status."
   ],
   "procedure": "docs/smoke-tests/windows-clean-machine.md",
-  "note": "This file intentionally records NOT RUN. Linux proposal tests must not be represented as a passed smoke test."
+  "note": "This file intentionally records clean Windows 10/11 acceptance as NOT RUN. Real Windows CI execution is recorded separately and must not be represented as a passed clean-machine smoke test."
 }

@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-19.
 
-## Passing run
+## Historical passing run before the TubeHaus opt-in
 
 [Run 50474842938](https://github.com/Deniz-1114/atlas-extensions/actions/runs/50474842938) completed successfully at `2026-12-19T10:13:12Z` for source commit `ebcb87637fe48c68580ff8b219fec9c2e6d05650` on `arena/119fe4fd-atlas-extensions`.
 
@@ -14,7 +14,7 @@ Last updated: 2026-12-19.
 
 The local Linux suite at the same source commit ran **74 tests, 74 passed, 0 skipped**. Platform-conditional tests can skip on Windows; the Actions result is therefore recorded as a passing test step, not as a claim that all 74 tests executed there.
 
-**Boundary:** `windows-latest` is a GitHub-hosted helper-test runner, not a clean Windows 10 or Windows 11 machine. This run did not install or start TubeHaus, Deno, FFmpeg, yt-dlp.exe, bgutil, Caddy, or whisper.cpp; did not test search, real playback, update/rollback, process-tree cleanup, or uninstall; and did not satisfy the required clean-machine or independent-review gates. TubeHaus remains `blocked` and inert.
+**Boundary at that commit:** `windows-latest` is a GitHub-hosted helper-test runner, not a clean Windows 10 or Windows 11 machine. This historical run did not install or start TubeHaus, Deno, FFmpeg, yt-dlp.exe, bgutil, Caddy, or whisper.cpp; did not test search, real playback, update/rollback, process-tree cleanup, or uninstall; and did not satisfy clean-machine or independent-review gates. TubeHaus remained `blocked` and inert **at that commit**. Later scoped installer/runtime runs are recorded separately below and in `../extensions/tubehaus/evidence/windows-ci-install-run.json`.
 
 ## Failures diagnosed and fixed
 

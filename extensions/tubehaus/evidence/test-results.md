@@ -1,8 +1,8 @@
 # Test evidence
 
-Target: TubeHaus `v2.10.0`, commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`; audit date 2026-12-19. All execution described here was on Linux/Python 3.11 unless explicitly identified as earlier helper CI. None is clean Windows 10/11 acceptance.
+Target: TubeHaus `v2.10.0`, commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`; audit date 2026-12-19. Execution is on Linux/Python 3.11 unless explicitly identified as Windows CI. None is clean Windows 10/11 acceptance. Later current results are summarized in `../../../final-report.md` and `windows-ci-install-run.json`; the detailed runs below retain their original scope.
 
-## Current Atlas repository checks
+## Historical Atlas repository checks before the unverified opt-in
 
 - `PYTHONPATH=tools python scripts/run_tests.py -v`: **92 run, 92 passed, 0 skipped**, final `OK`. This includes 16 native-router protocol tests and the blocked/inert package gates.
 - `python -m compileall -q tools scripts tests extensions/tubehaus/tests extensions/tubehaus/patches/native_router.py`: exit 0.
@@ -22,7 +22,7 @@ Target: TubeHaus `v2.10.0`, commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`; a
 | Router protocol tests | **16 run, 16 passed** | Includes Host, auth, framing, body limits, static containment, Windows names, and raw connection-desynchronization regressions. |
 | Loopback integration | Seven checks passed | Health, pinned index/auth, static asset, HTML routing only, disabled live route, disabled offline route, staged router configuration. |
 
-Machine-readable results, including exact manifest/package digests, are in `adaptation-static-verification.json` and `adaptation-runtime-verification.json`. Temporary adapted sources were removed. Search, real playback, restart, update, uninstall, native Windows, and clean-machine acceptance are explicitly `not-run`/`false` in the runtime result.
+Machine-readable results, including exact manifest/package digests at that run, are in `adaptation-static-verification.json` and `adaptation-runtime-verification.json`. Temporary adapted sources were removed. That historical runtime JSON explicitly recorded search, real playback, restart, update, uninstall, native Windows, and clean-machine acceptance as `not-run`/`false`; later scoped Windows CI is recorded separately and does not rewrite this earlier result.
 
 ## Exact-tag and adapted 447-test suites
 
@@ -36,12 +36,12 @@ The test mocks `_eng_fetch_visitor`, while the server has shared visitor state a
 
 Both adapted and control runs emitted pre-existing `ResourceWarning`s from upstream tests and `server/parts/translate.py:269`. The earlier adapted `captions_ytdlp.py` cache warning was fixed with explicit context managers; the promoted reduced-core run now treats `ResourceWarning` as an error and passes. No warning-free claim is made for the complete upstream suite.
 
-## Not run
+## Current not-run boundaries
 
-- No native Windows TubeHaus execution, clean-machine installation, or Windows 10/11 smoke test.
-- No real search, video metadata/playback/range smoke, restart, update/rollback, uninstall, or real Starter/Job Object integration.
+- No clean Windows 10/11 TubeHaus acceptance. Scoped real `windows-latest` CI did execute the actual installer, server/router startup, health, Job Object smoke stop, uninstall, and data-preservation sentinel; see `windows-ci-install-run.json`.
+- No real search, video metadata/playback/range acceptance, successful update/rollback, SSL certificate validation, or real Starter integration. Scoped CI uninstall/data preservation does not cover those items.
 - No real Deno/SABR/BotGuard, EJS, FFmpeg, whisper.cpp/model, bgutil token-generation, or Caddy integration. `/bin/true` stand-ins in the upstream regression command are not helper evidence.
 - No JavaScript test suite and no independent security review.
-- No local payload verification for CPython, Deno, FFmpeg, yt-dlp.exe, or Caddy; see `artifact-verification.md`.
+- No payload-derived verification for Deno, FFmpeg, yt-dlp.exe, or Caddy. CPython was verified later; see `artifact-verification.md`.
 
-These results leave TubeHaus **blocked and inert**. They do not satisfy the manifest's platform verification or installation-permission requirements.
+The original blocked/inert result above is historical. TubeHaus now has an owner-authorized, exact-acknowledgement unverified opt-in; these results still do not satisfy clean-target platform verification, independent review, or `supported` status.
