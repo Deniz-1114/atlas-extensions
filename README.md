@@ -2,7 +2,7 @@
 
 Machine-readable extension metadata and fail-closed helper tools for the future **Atlas Server Launcher/Starter**. This repository is not the launcher, Atlas Server, or a process-manager UI. Atlas has no general in-process extension-loading API; the contract describes external programs that a future Starter must explicitly install and supervise.
 
-> **Current catalog status:** TubeHaus package `0.2.1` is `installable` **only through the repository owner’s explicit, narrow unverified opt-in**. Windows support is `unverified`, trust review is `proposed`, and clean Windows 10/11 acceptance has **not run**. Real `windows-latest` CI has executed the per-user installer, native Job Object smoke, uninstall, and data-preservation path; see [the exact scoped evidence](extensions/tubehaus/evidence/windows-ci-install-run.json). This is not a supported-release claim.
+> **Current catalog status:** TubeHaus package `0.2.2` is `installable` **only through the repository owner’s explicit, narrow unverified opt-in**. Windows support is `unverified`, trust review is `proposed`, and clean Windows 10/11 acceptance has **not run**. Real `windows-latest` CI has executed the per-user installer, native Job Object smoke, uninstall, and data-preservation path; see [the exact scoped evidence](extensions/tubehaus/evidence/windows-ci-install-run.json). This is not a supported-release claim.
 
 ## Native Windows reduced-core opt-in
 
@@ -17,11 +17,9 @@ git checkout COMMIT_ID  # replace with the exact commit you reviewed
 powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\extensions\tubehaus\install-windows.ps1
 ```
 
-Type exactly this when prompted:
+The installer displays its unverified-software warning but does not ask for a typed acknowledgement.
 
-```text
-INSTALL UNVERIFIED TUBEHAUS ON WINDOWS
-```
+Package `0.2.2` uses port `8086` after the reported `8080` bind failure. Scoped Windows CI passed on `8086`, but that is not a result from your physical machine.
 
 Then open **http://127.0.0.1:8086** while the foreground window remains open. Press **Ctrl+C** to stop the managed Windows Job Object. For one start/health/stop cycle instead of a foreground run:
 
@@ -42,7 +40,7 @@ Rerunning the installer with an existing receipt uses the transactional update p
 ## Deliverables
 
 - `catalog.json` — versioned catalog with exact manifest SHA-256 and truthful support metadata.
-- `schema/` — JSON Schema 2020-12 manifest contract `1.1.0` and separate catalog contract `1.0.0`, plus semantic validation.
+- `schema/` — JSON Schema 2020-12 manifest contract `1.2.0` and separate catalog contract `1.0.0`, plus semantic validation.
 - `extensions/tubehaus/` — reduced-core package, exact-source/dependency/artifact evidence, AGPL notices, hash-gated adaptation, router, and Windows installer.
 - `tools/atlas_ext/` — validation, verified download/extraction, transactional install/update/rollback, atomic configuration, argv plans, health, receipt-bound uninstall, and a narrow native Windows foreground Job Object runner.
 - `scripts/` — catalog synchronization, repository validation, artifact recomputation, and adaptation verification.
@@ -80,7 +78,7 @@ Publisher-reported and unverified artifacts are reported as skipped, not silentl
 
 The normal reviewed path requires `installable` status, exact supported/passed target evidence, reviewed compatibility and package/adaptation files, exact dependency pins, payload-recomputed SHA-256 for every selected artifact, two genuine trust reviewers, and all mandatory lifecycle actions enabled. Blocked manifests are inert and fail before transport.
 
-The separate `unverifiedInstallation` contract is a **narrow owner-authorized exception**, currently applied only to this TubeHaus reduced core. It requires the exact acknowledgement for install/update/start/health operations; it never bypasses artifact hashes, transaction safeguards, loopback restrictions, or blocked/failed-target refusals, and it never promotes support/review status. Receipts derive their mode from the actual target/review state, not merely from phrase presence.
+The separate `unverifiedInstallation` contract is a **narrow owner-authorized exception**, currently applied only to this TubeHaus reduced core. It requires an exact acknowledgement by default; TubeHaus explicitly records the owner's later request to omit that prompt. Neither form bypasses artifact hashes, transaction safeguards, loopback restrictions, or blocked/failed-target refusals, and neither promotes support/review status. Receipts distinguish `unverified-acknowledged` from `unverified-owner-opt-in`.
 
 Program, data, cache, and log roots are explicit, separate per-user directories. Catalog values never become shell command lines. Process plans use argument arrays with `shell=False`; Windows supervision uses a Job Object. Uninstall preserves user data unless the separate exact data-deletion phrase is supplied.
 

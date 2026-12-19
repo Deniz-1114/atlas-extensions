@@ -21,7 +21,7 @@ def platform_key(os_name: str, architecture: str) -> str:
 def requires_unverified_acknowledgement(
     manifest: Mapping[str, Any], platform: Mapping[str, Any]
 ) -> bool:
-    """Return whether the actual target/review state needs explicit opt-in."""
+    """Return whether the actual target/review state uses unverified mode."""
     platform_verified = (
         platform["support"] == "supported"
         and platform["verification"] == "passed"
@@ -32,6 +32,20 @@ def requires_unverified_acknowledgement(
     return not (platform_verified and reviewed)
 
 
+def unverified_acknowledgement_required(
+    manifest: Mapping[str, Any], platform: Mapping[str, Any]
+) -> bool:
+    """Return whether unverified mode also requires its exact typed phrase.
+
+    The policy default remains phrase-required. An explicit false value is an
+    owner-recorded opt-in without typed acknowledgement, not a support claim.
+    """
+    if not requires_unverified_acknowledgement(manifest, platform):
+        return False
+    policy = manifest.get("unverifiedInstallation") or {}
+    return policy.get("acknowledgementRequired", True) is not False
+
+
 def assert_installable(
     manifest: Mapping[str, Any],
     os_name: str,
@@ -39,11 +53,12 @@ def assert_installable(
     *,
     unverified_confirmation: str | None = None,
 ) -> None:
-    """Enforce artifact/lifecycle gates and explicit unverified-install consent.
+    """Enforce artifact/lifecycle gates and the declared unverified-install policy.
 
-    Fully reviewed/supported targets need no acknowledgement. An explicitly
-    declared unverified target can be installed only with its exact phrase; this
-    never promotes its support status or bypasses payload verification.
+    Fully reviewed/supported targets need no acknowledgement. Unverified targets
+    require an enabled owner policy and, by default, its exact phrase. A policy
+    can explicitly record owner opt-in without typed acknowledgement; neither
+    form promotes support status or bypasses payload verification.
     """
     if manifest.get("status") != "installable":
         fail(
@@ -78,17 +93,18 @@ def assert_installable(
                 "Target lacks passed evidence/review and declares no unverified-installation policy",
                 platform=key, support=platform["support"], verification=platform["verification"],
             )
-        expected = str(policy.get("confirmationPhrase", ""))
-        if not unverified_confirmation or not hmac.compare_digest(unverified_confirmation, expected):
-            fail(
-                "UNVERIFIED_INSTALLATION_ACKNOWLEDGEMENT_REQUIRED",
-                "Exact typed acknowledgement is required; support and review remain unverified",
-                platform=key,
-                support=platform["support"],
-                verification=platform["verification"],
-                trustReview=review["status"],
-                requiredPhrase=expected,
-            )
+        if unverified_acknowledgement_required(manifest, platform):
+            expected = str(policy.get("confirmationPhrase", ""))
+            if not unverified_confirmation or not hmac.compare_digest(unverified_confirmation, expected):
+                fail(
+                    "UNVERIFIED_INSTALLATION_ACKNOWLEDGEMENT_REQUIRED",
+                    "Exact typed acknowledgement is required; support and review remain unverified",
+                    platform=key,
+                    support=platform["support"],
+                    verification=platform["verification"],
+                    trustReview=review["status"],
+                    requiredPhrase=expected,
+                )
     compatibility = manifest["compatibility"]
     if (compatibility["atlas"] is not None or compatibility["starter"] is not None) and not compatibility["evidence"]:
         fail("COMPATIBILITY_EVIDENCE_REQUIRED", "Compatibility claims require evidence")

@@ -12,7 +12,7 @@ The **full, unmodified TubeHaus server remains blocked** for the proposed native
 
 A reduced-core package now exists: 14 hash-gated source targets with 52 replacements, plus a separate standard-library loopback router. Static application/compilation, hermetic tests, and scoped real Windows CI server/router/installer smoke pass as separately recorded. Scoped CI also passed a same-manifest update/restart and corrupt-update checksum refusal with prior bytes preserved; separate fault-injection tests cover swap rollback. The repository owner explicitly authorized an unverified per-user opt-in on 2026-12-19; this does **not** establish clean Windows 10/11 support, real search/playback, independent security review, newer-version migration, or real Starter compatibility.
 
-The reduced-core lifecycle actions and both core processes are enabled only behind exact acknowledgement. The install/update transaction selects verified TubeHaus source, verified CPython, the AGPL license, the adaptation, and the router. Optional helper packages are not selected. Platform support remains `unverified`, clean-target verification remains `not-run`, and trust review remains `proposed`.
+The reduced-core lifecycle actions and both core processes are enabled under explicit owner opt-in without typed acknowledgement, as separately requested by the owner. The install/update transaction selects verified TubeHaus source, verified CPython, the AGPL license, the adaptation, and the router. Optional helper packages are not selected. Platform support remains `unverified`, clean-target verification remains `not-run`, and trust review remains `proposed`.
 
 ## Exact-tag findings and proposal disposition
 

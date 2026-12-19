@@ -59,6 +59,7 @@ def unverified_example(payload: bytes = b"test") -> dict[str, Any]:
     }
     manifest["unverifiedInstallation"] = {
         "enabled": True,
+        "acknowledgementRequired": True,
         "confirmationPhrase": "INSTALL SYNTHETIC UNVERIFIED",
         "notes": "Synthetic unit-test fixture only; never a real support or review claim.",
     }

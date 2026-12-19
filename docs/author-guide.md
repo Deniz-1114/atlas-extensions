@@ -25,7 +25,7 @@ Copy the example to `extensions/<id>/<id>.manifest.json`. Set real identity/upst
 
 Add evidence files under the extension's `evidence/` directory. Evidence paths cannot traverse outside the package. Record clean-machine results explicitly as `not-run` until they happen.
 
-Do **not** add `unverifiedInstallation` to bypass this process. That field is reserved for a narrow, explicit repository-owner authorization with exact user acknowledgement; it is not self-service approval. The current TubeHaus-only exception does not authorize other extensions, optional helpers, blocked/failed targets, or artifact-hash bypasses.
+Do **not** add `unverifiedInstallation` to bypass this process. That field is reserved for a narrow, explicit repository-owner authorization; it is not self-service approval. Acknowledgement is required by default. Only an explicit owner-recorded `acknowledgementRequired: false` omits the phrase, as separately requested for TubeHaus. The TubeHaus-only exception does not authorize other extensions, optional helpers, blocked/failed targets, or artifact-hash bypasses.
 
 ## 4. Pin and verify every artifact
 

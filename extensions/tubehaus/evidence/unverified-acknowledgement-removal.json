@@ -1,0 +1,11 @@
+{
+  "format": "atlas-user-policy-request-v1",
+  "reportedAt": "2026-12-19",
+  "source": "User request in conversation",
+  "request": "Remove the typed TubeHaus unverified-installation acknowledgement",
+  "scope": "TubeHaus package and its Windows installer only; the generic phrase-required policy remains available for other manifests",
+  "agentAccessedMachine": false,
+  "supportPromoted": false,
+  "cleanMachineAcceptance": "not-run",
+  "note": "This records the requested policy change, not Windows execution, clean-target acceptance, independent review, or support evidence. Artifact hashes, transaction safeguards, loopback restrictions, and blocked/failed-target refusals remain mandatory."
+}

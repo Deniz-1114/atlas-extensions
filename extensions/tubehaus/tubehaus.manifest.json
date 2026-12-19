@@ -1,9 +1,9 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "id": "tubehaus",
   "name": "TubeHaus Server (native Windows reduced core)",
-  "description": "Installable reduced-core TubeHaus v2.10.0 server for per-user native Windows x64 use. Explicit acknowledgement is required because Windows 10/11 support and independent review remain unverified; optional helpers stay disabled.",
-  "version": "0.2.1",
+  "description": "Installable reduced-core TubeHaus v2.10.0 server for per-user native Windows x64 use. The owner authorized an unverified opt-in without typed acknowledgement; Windows 10/11 support and independent review remain unverified and optional helpers stay disabled.",
+  "version": "0.2.2",
   "license": "AGPL-3.0",
   "upstream": {
     "project": "TubeHaus",
@@ -14,8 +14,8 @@
   "status": "installable",
   "unverifiedInstallation": {
     "enabled": true,
-    "confirmationPhrase": "INSTALL UNVERIFIED TUBEHAUS ON WINDOWS",
-    "notes": "Owner-authorized on 2026-12-19 only for this TubeHaus per-user, loopback-only reduced-core opt-in while support and independent review are incomplete. It does not certify Windows 10/11, real search/playback, optional helpers, other extensions, or Starter compatibility. Payload hashes and blocked/failed-target refusals remain mandatory."
+    "acknowledgementRequired": false,
+    "notes": "The owner explicitly requested removal of the typed TubeHaus acknowledgement on 2026-12-19. This records owner opt-in without a prompt only for this per-user, loopback-only reduced core. Support and independent review remain incomplete; payload hashes, transaction safeguards, and blocked/failed-target refusals remain mandatory. No Windows 10/11, real search/playback, optional-helper, other-extension, or Starter compatibility claim is made."
   },
   "platforms": [
     {
@@ -31,9 +31,10 @@
         "evidence/windows-smoke-not-run.json",
         "evidence/windows-ci-install-run.json",
         "evidence/windows-port-8080-user-report.json",
+        "evidence/unverified-acknowledgement-removal.json",
         "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50482439575"
       ],
-      "notes": "Real windows-latest CI executed the per-user PowerShell install, receipt checks, native Job Object smoke, same-manifest update/restart, corrupt-update checksum refusal with byte preservation, prior-installation restart, uninstall, and data preservation; see evidence/windows-ci-install-run.json for exact scope, port, and tested hashes. The current router port is 8086, selected after a user-reported 8080 bind denial recorded in evidence/windows-port-8080-user-report.json. Separate fault-injection tests cover swap rollback. Clean Windows 10/11 acceptance, real search/playback, newer-version migration, SSL certificate validation, independent review, and real Starter integration have not run. Support remains unverified and installation requires exact acknowledgement."
+      "notes": "Real windows-latest CI executed the per-user PowerShell install, receipt checks, native Job Object smoke, same-manifest update/restart, corrupt-update checksum refusal with byte preservation, prior-installation restart, uninstall, and data preservation; see evidence/windows-ci-install-run.json for exact scope, port, and tested hashes. The current router port is 8086, selected after a user-reported 8080 bind denial recorded in evidence/windows-port-8080-user-report.json. Separate fault-injection tests cover swap rollback. Clean Windows 10/11 acceptance, real search/playback, newer-version migration, SSL certificate validation, independent review, and real Starter integration have not run. Support remains unverified; the owner explicitly removed the typed acknowledgement for this package only."
     }
   ],
   "compatibility": {
@@ -558,7 +559,7 @@
       "protocol": "tcp",
       "required": true,
       "exposure": "loopback",
-      "notes": "Owner selected 8086 on 2026-12-19 after a user-reported WinError 10013 bind denial on 8080. Enabled only for the acknowledged reduced-core opt-in. The native router serves pinned web assets and proxies to 127.0.0.1:3010; Host is restricted to loopback and HTTP Basic mode is refused. See evidence/windows-ci-install-run.json for the exact tested port and result; independent review and clean Windows acceptance remain incomplete. No LAN/public exposure is approved."
+      "notes": "Owner selected 8086 on 2026-12-19 after a user-reported WinError 10013 bind denial on 8080. Enabled only for the owner-authorized reduced-core opt-in. The native router serves pinned web assets and proxies to 127.0.0.1:3010; Host is restricted to loopback and HTTP Basic mode is refused. See evidence/windows-ci-install-run.json for the exact tested port and result; independent review and clean Windows acceptance remain incomplete. No LAN/public exposure is approved."
     }
   ],
   "environment": {
@@ -566,7 +567,7 @@
       {"name": "HT_BIND", "value": "127.0.0.1", "required": true, "secret": false, "description": "Loopback-only API bind address."},
       {"name": "HT_PORT", "value": "3010", "required": true, "secret": false, "description": "API/upstream TCP port."},
       {"name": "HT_STATE", "value": "${data}/state", "required": true, "secret": false, "description": "Persistent library, settings, accounts, and upstream state."},
-      {"name": "HT_PUBLIC_URL", "value": "http://127.0.0.1:8086", "required": true, "secret": false, "description": "Loopback web origin for the acknowledged reduced-core opt-in; no LAN/public origin is claimed."},
+      {"name": "HT_PUBLIC_URL", "value": "http://127.0.0.1:8086", "required": true, "secret": false, "description": "Loopback web origin for the owner-authorized reduced-core opt-in; no LAN/public origin is claimed."},
       {"name": "HT_YT_PROXY", "value": "", "required": true, "secret": false, "description": "Empty selects direct egress; do not set the upstream WARP default."},
       {"name": "HT_WARP", "value": "0", "required": true, "secret": false, "description": "WARP disabled; WARP is not installed by this package."},
       {"name": "HT_WARP_ROTATE", "value": "0", "required": true, "secret": false, "description": "WARP rotation disabled."},
@@ -589,7 +590,7 @@
       {"name": "HT_LIVECC_ALT", "value": "", "required": true, "secret": false, "description": "Empty lists no alternate live-caption executables."},
       {"name": "HT_EJS", "value": "0", "required": true, "secret": false, "description": "Zero disables TV/EJS solving; any future opt-in requires reviewed scoped Deno permissions."},
       {"name": "TUBEHAUS_AUTH", "value": "auto", "required": true, "secret": false, "description": "Shared upstream/router mode; auto, accounts, and none are proposed, while basic is refused by the router."},
-      {"name": "ATLAS_ROUTER_WEB_ROOT", "value": "${program}/tubehaus/web", "required": true, "secret": false, "description": "Absolute pinned web asset root for the native router enabled only by the acknowledged reduced-core opt-in."},
+      {"name": "ATLAS_ROUTER_WEB_ROOT", "value": "${program}/tubehaus/web", "required": true, "secret": false, "description": "Absolute pinned web asset root for the native router enabled only by the owner-authorized reduced-core opt-in."},
       {"name": "ATLAS_ROUTER_UPSTREAM", "value": "http://127.0.0.1:3010", "required": true, "secret": false, "description": "Loopback-only TubeHaus upstream origin."},
       {"name": "ATLAS_ROUTER_BIND", "value": "127.0.0.1", "required": true, "secret": false, "description": "Loopback-only native router bind address; non-loopback values are refused."},
       {"name": "ATLAS_ROUTER_PORT", "value": "8086", "required": true, "secret": false, "description": "Owner-selected loopback web origin port 8086; overrides the router source's standalone 8080 fallback."},
@@ -633,7 +634,7 @@
       "reviewers": [],
       "evidence": ["evidence/windows-source-audit.md", "evidence/dependency-audit.md", "evidence/artifact-verification.md"]
     },
-    "notes": "The repository owner explicitly authorized this TubeHaus-only reduced-core opt-in on 2026-12-19; installation still requires exact unverified acknowledgement because package files, adaptation, router, and trust review remain proposed. Source and CPython payload hashes are verified and mandatory. Per-user loopback only; optional helpers are not selected. No Windows 10/11 support, real search/playback, authorization for other extensions, Docker, WSL2, WARP, desktop-app substitute, or arbitrary shell command is claimed."
+    "notes": "The repository owner explicitly authorized this TubeHaus-only reduced-core opt-in on 2026-12-19 and separately requested removal of its typed acknowledgement. Package files, adaptation, router, and trust review remain proposed; no support status is promoted. Source and CPython payload hashes are verified and mandatory. Per-user loopback only; optional helpers are not selected. No Windows 10/11 support, real search/playback, authorization for other extensions, Docker, WSL2, WARP, desktop-app substitute, or arbitrary shell command is claimed."
   },
   "integration": {
     "links": [

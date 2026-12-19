@@ -129,7 +129,6 @@ jobs:
     runs-on: windows-latest
     env:
       PYTHONPATH: tools
-      ATLAS_UNVERIFIED_PHRASE: INSTALL UNVERIFIED TUBEHAUS ON WINDOWS
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -165,7 +164,7 @@ jobs:
         shell: pwsh
         run: |
           $installer = Join-Path "${{ github.workspace }}" "extensions/tubehaus/install-windows.ps1"
-          & pwsh -NoProfile -ExecutionPolicy RemoteSigned -File $installer -RepoRoot "${{ github.workspace }}" -InstallRoot $env:ATLAS_INSTALL_ROOT -Confirmation $env:ATLAS_UNVERIFIED_PHRASE -SmokeOnce
+          & pwsh -NoProfile -ExecutionPolicy RemoteSigned -File $installer -RepoRoot "${{ github.workspace }}" -InstallRoot $env:ATLAS_INSTALL_ROOT -SmokeOnce
           if ($LASTEXITCODE -ne 0) { throw "TubeHaus installer failed with exit code $LASTEXITCODE" }
 
       - name: Check the installation receipt and installed runtime
@@ -173,7 +172,7 @@ jobs:
         run: >-
           python -c "import json,os,pathlib; root=pathlib.Path(os.environ['ATLAS_INSTALL_ROOT']);
           receipt=json.loads((root/'program/atlas-extension-receipt.json').read_text());
-          assert receipt['installationMode']=='unverified-acknowledged';
+          assert receipt['installationMode']=='unverified-owner-opt-in';
           assert receipt['platformSupport']=='unverified';
           assert receipt['platformVerification']=='not-run';
           assert receipt['trustReviewStatus']=='proposed';
@@ -188,7 +187,7 @@ jobs:
         shell: pwsh
         run: |
           $installer = Join-Path "${{ github.workspace }}" "extensions/tubehaus/install-windows.ps1"
-          & pwsh -NoProfile -ExecutionPolicy RemoteSigned -File $installer -RepoRoot "${{ github.workspace }}" -InstallRoot $env:ATLAS_INSTALL_ROOT -Confirmation $env:ATLAS_UNVERIFIED_PHRASE -SmokeOnce
+          & pwsh -NoProfile -ExecutionPolicy RemoteSigned -File $installer -RepoRoot "${{ github.workspace }}" -InstallRoot $env:ATLAS_INSTALL_ROOT -SmokeOnce
           if ($LASTEXITCODE -ne 0) { throw "TubeHaus update failed with exit code $LASTEXITCODE" }
 
       - name: Check update receipt and preserved data
@@ -197,7 +196,7 @@ jobs:
           python -c "import json,os,pathlib; root=pathlib.Path(os.environ['ATLAS_INSTALL_ROOT']);
           receipt=json.loads((root/'program/atlas-extension-receipt.json').read_text());
           assert receipt['operation']=='update';
-          assert receipt['installationMode']=='unverified-acknowledged';
+          assert receipt['installationMode']=='unverified-owner-opt-in';
           assert (root/'data/user-sentinel.txt').read_text()=='preserve';
           assert (root/'data/config/environment.json').is_file();
           print('same-manifest update passed; data sentinel preserved')"
@@ -256,7 +255,6 @@ jobs:
               "--cache", str(root / "cache"),
               "--logs", str(root / "logs"),
               "--os", "windows", "--arch", "x64",
-              "--accept-unverified", os.environ["ATLAS_UNVERIFIED_PHRASE"],
               "--update",
           ]
           completed = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -285,7 +283,6 @@ jobs:
           --cache "$env:ATLAS_INSTALL_ROOT/cache"
           --logs "$env:ATLAS_INSTALL_ROOT/logs"
           --os windows --arch x64 --smoke-once
-          --accept-unverified "$env:ATLAS_UNVERIFIED_PHRASE"
 
       - name: Uninstall and verify persistent data survives
         shell: pwsh
