@@ -1,0 +1,41 @@
+{
+  "format": "atlas-source-adaptation-v1",
+  "id": "native-windows-runtime-v2-10-0",
+  "upstreamCommit": "010a16779ef8a928e3b957e5b1d2cf02e5d258ba",
+  "license": "AGPL-3.0",
+  "status": "proposed-not-reviewed-not-tested-on-windows",
+  "notice": "Proposed derivative of TubeHaus v2.10.0 by the TubeHaus contributors. Upstream source and license: https://github.com/biolend83/tubehaus/tree/010a16779ef8a928e3b957e5b1d2cf02e5d258ba. This file does not relicense upstream code.",
+  "tracking": "Rebase manually for every upstream commit; never carry these hashes forward automatically. Submit the changes upstream and retire this adaptation when the pinned upstream contains a reviewed equivalent.",
+  "targets": [
+    {
+      "path": "tubehaus/server/parts/offline_save.py",
+      "upstreamPath": "server/parts/offline_save.py",
+      "expectedSha256": "86da8d681f9482ee4eff326c3d6d93219e379e40d50af9e9242ac5a4a6d9cf18",
+      "adaptedSha256": "1ae6e6735afd07ed4be1ddd5f379024c4275aa3af35627834def8d3e15154b87",
+      "reason": "Replace POSIX rm failure cleanup with Python shutil on native Windows. This affects the exception cleanup path only.",
+      "replacements": [
+        {
+          "old": "        subprocess.run([\"rm\", \"-rf\", d])",
+          "new": "        import shutil\n        shutil.rmtree(d, ignore_errors=True)"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/live_captions.py",
+      "upstreamPath": "server/parts/live_captions.py",
+      "expectedSha256": "7c6dee3a55da5d37a7c5e15e22e8e37103bb53cdc5bc4004c64aae18a0f6d369",
+      "adaptedSha256": "3f37c5ccb26c9f052a3078ac20812bb84611258c2d7f7e10941aad849e89b911",
+      "reason": "Place caption temporary files under HT_STATE and replace POSIX nice with Windows below-normal priority. Runtime behavior is unverified.",
+      "replacements": [
+        {
+          "old": "        d = f\"/var/tmp/tubehaus-cc-{self.vid}-{self.engine}\"",
+          "new": "        d = os.path.join(STATE, \"live-captions\", f\"{self.vid}-{self.engine}\")"
+        },
+        {
+          "old": "        r = subprocess.run([\"nice\", \"-n\", \"10\", self.bin, \"-m\", WHISPER_MODEL, \"-f\", wav, \"-l\", WHISPER_LANG,\n                            \"-t\", \"1\", \"-ac\", \"768\", \"-np\", \"-sns\"], capture_output=True, timeout=60)",
+          "new": "        r = subprocess.run([self.bin, \"-m\", WHISPER_MODEL, \"-f\", wav, \"-l\", WHISPER_LANG,\n                            \"-t\", \"1\", \"-ac\", \"768\", \"-np\", \"-sns\"], capture_output=True, timeout=60,\n                            creationflags=getattr(subprocess, \"CREATE_BELOW_NORMAL_PRIORITY_CLASS\", 0))"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "extensionId": "tubehaus",
+  "platform": "windows-x64",
+  "windowsVersions": ["10", "11"],
+  "status": "not-run",
+  "passed": false,
+  "cleanMachine": false,
+  "startedAt": null,
+  "completedAt": null,
+  "tester": null,
+  "evidence": [],
+  "blockers": [
+    "Native Windows has not been executed.",
+    "Full-package source blockers are documented in extensions/tubehaus/evidence/windows-source-audit.md.",
+    "Several runtime payloads lack payload-derived SHA-256 verification.",
+    "The proposed adaptation and direct no-WARP configuration are untested."
+  ],
+  "procedure": "docs/smoke-tests/windows-clean-machine.md",
+  "note": "This file intentionally records NOT RUN. It must not be represented as a passed smoke test."
+}
