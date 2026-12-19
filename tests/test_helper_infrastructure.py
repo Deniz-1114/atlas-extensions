@@ -531,6 +531,9 @@ class AdaptationTests(unittest.TestCase):
             package = repo / "extensions/tubehaus"
             patches = package / "patches"
             patches.mkdir(parents=True)
+            repo = repo.resolve()
+            package = repo / "extensions/tubehaus"
+            patches = package / "patches"
             program = root / "program"
             target = program / "tubehaus/server/parts/base.py"
             target.parent.mkdir(parents=True)
@@ -589,6 +592,8 @@ class WheelTests(unittest.TestCase):
             repo = root / "repo"
             adaptation_path = repo / "extensions/tubehaus/patches/bgutil.json"
             adaptation_path.parent.mkdir(parents=True)
+            repo = repo.resolve()
+            adaptation_path = repo / "extensions/tubehaus/patches/bgutil.json"
             staging = root / "staging"
             plugin_relative = "plugin/yt_dlp_plugins/extractor/getpot_bgutil_http.py"
             plugin_path = staging / "bgutil-src" / plugin_relative

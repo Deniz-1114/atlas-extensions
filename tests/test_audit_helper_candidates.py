@@ -119,7 +119,7 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(before, self.manifest.read_bytes())
         command = run.call_args.args[0]
         self.assertIn("--extract", command)
-        self.assertEqual(command[command.index("--cache") + 1], str(self.cache))
+        self.assertEqual(command[command.index("--cache") + 1], str(self.cache.resolve()))
 
     def test_probe_failure_is_not_a_pass(self):
         with mock.patch.object(audit.subprocess, "run", return_value=mock.Mock(
@@ -174,7 +174,7 @@ class AuditTests(unittest.TestCase):
 
         def run(command, **kwargs):
             if command[0] == "gh":
-                self.assertEqual(command[:4], ["gh", "api", "--hostname", "api.github.com"])
+                self.assertEqual(command[:4], ["gh", "api", "--hostname", "github.com"])
                 return mock.Mock(returncode=0, stdout=json.dumps({"assets": [{
                     "name": "deno-x86_64-pc-windows-msvc.zip",
                     "digest": f"sha256:{document['expectedSha256']}",

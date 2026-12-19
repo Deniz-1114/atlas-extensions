@@ -58,6 +58,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PYTHONPATH: tools
+
 concurrency:
   group: tubehaus-helper-infrastructure-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false

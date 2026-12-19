@@ -148,7 +148,7 @@ def _confirm_publisher_reference(candidate: dict[str, Any], artifact: dict[str, 
         raise CandidateError("REFERENCE_ARTIFACT_MISMATCH", "Publisher reference and artifact do not identify the same release asset")
     try:
         completed = subprocess.run(
-            ["gh", "api", "--hostname", "api.github.com", reference_url.path.lstrip("/")],
+            ["gh", "api", "--hostname", "github.com", reference_url.path.lstrip("/")],
             capture_output=True,
             text=True,
             encoding="utf-8",
