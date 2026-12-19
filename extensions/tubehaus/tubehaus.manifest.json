@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.0.0",
   "id": "tubehaus",
-  "name": "TubeHaus Server (native Windows reduced core)",
-  "description": "Installable reduced-core TubeHaus v2.10.0 server for per-user native Windows x64 use. Explicit acknowledgement is required because Windows 10/11 support and independent review remain unverified; optional helpers stay disabled.",
-  "version": "0.2.0",
+  "name": "TubeHaus Server (native Windows audit)",
+  "description": "Blocked declarative audit package for the TubeHaus v2.10.0 server on native Windows 10/11 x64. It is not installable and must not be replaced with Docker, WSL2, or WARP.",
+  "version": "0.1.0",
   "license": "AGPL-3.0",
   "upstream": {
     "project": "TubeHaus",
@@ -11,27 +11,21 @@
     "version": "2.10.0",
     "commit": "010a16779ef8a928e3b957e5b1d2cf02e5d258ba"
   },
-  "status": "installable",
-  "unverifiedInstallation": {
-    "enabled": true,
-    "confirmationPhrase": "INSTALL UNVERIFIED TUBEHAUS ON WINDOWS",
-    "notes": "Permits a per-user, loopback-only reduced-core installation while support and independent review are incomplete. It does not certify Windows 10/11, real search/playback, optional helpers, or Starter compatibility. Payload hashes remain mandatory."
-  },
+  "status": "blocked",
   "platforms": [
     {
       "os": "windows",
       "architecture": "x64",
       "versions": ["10", "11"],
-      "support": "unverified",
-      "verification": "not-run",
+      "support": "blocked",
+      "verification": "blocked",
       "evidence": [
         "evidence/windows-source-audit.md",
         "evidence/test-results.md",
         "evidence/artifact-verification.md",
-        "evidence/windows-smoke-not-run.json",
-        "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50482439575"
+        "evidence/windows-smoke-not-run.json"
       ],
-      "notes": "The pinned embedded python.exe started TubeHaus and the router on windows-latest; health, web assets, disabled-helper routes, and restart passed in run 50482439575. Clean Windows 10/11 installation, real search/playback, independent review, and Starter Job Object acceptance have not run. Installation requires exact unverified acknowledgement."
+      "notes": "Blocked reduced-core proposal only. Hash-gated source adaptations and a native loopback router are integrated but all actions/processes remain disabled. Required CPython bytes are unverified; optional helpers are not selected. No native Windows execution or clean Windows 10/11 installation/search/playback/restart/update/uninstall test has passed."
     }
   ],
   "compatibility": {
@@ -381,7 +375,7 @@
   "actions": {
     "install": {
       "type": "artifact-transaction",
-      "enabled": true,
+      "enabled": false,
       "artifactIds": ["tubehaus-source-v2-10-0", "python-windows-x64"],
       "packageFileIds": ["tubehaus-agpl-license", "native-windows-adaptation", "native-loopback-router"],
       "adaptationIds": ["native-windows-runtime-v2-10-0"],
@@ -389,7 +383,7 @@
     },
     "configure": {
       "type": "environment-config",
-      "enabled": true,
+      "enabled": false,
       "path": "${data}/config/environment.json",
       "values": {
         "HT_BIND": "127.0.0.1",
@@ -428,12 +422,12 @@
     },
     "start": {
       "type": "process-group-start",
-      "enabled": true,
+      "enabled": false,
       "group": "tubehaus",
       "processes": [
         {
           "id": "tubehaus-server",
-          "enabled": true,
+          "enabled": false,
           "executable": "${program}/python/python.exe",
           "args": ["${program}/tubehaus/server/tubehaus_server.py"],
           "cwd": "${program}/tubehaus",
@@ -470,7 +464,7 @@
         },
         {
           "id": "native-router",
-          "enabled": true,
+          "enabled": false,
           "executable": "${program}/python/python.exe",
           "args": ["${program}/tubehaus/atlas/native_router.py"],
           "cwd": "${program}/tubehaus",
@@ -489,14 +483,14 @@
     },
     "stop": {
       "type": "process-group-stop",
-      "enabled": true,
+      "enabled": false,
       "group": "tubehaus",
       "graceSeconds": 20,
       "method": "starter-job-object"
     },
     "healthCheck": {
       "type": "http-json",
-      "enabled": true,
+      "enabled": false,
       "url": "http://127.0.0.1:8080/api/p/health",
       "timeoutMs": 5000,
       "maxResponseBytes": 65536,
@@ -504,7 +498,7 @@
     },
     "update": {
       "type": "artifact-transaction",
-      "enabled": true,
+      "enabled": false,
       "artifactIds": ["tubehaus-source-v2-10-0", "python-windows-x64"],
       "packageFileIds": ["tubehaus-agpl-license", "native-windows-adaptation", "native-loopback-router"],
       "adaptationIds": ["native-windows-runtime-v2-10-0"],
@@ -512,7 +506,7 @@
     },
     "uninstall": {
       "type": "remove-program",
-      "enabled": true,
+      "enabled": false,
       "preserveData": true,
       "dataRemoval": {
         "requiresExplicitConfirmation": true,
@@ -631,7 +625,7 @@
       "reviewers": [],
       "evidence": ["evidence/windows-source-audit.md", "evidence/dependency-audit.md", "evidence/artifact-verification.md"]
     },
-    "notes": "Reduced-core installation is available only with exact unverified acknowledgement because package files, adaptation, router, and trust review remain proposed. Source and CPython payload hashes are verified and mandatory. Per-user loopback only; optional helpers are not selected. No Windows 10/11 support, real search/playback, Docker, WSL2, WARP, desktop-app substitute, or arbitrary shell command is claimed."
+    "notes": "No installation trust is approved. The reduced-core transaction selects only TubeHaus source and the still-unverified CPython candidate; optional helper runtimes/artifacts are not selected or started. Upstream helper source inside the pinned archive remains disabled and review-gated. Router/reduced-core local tests are not independent review or clean Windows evidence. Per-user loopback installation remains the goal; local-machine adversaries and any future LAN/public exposure require separate review. No Docker, WSL2, WARP, credential, or arbitrary catalog shell command is permitted."
   },
   "integration": {
     "links": [

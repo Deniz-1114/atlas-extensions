@@ -12,7 +12,7 @@ from atlas_ext.errors import AtlasExtensionError
 from atlas_ext.install import apply_source_adaptation, install_manifest
 from atlas_ext.paths import validate_roots
 from atlas_ext.validation import load_schemas
-from tests.support import COMMIT, REPO_ROOT, installable_example, load_example, make_roots, unverified_example, zip_bytes
+from tests.support import COMMIT, REPO_ROOT, installable_example, load_example, make_roots, zip_bytes
 
 
 class InstallTests(unittest.TestCase):
@@ -36,27 +36,6 @@ class InstallTests(unittest.TestCase):
             self.assertEqual(caught.exception.code, "EXTENSION_NOT_INSTALLABLE")
             self.assertFalse(called)
             self.assertFalse(any(path.exists() for path in roots.values()))
-
-    def test_unverified_install_receipt_records_acknowledged_mode(self) -> None:
-        payload = zip_bytes({"demo.exe": b"exe"})
-        manifest = unverified_example(payload)
-        with tempfile.TemporaryDirectory() as temporary:
-            base = Path(temporary)
-            roots = validate_roots(make_roots(base))
-            path = base / "manifest.json"
-            path.write_text(json.dumps(manifest), encoding="utf-8")
-            receipt = install_manifest(
-                manifest, manifest_path=path, schema=self.schema, roots=roots,
-                os_name="windows", architecture="x64",
-                transport=lambda artifact, destination: destination.write_bytes(payload),
-                unverified_confirmation="INSTALL SYNTHETIC UNVERIFIED",
-            )
-            self.assertEqual(receipt["installationMode"], "unverified-acknowledged")
-            self.assertEqual(receipt["platformSupport"], "unverified")
-            self.assertEqual(receipt["platformVerification"], "not-run")
-            self.assertEqual(receipt["trustReviewStatus"], "proposed")
-            saved = json.loads((roots["program"] / "atlas-extension-receipt.json").read_text(encoding="utf-8"))
-            self.assertEqual(saved["installationMode"], "unverified-acknowledged")
 
     def test_install_and_update_are_transactional_and_preserve_data(self) -> None:
         first = zip_bytes({"demo.exe": b"first"})

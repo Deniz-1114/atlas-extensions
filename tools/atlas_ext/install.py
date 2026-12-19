@@ -107,7 +107,6 @@ def install_manifest(
     architecture: str,
     updating: bool = False,
     transport: Transport | None = None,
-    unverified_confirmation: str | None = None,
 ) -> dict[str, Any]:
     """Install/update with staging, verification, atomic swap, and rollback."""
     manifest_path = Path(manifest_path)
@@ -115,7 +114,7 @@ def install_manifest(
     if issues:
         fail("VALIDATION_FAILED", "Manifest validation failed; nothing was installed", issues=issues)
     roots = validate_roots(roots)
-    assert_installable(manifest, os_name, architecture, unverified_confirmation=unverified_confirmation)
+    assert_installable(manifest, os_name, architecture)
     target = platform_key(os_name, architecture)
     action_name = "update" if updating else "install"
     transaction = manifest["actions"][action_name]
@@ -199,10 +198,6 @@ def install_manifest(
             "installedAt": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"),
             "manifestSha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
             "platform": target,
-            "installationMode": "unverified-acknowledged" if unverified_confirmation else "verified",
-            "platformSupport": next(item["support"] for item in manifest["platforms"] if platform_key(item["os"], item["architecture"]) == target),
-            "platformVerification": next(item["verification"] for item in manifest["platforms"] if platform_key(item["os"], item["architecture"]) == target),
-            "trustReviewStatus": manifest["security"]["trustReview"]["status"],
             "operation": action_name,
             "artifacts": verified,
             "adaptations": adaptation_results,

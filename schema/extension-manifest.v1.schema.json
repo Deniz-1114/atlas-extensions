@@ -30,7 +30,6 @@
       }
     },
     "status": { "enum": ["installable", "unverified", "blocked", "deprecated"] },
-    "unverifiedInstallation": { "$ref": "#/$defs/unverifiedInstallation" },
     "platforms": {
       "type": "array", "minItems": 1, "uniqueItems": true,
       "items": { "$ref": "#/$defs/platform" }
@@ -145,16 +144,6 @@
     }
   },
   "$defs": {
-    "unverifiedInstallation": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["enabled", "confirmationPhrase", "notes"],
-      "properties": {
-        "enabled": { "const": true },
-        "confirmationPhrase": { "type": "string", "minLength": 16, "maxLength": 128 },
-        "notes": { "type": "string", "minLength": 20, "maxLength": 1000 }
-      }
-    },
     "platform": {
       "type": "object",
       "additionalProperties": false,
