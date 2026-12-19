@@ -124,7 +124,7 @@ jobs:
       # certify clean Windows 10/11. The next job exercises the real CLI path.
 
   install-and-run-tubehaus-windows:
-    name: Install and run TubeHaus through the Windows CLI
+    name: Install and run TubeHaus through the Windows installer
     needs: validate-and-test
     runs-on: windows-latest
     env:
@@ -161,17 +161,12 @@ jobs:
           New-Item -ItemType Directory -Force -Path "$env:ATLAS_INSTALL_ROOT/data" | Out-Null
           Set-Content -Path "$env:ATLAS_INSTALL_ROOT/data/user-sentinel.txt" -Value "preserve" -NoNewLine
 
-      - name: Install the real manifest with explicit unverified acknowledgement
+      - name: Run the real per-user installer and Job Object smoke
         shell: pwsh
-        run: >-
-          atlas-extension --repo-root "${{ github.workspace }}" install
-          --manifest "${{ github.workspace }}/extensions/tubehaus/tubehaus.manifest.json"
-          --program "$env:ATLAS_INSTALL_ROOT/program"
-          --data "$env:ATLAS_INSTALL_ROOT/data"
-          --cache "$env:ATLAS_INSTALL_ROOT/cache"
-          --logs "$env:ATLAS_INSTALL_ROOT/logs"
-          --os windows --arch x64
-          --accept-unverified "$env:ATLAS_UNVERIFIED_PHRASE"
+        run: |
+          $installer = Join-Path "${{ github.workspace }}" "extensions/tubehaus/install-windows.ps1"
+          & pwsh -NoProfile -ExecutionPolicy RemoteSigned -File $installer -RepoRoot "${{ github.workspace }}" -InstallRoot $env:ATLAS_INSTALL_ROOT -Confirmation $env:ATLAS_UNVERIFIED_PHRASE -SmokeOnce
+          if ($LASTEXITCODE -ne 0) { throw "TubeHaus installer failed with exit code $LASTEXITCODE" }
 
       - name: Check the installation receipt and installed runtime
         shell: pwsh
@@ -185,18 +180,6 @@ jobs:
           assert (root/'program/python/python.exe').is_file();
           assert (root/'data/config/environment.json').is_file();
           print(json.dumps(receipt))"
-
-      - name: Run the installed process group in a Windows Job Object
-        shell: pwsh
-        run: >-
-          atlas-extension --repo-root "${{ github.workspace }}" run
-          --manifest "${{ github.workspace }}/extensions/tubehaus/tubehaus.manifest.json"
-          --program "$env:ATLAS_INSTALL_ROOT/program"
-          --data "$env:ATLAS_INSTALL_ROOT/data"
-          --cache "$env:ATLAS_INSTALL_ROOT/cache"
-          --logs "$env:ATLAS_INSTALL_ROOT/logs"
-          --os windows --arch x64 --smoke-once
-          --accept-unverified "$env:ATLAS_UNVERIFIED_PHRASE"
 
       - name: Uninstall and verify persistent data survives
         shell: pwsh

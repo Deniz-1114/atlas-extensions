@@ -282,9 +282,17 @@ def run_process_group(
         if smoke_once:
             stopped = runner.stop()
             return {"ok": stopped["ok"], "mode": "smoke-once", "ready": ready, "stop": stopped}
-        while runner.running:
+        while True:
+            for name, process in runner.processes.items():
+                if process.poll() is not None:
+                    fail(
+                        "PROCESS_EXITED",
+                        "A managed process exited; the remaining group was stopped",
+                        process=name,
+                        returnCode=process.returncode,
+                        logs=runner._log_tail(),
+                    )
             time.sleep(0.5)
-        fail("PROCESS_EXITED", "A managed process exited; the remaining group was stopped", logs=runner._log_tail())
     except KeyboardInterrupt:
         stopped = runner.stop()
         return {"ok": stopped["ok"], "mode": "interactive-stopped", "ready": ready, "stop": stopped}

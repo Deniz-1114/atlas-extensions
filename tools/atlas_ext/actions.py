@@ -18,6 +18,20 @@ def platform_key(os_name: str, architecture: str) -> str:
     return f"{os_name}-{architecture}"
 
 
+def requires_unverified_acknowledgement(
+    manifest: Mapping[str, Any], platform: Mapping[str, Any]
+) -> bool:
+    """Return whether the actual target/review state needs explicit opt-in."""
+    platform_verified = (
+        platform["support"] == "supported"
+        and platform["verification"] == "passed"
+        and bool(platform["evidence"])
+    )
+    review = manifest["security"]["trustReview"]
+    reviewed = review["status"] == "reviewed" and len(review["reviewers"]) >= 2
+    return not (platform_verified and reviewed)
+
+
 def assert_installable(
     manifest: Mapping[str, Any],
     os_name: str,
@@ -48,14 +62,8 @@ def assert_installable(
     security = manifest["security"]
     if security["shellCommandsAllowed"]:
         fail("REVIEW_REQUIRED", "Catalog-supplied shell commands are forbidden")
-    platform_verified = (
-        platform["support"] == "supported"
-        and platform["verification"] == "passed"
-        and bool(platform["evidence"])
-    )
     review = security["trustReview"]
-    reviewed = review["status"] == "reviewed" and len(review["reviewers"]) >= 2
-    unverified_mode = not (platform_verified and reviewed)
+    unverified_mode = requires_unverified_acknowledgement(manifest, platform)
     if unverified_mode:
         if platform["support"] == "blocked" or platform["verification"] in {"blocked", "failed"}:
             fail(

@@ -7,7 +7,7 @@ import unittest
 from unittest import mock
 
 from atlas_ext.errors import AtlasExtensionError
-from atlas_ext.runner import ProcessGroupRunner
+from atlas_ext.runner import ProcessGroupRunner, run_process_group
 from tests.support import load_example, make_roots
 
 
@@ -71,6 +71,32 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(result["processes"]["demo-server"]["running"])
         second = runner.stop()
         self.assertTrue(second["alreadyStopped"])
+
+    def test_any_child_exit_stops_the_remaining_group(self) -> None:
+        runner = mock.Mock()
+        process = FakeProcess()
+        runner.processes = {"demo-server": process}
+        runner.wait_healthy.return_value = {"health": "ok"}
+        runner.stop.return_value = {"ok": True}
+        runner._log_tail.return_value = "synthetic log"
+
+        def exit_child(_seconds: float) -> None:
+            process.returncode = 7
+
+        with tempfile.TemporaryDirectory() as temporary:
+            with mock.patch("atlas_ext.runner.ProcessGroupRunner", return_value=runner), mock.patch(
+                "atlas_ext.runner.time.sleep", side_effect=exit_child
+            ):
+                with self.assertRaises(AtlasExtensionError) as caught:
+                    run_process_group(
+                        load_example(), make_roots(Path(temporary)),
+                        os_name="windows", architecture="x64",
+                    )
+        self.assertEqual(caught.exception.code, "PROCESS_EXITED")
+        self.assertEqual(caught.exception.details["process"], "demo-server")
+        self.assertEqual(caught.exception.details["returnCode"], 7)
+        runner.stop.assert_called_once_with()
+        runner.close.assert_called_once_with()
 
     @unittest.skipIf(os.name == "nt", "non-Windows refusal is tested on POSIX hosts")
     def test_non_windows_host_refuses_real_manifest_run(self) -> None:

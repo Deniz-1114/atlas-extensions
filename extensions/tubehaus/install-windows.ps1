@@ -16,6 +16,7 @@
 param(
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path,
     [string]$InstallRoot = (Join-Path $env:LOCALAPPDATA "Atlas\TubeHaus"),
+    [string]$Confirmation,
     [switch]$SmokeOnce
 )
 
@@ -35,7 +36,11 @@ if ($LASTEXITCODE -ne 0) {
 Write-Warning "UNVERIFIED SOFTWARE: independent review and clean Windows 10/11 acceptance are incomplete."
 Write-Warning "Only the reduced core will be installed. Optional SABR/yt-dlp/FFmpeg/bgutil/whisper helpers remain disabled."
 Write-Host "Program, data, cache, and logs will be separated under: $InstallRoot"
-$confirmation = Read-Host "Type exactly '$phrase' to install and run"
+$confirmation = if ($PSBoundParameters.ContainsKey("Confirmation")) {
+    $Confirmation # Non-interactive CI/invocation; the exact phrase is still mandatory.
+} else {
+    Read-Host "Type exactly '$phrase' to install and run"
+}
 if ($confirmation -cne $phrase) {
     throw "Acknowledgement did not match. Nothing was installed."
 }
@@ -79,7 +84,19 @@ $receipt = Join-Path $roots["program"] "atlas-extension-receipt.json"
 if (Test-Path $receipt) {
     $installArguments += "--update"
 }
-Invoke-Atlas $installArguments
+Invoke-Atlas -Arguments $installArguments
+
+$receiptData = Get-Content -Raw -Path $receipt | ConvertFrom-Json
+if ($receiptData.installationMode -ne "unverified-acknowledged" -or
+    $receiptData.platformSupport -ne "unverified" -or
+    $receiptData.platformVerification -ne "not-run" -or
+    $receiptData.trustReviewStatus -ne "proposed") {
+    throw "The installation receipt does not match the authorized unverified TubeHaus scope."
+}
+$installedPython = Join-Path $roots["program"] "python\python.exe"
+if (-not (Test-Path -PathType Leaf $installedPython)) {
+    throw "The pinned Windows Python runtime is missing after installation."
+}
 
 $runArguments = @("--repo-root", $RepoRoot, "run") + $common + @(
     "--os", "windows", "--arch", "x64", "--accept-unverified", $confirmation
@@ -89,4 +106,4 @@ if ($SmokeOnce) {
 }
 Write-Host "TubeHaus will use http://127.0.0.1:8080 (loopback only)."
 Write-Host "Keep this window open. Press Ctrl+C to stop the complete Windows Job Object."
-Invoke-Atlas $runArguments
+Invoke-Atlas -Arguments $runArguments

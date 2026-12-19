@@ -58,6 +58,25 @@ class InstallTests(unittest.TestCase):
             saved = json.loads((roots["program"] / "atlas-extension-receipt.json").read_text(encoding="utf-8"))
             self.assertEqual(saved["installationMode"], "unverified-acknowledged")
 
+    def test_verified_receipt_mode_ignores_unnecessary_acknowledgement(self) -> None:
+        payload = zip_bytes({"demo.exe": b"exe"})
+        manifest = installable_example(payload)
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            roots = validate_roots(make_roots(base))
+            path = base / "manifest.json"
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+            receipt = install_manifest(
+                manifest, manifest_path=path, schema=self.schema, roots=roots,
+                os_name="windows", architecture="x64",
+                transport=lambda artifact, destination: destination.write_bytes(payload),
+                unverified_confirmation="not required for this reviewed target",
+            )
+            self.assertEqual(receipt["installationMode"], "verified")
+            self.assertEqual(receipt["platformSupport"], "supported")
+            self.assertEqual(receipt["platformVerification"], "passed")
+            self.assertEqual(receipt["trustReviewStatus"], "reviewed")
+
     def test_install_and_update_are_transactional_and_preserve_data(self) -> None:
         first = zip_bytes({"demo.exe": b"first"})
         second = zip_bytes({"demo.exe": b"second"})
