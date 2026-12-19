@@ -10,7 +10,7 @@ from pathlib import Path
 
 from atlas_ext.errors import AtlasExtensionError
 from atlas_ext.validation import load_json, load_schemas, validate_catalog, validate_manifest
-from tests.support import EXAMPLE_PATH, REPO_ROOT, installable_example, load_example
+from tests.support import EXAMPLE_PATH, REPO_ROOT, installable_example, load_example, unverified_example
 
 
 class ValidationTests(unittest.TestCase):
@@ -24,6 +24,21 @@ class ValidationTests(unittest.TestCase):
     def test_example_and_synthetic_installable_fixture(self) -> None:
         self.assertEqual(self.validate(load_example()), [])
         self.assertEqual(self.validate(installable_example(b"payload")), [])
+
+    def test_unverified_policy_enforces_its_acknowledgement_choice(self) -> None:
+        manifest = unverified_example()
+        policy = manifest["unverifiedInstallation"]
+        self.assertEqual(self.validate(manifest), [])
+        policy["acknowledgementRequired"] = False
+        policy.pop("confirmationPhrase")
+        self.assertEqual(self.validate(manifest), [])
+        policy["confirmationPhrase"] = "INSTALL SYNTHETIC UNVERIFIED"
+        self.assertTrue(any("must omit confirmationPhrase" in issue for issue in self.validate(manifest)))
+        policy["acknowledgementRequired"] = True
+        policy.pop("confirmationPhrase")
+        self.assertTrue(any("requires confirmationPhrase" in issue for issue in self.validate(manifest)))
+        del policy["acknowledgementRequired"]
+        self.assertTrue(any("requires confirmationPhrase" in issue for issue in self.validate(manifest)))
 
     def test_schema_rejects_unknown_property(self) -> None:
         manifest = load_example()

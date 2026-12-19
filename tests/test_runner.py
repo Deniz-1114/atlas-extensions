@@ -112,7 +112,6 @@ class RunnerTests(unittest.TestCase):
                 "--repo-root", str(REPO_ROOT), "run", "--manifest",
                 str(REPO_ROOT / "extensions" / "tubehaus" / "tubehaus.manifest.json"),
                 "--os", "windows", "--arch", "x64", "--smoke-once",
-                "--accept-unverified", "INSTALL UNVERIFIED TUBEHAUS ON WINDOWS",
             ]
             for name, path in roots.items():
                 arguments.extend((f"--{name}", str(path)))

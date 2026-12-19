@@ -122,11 +122,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             manifest, path, schema = _manifest(arguments)
             issues = validate_manifest(manifest, manifest_path=path, schema=schema, check_local_files=True)
             installable = not issues and manifest.get("status") == "installable"
+            unverified_policy = manifest.get("unverifiedInstallation") or {}
             result = {
                 "ok": not issues, "valid": not issues, "issues": issues,
                 "id": manifest.get("id"), "status": manifest.get("status"),
                 "installable": installable,
-                "unverifiedAcknowledgementRequired": installable and bool(manifest.get("unverifiedInstallation")),
+                "unverifiedAcknowledgementRequired": installable and bool(unverified_policy) and unverified_policy.get("acknowledgementRequired", True) is not False,
                 "platforms": manifest.get("platforms"),
             }
             print(json.dumps(result, indent=2))

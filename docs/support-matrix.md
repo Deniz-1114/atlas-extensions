@@ -6,7 +6,7 @@ Last updated: 2026-12-19. “Tested” below refers only to explicitly identifie
 
 | Extension / component | Target | Support | Verification | Evidence / consequence |
 |---|---|---|---|---|
-| TubeHaus server `v2.10.0`, package `0.2.1` | Windows 10 x64 | **Unverified opt-in** | **Clean target not run** | Actual installer/runtime path has scoped Windows CI evidence; no clean Windows 10 acceptance and zero independent trust reviewers. Exact phrase required. |
+| TubeHaus server `v2.10.0`, package `0.2.2` | Windows 10 x64 | **Unverified opt-in** | **Clean target not run** | Actual installer/runtime path has scoped Windows CI evidence; no clean Windows 10 acceptance and zero independent trust reviewers. Owner opt-in requires no typed phrase; receipt mode is `unverified-owner-opt-in`. |
 | Same | Windows 11 x64 | **Unverified opt-in** | **Clean target not run** | Same package and missing exact-target evidence; no clean Windows 11 test. Windows CI is not substituted for it. |
 | TubeHaus reduced core | Windows 10/11 x64 | **Unverified opt-in** | Static/hermetic tests + scoped real Windows CI | Fourteen targets/52 replacements compile; 14 reduced-core tests and scoped server startup/health pass. Real search/playback and clean-target acceptance remain unrun. |
 | Native loopback router | Windows 10/11 x64 | **Unverified opt-in** | 16 protocol tests + scoped real Windows CI | Static/auth/proxy/framing tests and scoped startup/health pass; independent security review and clean Windows acceptance are missing. Loopback only. |
@@ -27,17 +27,17 @@ Last updated: 2026-12-19. “Tested” below refers only to explicitly identifie
 
 | Check | Observed result | Limit |
 |---|---|---|
-| Repository schema/catalog/semantic validation | Passed locally; catalog version 12 matches manifest SHA-256 `7eaa0b8b9b1799d0cf22dc13d23333e5126bd57e535c7720c87872d0c3a2987c` | Validity and installability do not mean supported. |
-| Offline helper unit/integration tests | **103 passed, 0 skipped** locally on Linux with Python 3.11.2 | Includes acknowledgement, receipt, router, and swap-fault rollback tests; not clean Windows evidence. |
+| Repository schema/catalog/semantic validation | Passed locally; catalog version 13 matches manifest SHA-256 `5d18a42c13fe7ebfdf6c4d48298270de37aefb100fc0e0ae6ca4317d170ff5e9` | Validity and installability do not mean supported. |
+| Offline helper unit/integration tests | **108 passed, 0 skipped** locally on Linux with Python 3.11.2 | Includes acknowledgement, receipt, router, and swap-fault rollback tests; not clean Windows evidence. |
 | Swap fault injection | Simulated program-swap and configuration-swap failures both restored prior program/config/receipt bytes and preserved the data sentinel | Synthetic fault injection; real Windows corrupt-update evidence is recorded separately. |
 | Promoted adaptation static verification | Fourteen before/after target hash pairs matched and all 14 adapted Python files compiled | Static application only. |
 | Reduced-core behavioral tests | **14 passed**, with `ResourceWarning` treated as an error | Hermetic Linux tests, not real helpers or clean Windows. |
 | Native router protocol tests | **16 passed** | Linux protocol tests, not independent security review. |
 | Loopback integration | Seven checks passed in the promoted hermetic run | HTML routing and disabled-route checks only; no real search/playback. |
 | Verified artifact evidence | Five current-manifest payloads have recomputed size/SHA-256 evidence, including CPython | Publisher-reported Deno/FFmpeg/yt-dlp.exe and unverified Caddy remain unselected and unpromoted. |
-| Acknowledgement gates | Missing/wrong phrases fail before transport/writes; exact phrase passes only the gate; hash and blocked/failed-target negatives remain failures | A gate pass is not an installation or support claim. |
+| Policy gates | Phrase-required fixtures still reject missing/wrong phrases; TubeHaus passes without one; hash, blocked/failed-target, and optional-helper negatives remain failures | A gate pass is not an installation or support claim. |
 | Scoped real Windows CI | Actual PowerShell installer/Job Object path passed; exact executed steps, tested commit, and manifest hash are in `../extensions/tubehaus/evidence/windows-ci-install-run.json` | GitHub `windows-latest`, not a user physical machine or clean Windows 10/11. |
 | TubeHaus exact-tag/adapted 447-test suites | Earlier baseline passed; final adapted runs have one visitor-identity failure also reproduced on the unmodified control; isolated adapted test passes | Not hermetic, not Windows, and not a final 447-test pass. See `../extensions/tubehaus/evidence/test-results.md`. |
 | Clean Windows 10/11 TubeHaus acceptance | **NOT RUN** | Real search/playback, clean restart/update/rollback acceptance, SSL validation, independent reviews, and real Starter integration remain required. |
 
-Previous helper CI results and exact run/job IDs are in [CI verification](ci-verification.md). The current local results and boundaries are in [the verification report](../final-report.md). The owner-authorized opt-in applies only to the identified TubeHaus reduced-core bytes; it does not transfer to later changes, other extensions, or optional helpers.
+Previous helper CI results and exact run/job IDs are in [CI verification](ci-verification.md). The current local results and boundaries are in [the verification report](../final-report.md). The owner-authorized opt-in applies only to the identified TubeHaus reduced-core bytes; it does not automatically transfer to later changes, other extensions, or optional helpers. The user's separate port-`8086` request scopes that configuration follow-up, and the latest request removes only TubeHaus's typed acknowledgement. Neither promotes support or enables optional helpers.

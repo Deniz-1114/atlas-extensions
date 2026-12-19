@@ -4,14 +4,14 @@ Last updated: 2026-12-19.
 
 ## Current scoped TubeHaus Windows evidence
 
-The authoritative latest scoped result is [`../extensions/tubehaus/evidence/windows-ci-install-run.json`](../extensions/tubehaus/evidence/windows-ci-install-run.json), which records the exact tested commit, manifest SHA-256, Actions run/job IDs, timestamps, and executed steps. The current workflow separately runs:
+The authoritative scoped results are [`../extensions/tubehaus/evidence/windows-ci-install-run.json`](../extensions/tubehaus/evidence/windows-ci-install-run.json), which record exact tested commits, manifest SHA-256 values, Actions run/job IDs, timestamps, and executed steps. Earlier package `0.2.1` runs for commit `fe0b85abec2ff40e232922aef18828e1d8395547` used the old acknowledgement flow and are historical; they do not validate package `0.2.2`. The current workflow invokes the installer without a confirmation argument, asserts an `unverified-owner-opt-in` receipt, and checks generated `ATLAS_ROUTER_PORT=8086` and `HT_PUBLIC_URL=http://127.0.0.1:8086`. Each revision requires its own identified run. The workflow separately runs:
 
 | Job | Purpose | Acceptance boundary |
 |---|---|---|
-| Ubuntu/Windows helper validation | Hashed dependencies, compilation, schema/catalog validation, 103 offline tests, wheel/installed CLI | Helper evidence only. |
+| Ubuntu/Windows helper validation | Hashed dependencies, compilation, schema/catalog validation, 108 offline tests, wheel/installed CLI | Helper evidence only. |
 | Ubuntu artifact recomputation | Downloaded-byte size/SHA-256 and defensive extraction for verified payloads; adaptation static/hermetic verification | Does not promote publisher-only/unverified candidates or grant support. |
 | Windows embedded-runtime process smoke | Real pinned `python.exe`, adapted TubeHaus server, native router, health/assets/disabled routes/restart | Real Windows execution, but not the per-user installer or clean Windows 10/11. |
-| Windows per-user installer | Actual `install-windows.ps1`, receipt checks, Job Object smoke, same-manifest update/restart, corrupt-update checksum refusal with byte preservation, prior-installation restart, uninstall, and data sentinel | Real scoped Windows CI only; same-version update is not newer-version migration, and checksum refusal before swap is not swap-fault rollback. Separate unit fault injection covers swap rollback. |
+| Windows per-user installer | Actual `install-windows.ps1` with no confirmation argument, `unverified-owner-opt-in` receipt checks, Job Object smoke, same-manifest update/restart, corrupt-update checksum refusal with byte preservation, prior-installation restart, uninstall, and data sentinel | Real scoped Windows CI only; same-version update is not newer-version migration, and checksum refusal before swap is not swap-fault rollback. Separate unit fault injection covers swap rollback. |
 
 Raw log archives have repeatedly been unavailable through TLS/redirect EOF in this environment. Missing logs are not treated as test results; the recorded conclusions come from the Actions API and `gh run watch`. None of these jobs is a user physical machine, clean Windows 10/11 acceptance, independent trust review, real search/playback, SSL certificate validation, or real Starter integration. Support remains `unverified` / `not-run` and trust review `proposed`.
 

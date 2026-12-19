@@ -9,7 +9,7 @@ Treat catalog content as untrusted input until validated and reviewed. Catalog r
 ## Starter responsibilities
 
 1. **Fetch and validate:** retrieve `catalog.json`, validate its schema, resolve each safe manifest path, recompute `manifestSha256`, and run all semantic checks. Reject duplicate IDs/keys and stale metadata.
-2. **Authorize the exact target:** call `assert_installable(manifest, os, architecture)` or the equivalent CLI install/plan operation. Never bypass blocked/failed status or artifact hashes. Only when the manifest contains the narrow owner-authorized `unverifiedInstallation` policy, present its warning and require the exact `unverified_confirmation` phrase; do not infer consent or promote support/review fields.
+2. **Authorize the exact target:** call `assert_installable(manifest, os, architecture)` or the equivalent CLI install/plan operation. Never bypass blocked/failed status or artifact hashes. When the manifest contains the narrow owner-authorized `unverifiedInstallation` policy, present its warning and enforce `acknowledgementRequired`: require the exact `unverified_confirmation` phrase when true or omitted, and skip only the phrase prompt when the owner explicitly recorded false. Never promote support/review fields.
 3. **Provide roots:** create four per-user, ACL-protected, absolute, separate non-nested directories for program/data/cache/logs. Typical roots are under the user's local/application-data directory; never let manifest values choose host roots. Administrator elevation is required only when truthfully declared and separately approved.
 4. **Stage and verify:** use the helper's install/update transaction or an equivalent implementation. Verify every selected payload after download and before extraction/swap. Preserve receipts and rollback paths. Do not run arbitrary package-manager or shell commands from catalog strings.
 5. **Configure:** read the atomic `starter-environment-json-v1` document, validate its extension ID/version, and inject non-secret values into the child environment. Keep secrets only in memory; never log them or write them into the generated JSON. Optional absent secrets are omitted.
@@ -40,11 +40,11 @@ atlas-extension --repo-root . install --manifest <manifest> --os windows --arch 
   --program <program> --data <data> --cache <cache> --logs <logs> \
   [--accept-unverified <exact-policy-phrase>]
 atlas-extension --repo-root . install --update [same arguments]
-atlas-extension --repo-root . configure --manifest <manifest> --os windows --arch x64 [same roots/acknowledgement]
-atlas-extension --repo-root . plan-start --manifest <manifest> --os windows --arch x64 [same roots/acknowledgement]
-atlas-extension --repo-root . plan-stop --manifest <manifest> --os windows --arch x64 [same roots/acknowledgement]
-atlas-extension --repo-root . run --manifest <manifest> --os windows --arch x64 [same roots/acknowledgement] [--smoke-once]
-atlas-extension --repo-root . health --manifest <manifest> --os windows --arch x64 [acknowledgement]
+atlas-extension --repo-root . configure --manifest <manifest> --os windows --arch x64 [same roots/policy arguments]
+atlas-extension --repo-root . plan-start --manifest <manifest> --os windows --arch x64 [same roots/policy arguments]
+atlas-extension --repo-root . plan-stop --manifest <manifest> --os windows --arch x64 [same roots/policy arguments]
+atlas-extension --repo-root . run --manifest <manifest> --os windows --arch x64 [same roots/policy arguments] [--smoke-once]
+atlas-extension --repo-root . health --manifest <manifest> --os windows --arch x64 [policy arguments]
 atlas-extension --repo-root . uninstall --manifest <manifest> [same roots]
 atlas-extension --repo-root . uninstall --manifest <manifest> --delete-data --confirmation <exact-phrase> [same roots]
 atlas-extension stop-pid --pid <starter-verified-pid> [--force]
@@ -52,7 +52,7 @@ atlas-extension stop-pid --pid <starter-verified-pid> [--force]
 
 `plan-start` requires installed files to exist and emits secret references rather than secret values. Python callers can supply secrets directly in memory. CLI secrets are intentionally not accepted as command-line arguments because process listings and logs can expose them.
 
-**TubeHaus is installable only through its explicit unverified acknowledgement.** Missing/wrong phrases return `UNVERIFIED_INSTALLATION_ACKNOWLEDGEMENT_REQUIRED` before transport or installation writes. Blocked/failed targets and artifact hash mismatches remain failures even with the phrase. A successful opt-in does not make the package `supported`; its platform and trust fields remain unverified/proposed.
+**TubeHaus uses explicit owner opt-in without typed acknowledgement.** Its installer has no confirmation prompt or `--accept-unverified` argument, and its receipt records `unverified-owner-opt-in`. Other phrase-required policies still return `UNVERIFIED_INSTALLATION_ACKNOWLEDGEMENT_REQUIRED` for missing/wrong phrases before transport or installation writes. Blocked/failed targets and artifact hash mismatches remain failures in either mode. A successful opt-in does not make the package `supported`; its platform and trust fields remain unverified/proposed.
 
 ## Receipts and logs
 

@@ -37,6 +37,13 @@ class ActionAndConfigTests(unittest.TestCase):
             unverified_confirmation="INSTALL SYNTHETIC UNVERIFIED",
         )
 
+    def test_explicit_owner_opt_in_can_omit_typed_acknowledgement(self) -> None:
+        manifest = unverified_example()
+        policy = manifest["unverifiedInstallation"]
+        policy["acknowledgementRequired"] = False
+        policy.pop("confirmationPhrase")
+        assert_installable(manifest, "windows", "x64")
+
     def test_unverified_acknowledgement_never_bypasses_artifact_hashes(self) -> None:
         manifest = unverified_example()
         manifest["artifacts"][0]["verification"].update(status="publisher-reported", method="publisher-metadata")
@@ -47,16 +54,24 @@ class ActionAndConfigTests(unittest.TestCase):
             )
         self.assertEqual(caught.exception.code, "ARTIFACT_NOT_VERIFIED")
 
-    def test_blocked_or_failed_platform_cannot_use_unverified_acknowledgement(self) -> None:
+    def test_blocked_or_failed_platform_cannot_use_unverified_policy(self) -> None:
         for support, verification in (("blocked", "blocked"), ("unverified", "failed")):
-            manifest = unverified_example()
-            manifest["platforms"][0].update(support=support, verification=verification)
-            with self.subTest(support=support, verification=verification), self.assertRaises(AtlasExtensionError) as caught:
-                assert_installable(
-                    manifest, "windows", "x64",
-                    unverified_confirmation="INSTALL SYNTHETIC UNVERIFIED",
-                )
-            self.assertEqual(caught.exception.code, "PLATFORM_NOT_VERIFIED")
+            for acknowledgement_required in (True, False):
+                manifest = unverified_example()
+                manifest["platforms"][0].update(support=support, verification=verification)
+                policy = manifest["unverifiedInstallation"]
+                policy["acknowledgementRequired"] = acknowledgement_required
+                phrase = "INSTALL SYNTHETIC UNVERIFIED" if acknowledgement_required else None
+                if not acknowledgement_required:
+                    policy.pop("confirmationPhrase")
+                with self.subTest(
+                    support=support, verification=verification,
+                    acknowledgementRequired=acknowledgement_required,
+                ), self.assertRaises(AtlasExtensionError) as caught:
+                    assert_installable(
+                        manifest, "windows", "x64", unverified_confirmation=phrase,
+                    )
+                self.assertEqual(caught.exception.code, "PLATFORM_NOT_VERIFIED")
 
     def test_publisher_hash_does_not_pass_install_gate(self) -> None:
         manifest = installable_example()

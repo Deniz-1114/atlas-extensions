@@ -59,6 +59,40 @@ class InstallTests(unittest.TestCase):
             saved = json.loads((roots["program"] / "atlas-extension-receipt.json").read_text(encoding="utf-8"))
             self.assertEqual(saved["installationMode"], "unverified-acknowledged")
 
+    def test_owner_opt_in_update_accepts_prior_acknowledged_receipt_and_preserves_data(self) -> None:
+        payload = zip_bytes({"demo.exe": b"exe"})
+        manifest = unverified_example(payload)
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            roots = validate_roots(make_roots(base))
+            roots["data"].mkdir(parents=True)
+            sentinel = roots["data"] / "user.txt"
+            sentinel.write_text("keep", encoding="utf-8")
+            path = base / "manifest.json"
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+            first = install_manifest(
+                manifest, manifest_path=path, schema=self.schema, roots=roots,
+                os_name="windows", architecture="x64",
+                transport=lambda artifact, destination: destination.write_bytes(payload),
+                unverified_confirmation="INSTALL SYNTHETIC UNVERIFIED",
+            )
+            self.assertEqual(first["installationMode"], "unverified-acknowledged")
+
+            policy = manifest["unverifiedInstallation"]
+            policy["acknowledgementRequired"] = False
+            policy.pop("confirmationPhrase")
+            manifest["version"] = "1.0.1"
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+            updated = install_manifest(
+                manifest, manifest_path=path, schema=self.schema, roots=roots,
+                os_name="windows", architecture="x64", updating=True,
+                transport=lambda artifact, destination: destination.write_bytes(payload),
+            )
+            self.assertEqual(updated["installationMode"], "unverified-owner-opt-in")
+            self.assertEqual(updated["operation"], "update")
+            self.assertEqual(updated["version"], "1.0.1")
+            self.assertEqual(sentinel.read_text(encoding="utf-8"), "keep")
+
     def test_verified_receipt_mode_ignores_unnecessary_acknowledgement(self) -> None:
         payload = zip_bytes({"demo.exe": b"exe"})
         manifest = installable_example(payload)

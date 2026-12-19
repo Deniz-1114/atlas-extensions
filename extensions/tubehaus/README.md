@@ -1,8 +1,8 @@
 # TubeHaus extension package
 
-**Status: INSTALLABLE ONLY WITH EXPLICIT UNVERIFIED ACKNOWLEDGEMENT — NOT SUPPORTED.** Target declared: native Windows 10/11 x64, TubeHaus server `v2.10.0` at commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`, package `0.2.1`, manifest contract `1.1.0`.
+**Status: INSTALLABLE THROUGH OWNER-AUTHORIZED UNVERIFIED OPT-IN — NOT SUPPORTED.** Target declared: native Windows 10/11 x64, TubeHaus server `v2.10.0` at commit `010a16779ef8a928e3b957e5b1d2cf02e5d258ba`, package `0.2.2`, manifest contract `1.2.0`.
 
-The repository owner explicitly authorized a narrow per-user opt-in on 2026-12-19. Platform support remains `unverified`, platform verification for clean Windows 10/11 remains `not-run`, and trust review remains `proposed` with zero reviewers. Real `windows-latest` CI has executed the actual PowerShell install/start/health/stop/uninstall path; [the evidence](evidence/windows-ci-install-run.json) records the exact tested commit and boundaries. That CI is not a user physical machine or clean Windows 10/11 acceptance.
+The repository owner explicitly authorized a narrow per-user opt-in on 2026-12-19 and separately requested removal of its typed acknowledgement. Platform support remains `unverified`, platform verification for clean Windows 10/11 remains `not-run`, and trust review remains `proposed` with zero reviewers. [The scoped Windows CI evidence](evidence/windows-ci-install-run.json) records exact tested commits and boundaries; results do not transfer automatically to a new revision. CI is not a user physical machine or clean Windows 10/11 acceptance.
 
 This directory contains metadata, scripts, and small text/source proposals only; it does not contain the TubeHaus source tree, Atlas core, Android AAR files, runtime binaries, credentials, Docker/WSL2 configuration, or a WARP installer.
 
@@ -14,13 +14,7 @@ Review the exact repository commit, manifest, adaptation, router, and installer 
 powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\extensions\tubehaus\install-windows.ps1
 ```
 
-Type exactly:
-
-```text
-INSTALL UNVERIFIED TUBEHAUS ON WINDOWS
-```
-
-The installer creates a separate helper venv, verifies and installs the pinned payloads transactionally, checks the receipt, and starts TubeHaus plus the native router in a foreground Windows Job Object. Open **http://127.0.0.1:8086** and keep the window open. Press **Ctrl+C** to stop the group.
+The installer displays an unverified-software warning but does not ask for a typed acknowledgement. It creates a separate helper venv, verifies and installs the pinned payloads transactionally, checks the receipt, and starts TubeHaus plus the native router in a foreground Windows Job Object. Open **http://127.0.0.1:8086** and keep the window open. Press **Ctrl+C** to stop the group.
 
 For one start/health/stop cycle, append `-SmokeOnce`. Rerunning with an existing receipt uses `install --update`; persistent data is preserved. Default roots are under `%LOCALAPPDATA%\Atlas\TubeHaus`, with the helper venv separately under `%LOCALAPPDATA%\Atlas\TubeHausHelper`.
 
@@ -36,13 +30,15 @@ Ordinary uninstall removes only the receipt-bound program root and preserves dat
 
 ## Package contents and evidence
 
-- `tubehaus.manifest.json` — schema/semantically valid manifest with enabled reduced-core lifecycle actions and both core processes; installation still requires exact acknowledgement.
-- `install-windows.ps1` — actual per-user install/update/start path with native-Windows, acknowledgement, receipt, and pinned-runtime checks.
+- `tubehaus.manifest.json` — schema/semantically valid manifest with enabled reduced-core lifecycle actions, both core processes, and explicit owner opt-in without typed acknowledgement.
+- `install-windows.ps1` — actual per-user install/update/start path with native-Windows, receipt, and pinned-runtime checks; no confirmation parameter or prompt.
 - `evidence/windows-source-audit.md` — exact-tag findings, proposal disposition, and remaining blockers.
 - `evidence/dependency-audit.md` — runtime/transitive dependency findings.
 - `evidence/artifact-verification.md` and `artifact-verification-result.json` — payload-derived versus publisher-reported hashes and defensive extraction results.
 - `evidence/test-results.md` — Atlas checks, adapted/router results, and favorable and unfavorable upstream-suite outcomes.
-- `evidence/windows-ci-install-run.json` — scoped real Windows CI installer/Job Object result with exact tested commit and manifest hash.
+- `evidence/windows-ci-install-run.json` — scoped real Windows CI installer/Job Object results with exact tested commits and manifest hashes.
+- `evidence/windows-port-8080-user-report.json` — sanitized user-reported `8080` bind failure; not agent machine access.
+- `evidence/unverified-acknowledgement-removal.json` — the owner's no-prompt policy request and its limits.
 - `evidence/windows-smoke-not-run.json` — explicit **NOT RUN** clean Windows 10/11 result.
 - `patches/` — AGPL license/notices, a 14-target/52-replacement hash-gated source proposal, and the original loopback router proposal.
 - `evidence/adaptation-static-verification.json` — exact static application/compilation result for all 14 targets.

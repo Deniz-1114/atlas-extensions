@@ -1,6 +1,6 @@
 # Manifest and catalog schema reference
 
-Current manifest contract version: **`1.1.0`**; separate catalog contract version: **`1.0.0`**. Files:
+Current manifest contract version: **`1.2.0`**; separate catalog contract version: **`1.0.0`**. Files:
 
 - `schema/extension-manifest.v1.schema.json`
 - `schema/catalog.v1.schema.json`
@@ -27,7 +27,7 @@ Extension status is one of `installable`, `unverified`, `blocked`, or `deprecate
 
 A supported/passed target requires an installable extension and evidence. Any non-installable extension must have every action and process disabled. `valid: true` in validator output means readable and consistent; it does **not** mean installable or supported. The CLI reports validity, installability, acknowledgement requirements, and platform state separately.
 
-`unverifiedInstallation` is an additive `1.1.0` exception for a narrow owner-authorized opt-in. It requires `status: installable`, an exact confirmation phrase, and truthful unverified platform/review metadata. It does not permit blocked/failed targets, bypass recomputed artifact hashes or transaction safeguards, authorize other extensions, or promote support/review status. TubeHaus is the only current authorized use; its clean Windows 10/11 verification remains `not-run` despite scoped real Windows CI execution.
+`unverifiedInstallation` is an additive `1.2.0` exception for a narrow owner-authorized opt-in. It requires `status: installable` and truthful unverified platform/review metadata. `acknowledgementRequired` defaults to `true`, in which case `confirmationPhrase` is mandatory. An explicit `false` records owner opt-in without typed acknowledgement and must omit `confirmationPhrase`. Neither form permits blocked/failed targets, bypasses recomputed artifact hashes or transaction safeguards, authorizes other extensions, or promotes support/review status. TubeHaus is the only current authorized use and explicitly omits the prompt at the owner's request; its clean Windows 10/11 verification remains `not-run` despite scoped real Windows CI execution.
 
 Evidence may be an HTTPS URL or a portable file inside the extension directory. Parent traversal, absolute paths, backslashes, links escaping the package, and missing local files are rejected.
 
@@ -45,20 +45,20 @@ Artifacts declare an HTTPS URL, per-hop host allowlist, exact size where known, 
 
 A digest in publisher text is not independent verification. Source-file comparison can establish provenance but does not establish binary safety or Windows compatibility. Downloads reject credentials, fragments, insecure transport, unapproved redirect hosts, excess bytes, and truncated content. Extraction manually copies regular files, rejects traversal, links, devices, case collisions, encryption, and budget violations; `extractall` is not used.
 
-`packageFiles` are small hash-pinned repository files; their manifest-relative sources must remain inside the extension directory and reject symlink/reparse components. The normal reviewed path requires reviewed status, while the explicit unverified exception keeps proposed status visible and requires acknowledgement. `adaptations` use the isolated `atlas-source-adaptation-v1` exact-replacement format with upstream commit and before/after hashes. They are not arbitrary patches or scripts. See `extensions/tubehaus/patches/README.md`.
+`packageFiles` are small hash-pinned repository files; their manifest-relative sources must remain inside the extension directory and reject symlink/reparse components. The normal reviewed path requires reviewed status, while the explicit unverified exception keeps proposed status visible and enforces its declared acknowledgement choice. `adaptations` use the isolated `atlas-source-adaptation-v1` exact-replacement format with upstream commit and before/after hashes. They are not arbitrary patches or scripts. See `extensions/tubehaus/patches/README.md`.
 
 ## Lifecycle actions
 
 All seven are mandatory fields:
 
-- `install` and `update`: `artifact-transaction` listing exact artifact/package/adaptation IDs; data is always preserved. Enabled transactions download only artifacts applicable to the current target, require verified status for those artifacts and complete required-dependency coverage. The normal path requires reviewed files/adaptations; the owner-authorized unverified exception instead requires exact acknowledgement and leaves their proposed status explicit. An unverified artifact belonging only to another declared target does not block this target.
+- `install` and `update`: `artifact-transaction` listing exact artifact/package/adaptation IDs; data is always preserved. Enabled transactions download only artifacts applicable to the current target, require verified status for those artifacts and complete required-dependency coverage. The normal path requires reviewed files/adaptations; the owner-authorized unverified exception enforces its declared acknowledgement choice and leaves their proposed status explicit. An unverified artifact belonging only to another declared target does not block this target.
 - `configure`: `environment-config`, an atomic Starter-environment JSON file under an approved root. Secrets cannot be written to it.
 - `start`: `process-group-start`, one or more explicit argv processes in a named group. Executable, cwd, arguments, and environment use only approved templates and literal values.
 - `stop`: `process-group-stop` for the same group. The Starter maps it to its own Windows Job Object; catalog values never select arbitrary PIDs.
 - `healthCheck`: loopback HTTP(S) JSON, timeout/byte limits, no redirects, and an exact expected field/value. Its port must be declared.
 - `uninstall`: `remove-program`, always preserves data by default. Data removal lists only declared persistent roots and requires an exact explicit phrase.
 
-The helper stages downloads and extraction, verifies everything before swapping, maintains receipts, and rolls back program/configuration on failure. Existing non-empty program directories require a receipt and the update operation. Receipts record whether the actual target/review state was verified or unverified-acknowledged. A future Starter still owns its own integration/supervision; the repository also provides a narrow native Windows foreground Job Object runner for the explicit opt-in, not a general process manager.
+The helper stages downloads and extraction, verifies everything before swapping, maintains receipts, and rolls back program/configuration on failure. Existing non-empty program directories require a receipt and the update operation. Receipts record `verified`, `unverified-acknowledged`, or `unverified-owner-opt-in` according to the actual target/review state and policy. A future Starter still owns its own integration/supervision; the repository also provides a narrow native Windows foreground Job Object runner for the explicit opt-in, not a general process manager.
 
 ## Roots, paths, environment, and persistence
 
@@ -74,7 +74,7 @@ The Starter supplies four absolute, separate, non-nested roots. Existing symlink
 
 Every port declares number, host, protocol, requiredness, exposure (`loopback`, `lan`, `public`, `disabled`), and notes. Loopback requires a loopback host. LAN/public notes must address firewall and authentication. Health/proxy ports must be declared. Documentation links require HTTPS; local links require loopback HTTP(S).
 
-`security.administratorRequired` is a truthful declaration, not a way to hide elevation. `shellCommandsAllowed` is always false. `security.trustReview` is `proposed` or `reviewed`; the normal installable path requires reviewed status, at least two genuine reviewers, and evidence. The explicit unverified exception permits proposed status only with exact acknowledgement and never relabels it reviewed. Reviewer names alone are not a substitute for an actual review record.
+`security.administratorRequired` is a truthful declaration, not a way to hide elevation. `shellCommandsAllowed` is always false. `security.trustReview` is `proposed` or `reviewed`; the normal installable path requires reviewed status, at least two genuine reviewers, and evidence. The explicit unverified exception permits proposed status under its declared owner policy and never relabels it reviewed. Reviewer names alone are not a substitute for an actual review record.
 
 `integration.links` describes documentation/local endpoints. `integration.reverseProxy` is optional and, when present, references a reviewed package file, loopback listen/upstream URLs, declared ports, and disables the admin API. Optional does not mean tested.
 
@@ -82,4 +82,4 @@ Every port declares number, host, protocol, requiredness, exposure (`loopback`, 
 
 `assert_installable()` always requires installable status, a declared exact OS/architecture target, evidenced compatibility claims, verified required dependencies and any selected optional dependencies, all mandatory actions enabled, at least one start process, complete target-specific required-artifact coverage, and recomputed-SHA-256 install/update artifacts.
 
-For the normal reviewed path it also requires supported/passed target evidence, two-person reviewed trust, and reviewed package/adaptation transactions. For the explicit `unverifiedInstallation` exception it instead requires the exact phrase, refuses blocked/failed platforms, and permits proposed package/adaptation/review metadata without changing it. Missing or wrong phrases fail with `UNVERIFIED_INSTALLATION_ACKNOWLEDGEMENT_REQUIRED` before transport or installation writes. TubeHaus currently uses this narrow owner-authorized exception; it is not `supported` and its clean Windows 10/11 target remains `not-run`.
+For the normal reviewed path it also requires supported/passed target evidence, two-person reviewed trust, and reviewed package/adaptation transactions. For the explicit `unverifiedInstallation` exception it instead enforces the policy, refuses blocked/failed platforms, and permits proposed package/adaptation/review metadata without changing it. When `acknowledgementRequired` is true or omitted, missing or wrong phrases fail with `UNVERIFIED_INSTALLATION_ACKNOWLEDGEMENT_REQUIRED` before transport or installation writes. When it is false, the phrase check is skipped and the receipt records `unverified-owner-opt-in`. TubeHaus currently uses the latter owner-recorded form; it is not `supported` and its clean Windows 10/11 target remains `not-run`.

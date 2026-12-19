@@ -2,20 +2,22 @@
 
 - Date: **2026-12-19**
 - Working branch: `arena/119fe4fd-atlas-extensions`, branched from `7205e518ba7d83dc354234da39c764f2745e38c2`.
-- Exact executed commit/run: recorded separately in `extensions/tubehaus/evidence/windows-ci-install-run.json`.
-- Manifest contract: `1.1.0`; helper package: `1.1.0`; separate catalog contract: `1.0.0`.
-- Manifest SHA-256: `7eaa0b8b9b1799d0cf22dc13d23333e5126bd57e535c7720c87872d0c3a2987c`.
-- Catalog: version 12, synchronized to that manifest hash.
+- Scoped execution evidence: `extensions/tubehaus/evidence/windows-ci-install-run.json`; current-package applicability is recorded explicitly.
+- Manifest contract: `1.2.0`; helper package: `1.2.0`; separate catalog contract: `1.0.0`.
+- Manifest SHA-256: `5d18a42c13fe7ebfdf6c4d48298270de37aefb100fc0e0ae6ca4317d170ff5e9`.
+- Catalog: version 13, synchronized to that manifest hash.
 
 ## Outcome and authorization boundary
 
 The repository contains versioned catalog/schema validation, fail-closed helper tooling, tests, CI, documentation, and an evidence-backed TubeHaus reduced-core package.
 
-**TubeHaus `0.2.1` is `installable` only through an explicit unverified opt-in; it is not `supported`.** Windows platform support remains `unverified`, clean-target verification remains `not-run`, and trust review remains `proposed` with zero reviewers. Reduced-core lifecycle actions and both core processes are enabled; install/update/configure/start/health operations require the exact phrase `INSTALL UNVERIFIED TUBEHAUS ON WINDOWS`, while uninstall remains receipt-bound and preserves data by default.
+**TubeHaus `0.2.2` is `installable` through an explicit owner-authorized unverified opt-in; it is not `supported`.** Windows platform support remains `unverified`, clean-target verification remains `not-run`, and trust review remains `proposed` with zero reviewers. Reduced-core lifecycle actions and both core processes are enabled. At the owner's explicit request, install/update/configure/start/health operations no longer require typed acknowledgement; receipts record `unverified-owner-opt-in`. Uninstall remains receipt-bound and preserves data by default.
 
-The repository owner explicitly authorized this narrow per-user opt-in on 2026-12-19. An earlier unapproved status flip was reverted at commit `1e0c87efc036de28e6be042ba7fa4a37d48d1d22`; the current path was implemented only after explicit authorization. The exception applies only to the identified TubeHaus reduced-core bytes. It does not authorize other extensions, optional helpers, later changes, blocked/failed targets, or artifact-hash bypasses.
+The repository owner explicitly authorized this narrow per-user opt-in on 2026-12-19. An earlier unapproved status flip was reverted at commit `1e0c87efc036de28e6be042ba7fa4a37d48d1d22`; the current path was implemented only after explicit authorization. The exception applies only to the identified TubeHaus reduced-core bytes. It does not authorize other extensions, optional helpers, blocked/failed targets, or artifact-hash bypasses, and it did not automatically transfer to later changes.
 
-Package `0.2.1` selects web router port **8086** after the user reported a `WinError 10013` bind denial on `8080` and explicitly requested `8086`; the upstream TubeHaus listener remains on `3010`. This separate request authorized the configuration revision rather than transferring the earlier approval automatically. It changes configuration/tests/documentation: the manifest overrides the router source's standalone `8080` fallback, and the pinned router/adaptation payload hashes are unchanged. The user report is preserved separately in `extensions/tubehaus/evidence/windows-port-8080-user-report.json` and is not represented as agent access or a successful result.
+Package `0.2.2` retains web router port **8086** after the user reported a `WinError 10013` bind denial on `8080` and explicitly requested `8086`; the upstream TubeHaus listener remains on `3010`. The manifest overrides the router source's standalone `8080` fallback, and the pinned router/adaptation payload hashes are unchanged. The user report is preserved separately in `extensions/tubehaus/evidence/windows-port-8080-user-report.json` and is not represented as agent access or a successful result.
+
+The owner's latest request explicitly reversed the earlier TubeHaus typed-acknowledgement requirement. The manifest now records `acknowledgementRequired: false` and omits `confirmationPhrase`; the installer has no confirmation parameter, prompt, or `--accept-unverified` argument. The generic policy still requires a phrase by default for other manifests. This change is recorded in `extensions/tubehaus/evidence/unverified-acknowledgement-removal.json`; it is not support promotion, independent review, clean-target acceptance, or evidence from the user's physical machine.
 
 The transaction selects only:
 
@@ -31,10 +33,10 @@ Commands ran from the repository root on Linux with Python **3.11.2**, using `/t
 
 | Check | Observed result | Boundary |
 |---|---|---|
-| Repository test entry point | **103 run, 103 passed, 0 skipped**, final `OK` | Atlas helper/router/package tests, not clean Windows acceptance. |
+| Repository test entry point | **108 run, 108 passed, 0 skipped**, final `OK` | Atlas helper/router/package tests, not clean Windows acceptance. |
 | Swap fault injection | Program-swap and configuration-swap failures both restored prior program/config/receipt bytes and preserved user data | Synthetic fault injection, distinct from real Windows checksum refusal. |
 | Python compilation | `compileall` passed for tools, scripts, tests, and reduced-core tests | Does not execute Windows binaries. |
-| Catalog freshness | `current: true`, extension count 1, catalog version 11 | Matches the manifest hash above. |
+| Catalog freshness | `current: true`, extension count 1, catalog version 13 | Matches the manifest hash above. |
 | Repository validation | `valid: true`, `issues: []` | Includes schemas, semantic checks, evidence links, and local package hashes. |
 | Diff whitespace | `git diff --check` passed | Does not substitute for behavioral tests. |
 | Static adaptation verification | Fourteen exact before/after target hash pairs matched; all 14 adapted Python targets compiled | Static application only. |
@@ -42,8 +44,8 @@ Commands ran from the repository root on Linux with Python **3.11.2**, using `/t
 | Router protocol runtime | **16 passed** | Includes raw connection-desynchronization and Windows static-name regressions. |
 | Loopback integration | Seven checks passed in the promoted hermetic run | Health, pinned index/auth, static asset, HTML routing, and disabled routes only. |
 | Verified artifact evidence | Five current-manifest payloads have recomputed size/SHA-256 evidence, including CPython | Publisher-only/unverified optional candidates remain unselected and unpromoted. |
-| Acknowledgement negatives | Missing/wrong phrases fail before transport/writes; exact phrase passes only the gate | Hash mismatches and blocked/failed targets still fail; a gate pass is not support evidence. |
-| Installed CLI gate probes | Missing/wrong install phrases each exited 1 with `UNVERIFIED_INSTALLATION_ACKNOWLEDGEMENT_REQUIRED` and created no roots; exact-phrase `plan-stop` exited 0 without creating roots | Installed Linux CLI gate evidence only, not Windows installation evidence. |
+| Policy gates | Phrase-required synthetic manifests still reject missing/wrong phrases; TubeHaus passes without one; hash, blocked/failed-target, and optional-helper selection negatives still fail | A gate pass is not support evidence. |
+| CLI policy tests | Real-manifest validation reports no acknowledgement requirement; mocked TubeHaus health runs without a phrase; phrase-required synthetic health fails before network | Linux helper tests, not Windows installation evidence. |
 
 ### Exact package identities
 
@@ -76,7 +78,7 @@ Both control and adapted runs emitted upstream test/`translate.py` file-handle w
 
 The authoritative latest scoped installer result is [`extensions/tubehaus/evidence/windows-ci-install-run.json`](extensions/tubehaus/evidence/windows-ci-install-run.json). It records the exact tested commit, manifest SHA-256, run/job IDs, timestamps, and steps. [CI verification](docs/ci-verification.md) retains earlier runs and failures.
 
-Real `windows-latest` jobs have executed the pinned embedded runtime, TubeHaus server/router startup and health, the actual per-user PowerShell installer, native Job Object smoke, same-manifest update/restart, corrupt-update checksum refusal with prior receipt/program/configuration/data byte-identical, prior-installation restart, uninstall, and data-sentinel preservation. Separate local fault-injection tests cover program/configuration swap rollback.
+Real `windows-latest` jobs have executed the pinned embedded runtime, TubeHaus server/router startup and health, the actual per-user PowerShell installer, native Job Object smoke, same-manifest update/restart, corrupt-update checksum refusal with prior receipt/program/configuration/data byte-identical, prior-installation restart, uninstall, and data-sentinel preservation. For the earlier package `0.2.1` / router `8086` acknowledgement flow, commit `fe0b85abec2ff40e232922aef18828e1d8395547` passed push run `50499938313` and PR run `50499948651`. Those results are historical and do not validate the `0.2.2` no-prompt revision; that revision requires its own identified scoped run before any success claim. Separate local fault-injection tests cover program/configuration swap rollback.
 
 These are real Windows CI results, **not** a user physical machine or clean Windows 10/11 acceptance. The successful update used the same manifest/version, not a newer-version migration. The real Windows corrupt-update case failed checksum verification before swap; it is not represented as a Windows swap-fault rollback. Raw log archives were not attached where GitHub retrieval failed; step conclusions were verified through the Actions API and `gh run watch`.
 
@@ -92,4 +94,4 @@ These are real Windows CI results, **not** a user physical machine or clean Wind
 - Direct-egress reliability, complete optional transitive dependencies, and clean-target native path/DLL/layout behavior remain unverified.
 - The complete adapted upstream 447-test suite is not green, as detailed above.
 
-The clean Windows procedure remains at [docs/smoke-tests/windows-clean-machine.md](docs/smoke-tests/windows-clean-machine.md), and its result is explicitly [NOT RUN](extensions/tubehaus/evidence/windows-smoke-not-run.json). Do not claim `supported`/`passed` or remove the unverified acknowledgement until final-byte independent reviews and exact-target acceptance are complete.
+The clean Windows procedure remains at [docs/smoke-tests/windows-clean-machine.md](docs/smoke-tests/windows-clean-machine.md), and its result is explicitly [NOT RUN](extensions/tubehaus/evidence/windows-smoke-not-run.json). Do not claim `supported`/`passed` or remove the unverified warning until final-byte independent reviews and exact-target acceptance are complete.

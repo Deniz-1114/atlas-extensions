@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Deniz-1114/atlas-extensions/main/schema/extension-manifest.v1.schema.json",
   "title": "Atlas extension manifest",
-  "description": "Version 1.1.0 of the declarative contract consumed by the Atlas Server Starter. Schema validity alone never makes a package safe or supported. Reviewed installation requires semantic review, artifact verification, and exact-target evidence; an explicit owner-authorized unverifiedInstallation policy instead requires exact acknowledgement and never bypasses payload hashes or blocked/failed targets.",
+  "description": "Version 1.2.0 of the declarative contract consumed by the Atlas Server Starter. Schema validity alone never makes a package safe or supported. Reviewed installation requires semantic review, artifact verification, and exact-target evidence; an explicit owner-authorized unverifiedInstallation policy requires exact acknowledgement by default and never bypasses payload hashes or blocked/failed targets.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,7 +12,7 @@
     "environment", "persistence", "security", "integration"
   ],
   "properties": {
-    "schemaVersion": { "const": "1.1.0" },
+    "schemaVersion": { "const": "1.2.0" },
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$" },
     "name": { "type": "string", "minLength": 1, "maxLength": 100 },
     "description": { "type": "string", "minLength": 20, "maxLength": 1000 },
@@ -146,12 +146,13 @@
   },
   "$defs": {
     "unverifiedInstallation": {
-      "description": "A narrow owner-authorized opt-in exception, not self-service approval. It requires an exact acknowledgement, preserves every artifact/transaction safeguard, refuses blocked or failed targets, and never promotes support or review status.",
+      "description": "A narrow owner-authorized opt-in exception, not self-service approval. Acknowledgement is required by default; acknowledgementRequired=false explicitly records owner opt-in without a typed phrase. Either form preserves every artifact/transaction safeguard, refuses blocked or failed targets, and never promotes support or review status.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["enabled", "confirmationPhrase", "notes"],
+      "required": ["enabled", "notes"],
       "properties": {
         "enabled": { "const": true },
+        "acknowledgementRequired": { "type": "boolean", "default": true },
         "confirmationPhrase": { "type": "string", "minLength": 16, "maxLength": 128 },
         "notes": { "type": "string", "minLength": 20, "maxLength": 1000 }
       }

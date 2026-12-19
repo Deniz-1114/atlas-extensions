@@ -15,8 +15,6 @@ from tests.support import REPO_ROOT, make_roots
 
 
 class TubeHausPackageTests(unittest.TestCase):
-    PHRASE = "INSTALL UNVERIFIED TUBEHAUS ON WINDOWS"
-
     @classmethod
     def setUpClass(cls) -> None:
         cls.path = REPO_ROOT / "extensions" / "tubehaus" / "tubehaus.manifest.json"
@@ -36,43 +34,50 @@ class TubeHausPackageTests(unittest.TestCase):
         self.assertEqual(self.manifest["security"]["trustReview"]["status"], "proposed")
         self.assertEqual(self.manifest["security"]["trustReview"]["reviewers"], [])
         self.assertTrue(all(package["reviewStatus"] == "proposed" for package in self.manifest["packageFiles"]))
-        for phrase in (None, "wrong"):
-            with self.subTest(phrase=phrase), self.assertRaises(AtlasExtensionError) as caught:
-                assert_installable(self.manifest, "windows", "x64", unverified_confirmation=phrase)
-            self.assertEqual(caught.exception.code, "UNVERIFIED_INSTALLATION_ACKNOWLEDGEMENT_REQUIRED")
-        assert_installable(self.manifest, "windows", "x64", unverified_confirmation=self.PHRASE)
+        policy = self.manifest["unverifiedInstallation"]
+        self.assertTrue(policy["enabled"])
+        self.assertFalse(policy["acknowledgementRequired"])
+        self.assertNotIn("confirmationPhrase", policy)
+        assert_installable(self.manifest, "windows", "x64")
 
-    def test_real_install_is_refused_without_acknowledgement_before_transport_or_writes(self) -> None:
-        for phrase in (None, "wrong"):
-            called = False
-            def transport(artifact, destination) -> None:
-                nonlocal called
-                called = True
-            with self.subTest(phrase=phrase), tempfile.TemporaryDirectory() as temporary:
-                roots = make_roots(Path(temporary))
-                with self.assertRaises(AtlasExtensionError) as caught:
-                    install_manifest(
-                        self.manifest, manifest_path=self.path, schema=self.schema, roots=roots,
-                        os_name="windows", architecture="x64", transport=transport,
-                        unverified_confirmation=phrase,
-                    )
-                self.assertEqual(caught.exception.code, "UNVERIFIED_INSTALLATION_ACKNOWLEDGEMENT_REQUIRED")
-                self.assertFalse(called)
-                self.assertFalse(any(path.exists() for path in roots.values()))
+    def test_real_install_without_acknowledgement_still_fails_closed_before_transport_or_writes(self) -> None:
+        changed = copy.deepcopy(self.manifest)
+        changed["actions"]["install"]["artifactIds"].append("deno-windows-x64")
+        called = False
+        def transport(artifact, destination) -> None:
+            nonlocal called
+            called = True
+        with tempfile.TemporaryDirectory() as temporary:
+            roots = make_roots(Path(temporary))
+            with self.assertRaises(AtlasExtensionError) as caught:
+                install_manifest(
+                    changed, manifest_path=self.path, schema=self.schema, roots=roots,
+                    os_name="windows", architecture="x64", transport=transport,
+                )
+            self.assertEqual(caught.exception.code, "DEPENDENCY_NOT_VERIFIED")
+            self.assertFalse(called)
+            self.assertFalse(any(path.exists() for path in roots.values()))
 
-    def test_acknowledgement_does_not_bypass_hashes_or_blocked_platforms(self) -> None:
+    def test_owner_opt_in_does_not_bypass_hashes_or_blocked_platforms(self) -> None:
         artifact_changed = copy.deepcopy(self.manifest)
         artifact = next(item for item in artifact_changed["artifacts"] if item["id"] == "python-windows-x64")
         artifact["verification"].update(status="publisher-reported", method="publisher-metadata")
         with self.assertRaises(AtlasExtensionError) as caught:
-            assert_installable(artifact_changed, "windows", "x64", unverified_confirmation=self.PHRASE)
+            assert_installable(artifact_changed, "windows", "x64")
         self.assertEqual(caught.exception.code, "ARTIFACT_NOT_VERIFIED")
         for support, verification in (("blocked", "blocked"), ("unverified", "failed")):
             changed = copy.deepcopy(self.manifest)
             changed["platforms"][0].update(support=support, verification=verification)
             with self.subTest(support=support, verification=verification), self.assertRaises(AtlasExtensionError) as caught:
-                assert_installable(changed, "windows", "x64", unverified_confirmation=self.PHRASE)
+                assert_installable(changed, "windows", "x64")
             self.assertEqual(caught.exception.code, "PLATFORM_NOT_VERIFIED")
+
+    def test_windows_installer_has_no_typed_acknowledgement_prompt(self) -> None:
+        script = (REPO_ROOT / "extensions" / "tubehaus" / "install-windows.ps1").read_text(encoding="utf-8")
+        for forbidden in ("Read-Host", "[string]$Confirmation", "--accept-unverified", "$confirmation"):
+            self.assertNotIn(forbidden, script)
+        self.assertIn('installationMode -ne "unverified-owner-opt-in"', script)
+        self.assertIn("http://127.0.0.1:8086", script)
 
     def test_no_warp_docker_or_compatibility_claim(self) -> None:
         dependency_ids = {item["id"] for item in self.manifest["dependencies"]}
@@ -103,7 +108,7 @@ class TubeHausPackageTests(unittest.TestCase):
         self.assertFalse([path for path in files if path.suffix.lower() in forbidden])
         self.assertTrue(all(path.stat().st_size < 1024 * 1024 for path in files))
 
-    def test_reduced_core_transaction_excludes_optional_helpers_and_requires_acknowledgement(self) -> None:
+    def test_reduced_core_transaction_excludes_optional_helpers_without_typed_acknowledgement(self) -> None:
         for action_name in ("install", "update"):
             action = self.manifest["actions"][action_name]
             self.assertEqual(action["artifactIds"], ["tubehaus-source-v2-10-0", "python-windows-x64"])
@@ -161,6 +166,16 @@ class TubeHausPackageTests(unittest.TestCase):
         self.assertFalse(ci["supportPromoted"])
         self.assertEqual(ci["windows10Acceptance"], "not-run")
         self.assertEqual(ci["windows11Acceptance"], "not-run")
+        self.assertFalse(ci["appliesToCurrentPackage"])
+        self.assertEqual(ci["currentPackageVersion"], self.manifest["version"])
+        self.assertEqual(ci["routerPort"], 8086)
+        self.assertEqual(ci["generatedConfigurationAssertions"], {
+            "ATLAS_ROUTER_PORT": "8086",
+            "HT_PUBLIC_URL": "http://127.0.0.1:8086",
+        })
+        self.assertEqual(ci["healthCheckUrl"], self.manifest["actions"]["healthCheck"]["url"])
+        historical = ci["historicalRuns"]
+        self.assertTrue(any(run["routerPort"] == 8080 and run["runId"] == 50498751771 for run in historical))
         report = load_json(REPO_ROOT / "extensions" / "tubehaus" / "evidence" / "windows-port-8080-user-report.json")
         self.assertFalse(report["agentAccessedMachine"])
         self.assertEqual(report["result"], "failed")

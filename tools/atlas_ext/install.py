@@ -17,6 +17,7 @@ from .actions import (
     check_required_artifacts,
     platform_key,
     requires_unverified_acknowledgement,
+    unverified_acknowledgement_required,
 )
 from .artifacts import copy_verified_file, extract_archive, http_fetch, verify_file
 from .config import environment_config_bytes
@@ -126,11 +127,12 @@ def install_manifest(
         item for item in manifest["platforms"]
         if platform_key(item["os"], item["architecture"]) == target
     )
-    installation_mode = (
-        "unverified-acknowledged"
-        if requires_unverified_acknowledgement(manifest, platform)
-        else "verified"
-    )
+    if not requires_unverified_acknowledgement(manifest, platform):
+        installation_mode = "verified"
+    elif unverified_acknowledgement_required(manifest, platform):
+        installation_mode = "unverified-acknowledged"
+    else:
+        installation_mode = "unverified-owner-opt-in"
     action_name = "update" if updating else "install"
     transaction = manifest["actions"][action_name]
     artifacts = {item["id"]: item for item in manifest["artifacts"]}

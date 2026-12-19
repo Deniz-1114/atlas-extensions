@@ -164,6 +164,13 @@ def validate_manifest(
             pass
     unverified_policy = manifest.get("unverifiedInstallation")
     allows_unverified = bool(unverified_policy and unverified_policy.get("enabled") is True)
+    if unverified_policy:
+        acknowledgement_required = unverified_policy.get("acknowledgementRequired", True)
+        phrase = unverified_policy.get("confirmationPhrase")
+        if acknowledgement_required and not isinstance(phrase, str):
+            issues.append("unverifiedInstallation: acknowledgementRequired=true requires confirmationPhrase")
+        if not acknowledgement_required and "confirmationPhrase" in unverified_policy:
+            issues.append("unverifiedInstallation: acknowledgementRequired=false must omit confirmationPhrase")
     if manifest["status"] == "installable" and not allows_unverified and not any(
         p["support"] == "supported" and p["verification"] == "passed" for p in manifest["platforms"]
     ):
@@ -441,8 +448,8 @@ def validate_manifest(
                 pass
 
     # Fully verified targets run the same gate used by installation. An
-    # unverified policy is checked structurally here and requires the user's
-    # exact acknowledgement when an actual install/run command is invoked.
+    # unverified policy is checked structurally here and enforces its declared
+    # acknowledgement choice when an actual install/run command is invoked.
     if not issues and manifest["status"] == "installable" and not allows_unverified:
         for platform in manifest["platforms"]:
             if platform["support"] == "supported":

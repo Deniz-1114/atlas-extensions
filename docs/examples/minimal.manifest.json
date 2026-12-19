@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "id": "demo-extension",
   "name": "Demo Extension",
   "description": "A fictional, blocked example showing the minimum manifest structure for extension authors.",

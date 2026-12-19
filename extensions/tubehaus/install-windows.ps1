@@ -16,13 +16,11 @@
 param(
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path,
     [string]$InstallRoot = (Join-Path $env:LOCALAPPDATA "Atlas\TubeHaus"),
-    [string]$Confirmation,
     [switch]$SmokeOnce
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
-$phrase = "INSTALL UNVERIFIED TUBEHAUS ON WINDOWS"
 
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT -or -not [Environment]::Is64BitOperatingSystem) {
     throw "This installer requires native 64-bit Windows."
@@ -36,14 +34,6 @@ if ($LASTEXITCODE -ne 0) {
 Write-Warning "UNVERIFIED SOFTWARE: independent review and clean Windows 10/11 acceptance are incomplete."
 Write-Warning "Only the reduced core will be installed. Optional SABR/yt-dlp/FFmpeg/bgutil/whisper helpers remain disabled."
 Write-Host "Program, data, cache, and logs will be separated under: $InstallRoot"
-$confirmation = if ($PSBoundParameters.ContainsKey("Confirmation")) {
-    $Confirmation # Non-interactive CI/invocation; the exact phrase is still mandatory.
-} else {
-    Read-Host "Type exactly '$phrase' to install and run"
-}
-if ($confirmation -cne $phrase) {
-    throw "Acknowledgement did not match. Nothing was installed."
-}
 
 $helperRoot = Join-Path $env:LOCALAPPDATA "Atlas\TubeHausHelper"
 $helperPython = Join-Path $helperRoot "Scripts\python.exe"
@@ -78,7 +68,7 @@ foreach ($name in $roots.Keys) {
     $common += @("--$name", $roots[$name])
 }
 $installArguments = @("--repo-root", $RepoRoot, "install") + $common + @(
-    "--os", "windows", "--arch", "x64", "--accept-unverified", $confirmation
+    "--os", "windows", "--arch", "x64"
 )
 $receipt = Join-Path $roots["program"] "atlas-extension-receipt.json"
 if (Test-Path $receipt) {
@@ -87,7 +77,7 @@ if (Test-Path $receipt) {
 Invoke-Atlas -Arguments $installArguments
 
 $receiptData = Get-Content -Raw -Path $receipt | ConvertFrom-Json
-if ($receiptData.installationMode -ne "unverified-acknowledged" -or
+if ($receiptData.installationMode -ne "unverified-owner-opt-in" -or
     $receiptData.platformSupport -ne "unverified" -or
     $receiptData.platformVerification -ne "not-run" -or
     $receiptData.trustReviewStatus -ne "proposed") {
@@ -99,7 +89,7 @@ if (-not (Test-Path -PathType Leaf $installedPython)) {
 }
 
 $runArguments = @("--repo-root", $RepoRoot, "run") + $common + @(
-    "--os", "windows", "--arch", "x64", "--accept-unverified", $confirmation
+    "--os", "windows", "--arch", "x64"
 )
 if ($SmokeOnce) {
     $runArguments += "--smoke-once"
