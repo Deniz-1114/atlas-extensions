@@ -10,7 +10,7 @@ Changes proposed:
 2. Move live-caption temporary files from `/var/tmp` to `HT_STATE/live-captions`.
 3. Replace `nice` with Windows `CREATE_BELOW_NORMAL_PRIORITY_CLASS` when available, preserving the intended lower priority rather than simply removing it.
 
-These changes do not resolve dependency locking, Deno `--allow-all`, SABR browser cleanup, routing, binary verification, or clean-machine testing. They are insufficient to enable installation.
+These changes do not resolve the second `rm -rf` in `saved.py`, POSIX `PATH` edits, by-name FFmpeg lookup, dependency locking, Deno/SABR/EJS permissions, browser/process cleanup, optional-route disable gates, routing, binary verification, or clean-machine testing. The proposal is incomplete and insufficient to enable installation.
 
 ## Static verification performed
 
