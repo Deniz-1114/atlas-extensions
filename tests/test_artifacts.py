@@ -8,6 +8,7 @@ import threading
 import unittest
 import zipfile
 from contextlib import contextmanager
+from unittest import mock
 from pathlib import Path
 from typing import Iterator
 
@@ -166,6 +167,23 @@ class ExtractionTests(unittest.TestCase):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
                 with self.assertRaises(AtlasExtensionError):
                     self.extract(payload, artifact_for(payload), Path(temporary))
+
+    def test_windows_name_normalization_cannot_hide_a_backslash(self) -> None:
+        payload = zip_bytes({"a\\b": b"bad"})
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / "archive"
+            archive.write_bytes(payload)
+            # Simulate ZipInfo's Windows reader behavior on every test host:
+            # filename is normalized, while orig_filename retains archive bytes.
+            with mock.patch("zipfile.os.sep", "\\"):
+                with zipfile.ZipFile(archive) as bundle:
+                    member = bundle.infolist()[0]
+                    self.assertEqual(member.filename, "a/b")
+                    self.assertEqual(member.orig_filename, "a\\b")
+                with self.assertRaises(AtlasExtensionError) as caught:
+                    extract_archive(artifact_for(payload), archive, root / "program")
+                self.assertEqual(caught.exception.code, "UNSAFE_PATH")
 
     def test_zip_symlink_is_rejected(self) -> None:
         output = __import__("io").BytesIO()
