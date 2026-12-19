@@ -3,20 +3,22 @@
   "extensionId": "tubehaus",
   "status": "passed",
   "passed": true,
-  "scope": "Real GitHub-hosted Windows execution of the per-user PowerShell installer, receipt checks, native Job Object smoke start/stop, same-manifest transactional update/restart, corrupt-update checksum refusal with byte preservation, restart of prior bytes, uninstall, and data-preservation checks. This is not clean Windows 10/11 acceptance.",
-  "testedCommit": "fe0b85abec2ff40e232922aef18828e1d8395547",
-  "testedManifestSha256": "7eaa0b8b9b1799d0cf22dc13d23333e5126bd57e535c7720c87872d0c3a2987c",
+  "scope": "Real GitHub-hosted Windows execution of the per-user PowerShell installer with no confirmation argument, owner-opt-in receipt checks, native Job Object smoke start/stop, same-manifest transactional update/restart, corrupt-update checksum refusal with byte preservation, restart of prior bytes, uninstall, and data-preservation checks. This is not clean Windows 10/11 acceptance.",
+  "testedCommit": "6e0b2cde5aeacf76ba6991ffd7ac1944dd55c717",
+  "testedManifestSha256": "5d18a42c13fe7ebfdf6c4d48298270de37aefb100fc0e0ae6ca4317d170ff5e9",
   "routerPort": 8086,
   "run": {
-    "id": 50499938313,
-    "url": "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50499938313",
-    "jobId": 155821103709,
+    "id": 50501153472,
+    "url": "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50501153472",
+    "jobId": 155824839783,
     "jobName": "Install and run TubeHaus through the Windows installer",
     "runnerLabel": "windows-latest",
     "operatingSystem": "not recorded in the retrieved step metadata",
-    "startedAt": "2026-12-19T14:39:07Z",
-    "completedAt": "2026-12-19T14:40:14Z",
-    "conclusion": "success"
+    "startedAt": "2026-12-19T14:51:26Z",
+    "completedAt": "2026-12-19T14:52:30Z",
+    "conclusion": "success",
+    "embeddedRuntimeJobId": 155824839780,
+    "artifactRecomputeJobId": 155824839737
   },
   "observedSteps": {
     "powerShellInstallerExecuted": "passed",
@@ -29,15 +31,19 @@
     "priorReceiptProgramConfigurationAndDataByteIdenticalAfterRefusal": "passed",
     "priorInstallationRestartAfterRefusal": "passed",
     "uninstall": "passed",
-    "persistentDataSentinelPreservedAfterUninstall": "passed"
+    "persistentDataSentinelPreservedAfterUninstall": "passed",
+    "installerInvokedWithoutConfirmationArgument": "passed",
+    "ownerOptInReceiptWithoutTypedAcknowledgement": "passed"
   },
   "receiptAssertions": {
-    "installationMode": "unverified-acknowledged",
+    "installationMode": "unverified-owner-opt-in",
     "platformSupport": "unverified",
     "platformVerification": "not-run",
     "trustReviewStatus": "proposed",
     "installOperation": "install",
-    "updateOperation": "update"
+    "updateOperation": "update",
+    "acknowledgementRequired": false,
+    "confirmationArgument": "not supplied"
   },
   "actualWindowsExecution": true,
   "userPhysicalMachineAccess": false,
@@ -65,7 +71,7 @@
     "The real Windows corrupt-update case proves checksum refusal and byte preservation before swap, not a Windows swap-fault rollback; swap rollback is covered separately by synthetic fault-injection tests.",
     "Optional SABR, FFmpeg, whisper, bgutil, yt-dlp, Deno, Caddy, WARP, Docker, and WSL2 remain excluded or disabled.",
     "The exact tested commit and manifest hash are recorded above; later executable/manifest changes require their own execution evidence.",
-    "The confirmation run and this push run tested commit fe0b85a; any later commit requires its own final-HEAD result even when only documentation/evidence changed."
+    "The confirmation run and this push run tested commit 6e0b2cd; any later commit requires its own final-HEAD result even when only documentation/evidence changed."
   ],
   "generatedConfigurationAssertions": {
     "ATLAS_ROUTER_PORT": "8086",
@@ -74,15 +80,30 @@
   "healthCheckUrl": "http://127.0.0.1:8086/api/p/health",
   "upstreamUrl": "http://127.0.0.1:3010",
   "confirmationRun": {
-    "id": 50499948651,
-    "url": "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50499948651",
+    "id": 50501165477,
+    "url": "https://github.com/Deniz-1114/atlas-extensions/actions/runs/50501165477",
     "event": "pull_request",
-    "installerJobId": 155821093786,
-    "embeddedRuntimeJobId": 155821093843,
-    "artifactRecomputeJobId": 155821093766,
+    "installerJobId": 155824870272,
+    "embeddedRuntimeJobId": 155824870295,
+    "artifactRecomputeJobId": 155824870173,
     "conclusion": "success"
   },
   "historicalRuns": [
+    {
+      "packageVersion": "0.2.1",
+      "testedCommit": "fe0b85abec2ff40e232922aef18828e1d8395547",
+      "testedManifestSha256": "7eaa0b8b9b1799d0cf22dc13d23333e5126bd57e535c7720c87872d0c3a2987c",
+      "routerPort": 8086,
+      "installationMode": "unverified-acknowledged",
+      "runId": 50499938313,
+      "installerJobId": 155821103709,
+      "confirmationRunId": 50499948651,
+      "confirmationInstallerJobId": 155821093786,
+      "startedAt": "2026-12-19T14:39:07Z",
+      "completedAt": "2026-12-19T14:40:14Z",
+      "conclusion": "success",
+      "note": "Historical package 0.2.1 / router 8086 result using typed acknowledgement. It does not validate package 0.2.2 or its no-prompt installer."
+    },
     {
       "testedCommit": "a5e64838085a1291191cdd9742fada88de9b6efe",
       "testedManifestSha256": "5f4e256b1286db252fe9608c8c0f30ad3e3549c463a02fcaff6099b0683f7bc7",
@@ -92,11 +113,12 @@
       "startedAt": "2026-12-19T14:27:03Z",
       "completedAt": "2026-12-19T14:28:12Z",
       "conclusion": "success",
-      "note": "Historical package 0.2.0 / router 8080 result. It does not validate package 0.2.1 or router 8086."
+      "note": "Historical package 0.2.0 / router 8080 result. It does not validate package 0.2.1, package 0.2.2, or router 8086."
     }
   ],
-  "packageVersion": "0.2.1",
-  "appliesToCurrentPackage": false,
+  "packageVersion": "0.2.2",
+  "appliesToCurrentPackage": true,
   "currentPackageVersion": "0.2.2",
-  "currentRevisionNote": "This top-level record is the earlier acknowledged 0.2.1 run. Package 0.2.2 removes typed acknowledgement and requires its own Windows execution evidence; no result is transferred automatically."
+  "currentRevisionNote": "This top-level record applies to package 0.2.2 and the manifest hash above. Earlier acknowledged and port-8080 runs are retained separately as historical evidence.",
+  "priorAcknowledgedReceiptCompatibility": "Synthetic Linux unit test passed for update from unverified-acknowledged to unverified-owner-opt-in with data preserved; no user physical-machine update was run."
 }

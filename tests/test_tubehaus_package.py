@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import tempfile
 import unittest
@@ -166,8 +167,13 @@ class TubeHausPackageTests(unittest.TestCase):
         self.assertFalse(ci["supportPromoted"])
         self.assertEqual(ci["windows10Acceptance"], "not-run")
         self.assertEqual(ci["windows11Acceptance"], "not-run")
-        self.assertFalse(ci["appliesToCurrentPackage"])
+        self.assertTrue(ci["appliesToCurrentPackage"])
+        self.assertEqual(ci["packageVersion"], self.manifest["version"])
         self.assertEqual(ci["currentPackageVersion"], self.manifest["version"])
+        self.assertEqual(ci["testedManifestSha256"], hashlib.sha256(self.path.read_bytes()).hexdigest())
+        self.assertEqual(ci["receiptAssertions"]["installationMode"], "unverified-owner-opt-in")
+        self.assertFalse(ci["receiptAssertions"]["acknowledgementRequired"])
+        self.assertEqual(ci["receiptAssertions"]["confirmationArgument"], "not supplied")
         self.assertEqual(ci["routerPort"], 8086)
         self.assertEqual(ci["generatedConfigurationAssertions"], {
             "ATLAS_ROUTER_PORT": "8086",
@@ -176,6 +182,7 @@ class TubeHausPackageTests(unittest.TestCase):
         self.assertEqual(ci["healthCheckUrl"], self.manifest["actions"]["healthCheck"]["url"])
         historical = ci["historicalRuns"]
         self.assertTrue(any(run["routerPort"] == 8080 and run["runId"] == 50498751771 for run in historical))
+        self.assertTrue(any(run["runId"] == 50499938313 and run["installationMode"] == "unverified-acknowledged" for run in historical))
         report = load_json(REPO_ROOT / "extensions" / "tubehaus" / "evidence" / "windows-port-8080-user-report.json")
         self.assertFalse(report["agentAccessedMachine"])
         self.assertEqual(report["result"], "failed")
