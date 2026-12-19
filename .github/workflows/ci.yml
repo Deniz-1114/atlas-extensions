@@ -141,11 +141,12 @@ jobs:
         run: python scripts/verify_verified_artifacts.py --cache "$env:ATLAS_ARTIFACT_CACHE"
 
       - name: Run hermetic tests and real server/router processes
+        shell: pwsh
         env:
           ATLAS_ARTIFACT_CACHE: ${{ runner.temp }}/atlas-windows-process
         run: >-
           python scripts/verify_tubehaus_adaptation.py
-          --source "$env:ATLAS_ARTIFACT_CACHE/tubehaus-source-v2-10-0.zip"
+          --source "${env:ATLAS_ARTIFACT_CACHE}/tubehaus-source-v2-10-0.zip"
           --runtime-tests
           --process-smoke
           --external-runtime

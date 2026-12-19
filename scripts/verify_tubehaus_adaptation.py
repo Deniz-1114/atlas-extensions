@@ -606,6 +606,10 @@ def main() -> int:
         else:
             payload = {"code": "ADAPTATION_VERIFICATION_FAILED", "message": str(error), "details": {}}
         print(json.dumps({"ok": False, "error": payload}, indent=2), file=sys.stderr)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            message = json.dumps(payload, separators=(",", ":"))
+            message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            print(f"::error::TubeHaus verifier failed: {message[:6000]}")
         return 1
 
 
