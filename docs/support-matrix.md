@@ -1,6 +1,6 @@
 # Support matrix
 
-Last updated: 2026-12-19. “Tested” below refers only to explicitly identified helper/proposal/Linux execution or historical CI, never implicit platform support.
+Last updated: 2026-12-19. “Tested” below refers only to explicitly identified helper/proposal/Linux execution or identified scoped CI (historical or current), never implicit platform support.
 
 ## Extension catalog
 
@@ -24,7 +24,7 @@ Last updated: 2026-12-19. “Tested” below refers only to explicitly identifie
 | Separate TubeHaus `app-v3.0.0` desktop app | Windows desktop | **Not selected / not evidenced** | Release inspection only | Its tag has no `server/` tree and its release notes say the server remains v2.10.0. It is not the payload for package `0.3.0`. |
 | Atlas Android `.aar` | Android | **Atlas-only** | Not included | No AAR is committed or repackaged in this extensions repository. |
 
-## Current working-tree local evidence — not final Windows acceptance
+## Current working-tree and identified CI evidence — not final Windows acceptance
 
 | Check | Observed result | Limit |
 |---|---|---|
@@ -36,10 +36,10 @@ Last updated: 2026-12-19. “Tested” below refers only to explicitly identifie
 | Native router protocol tests | **16 passed** | Linux protocol tests, not independent security review or Windows execution. |
 | Loopback integration | Seven checks passed for the exact adapted snapshot | Health, pinned index/auth, static asset, HTML routing, and disabled routes only; no real search/playback. |
 | Real OS-process smoke | **10 checks passed** over clean-state and preserved-config fixture attempts | Local Linux/external Python only; auth-mode fixture and personal-route refusal are not migration, embedded-runtime, graceful-stop, or clean Windows acceptance. |
-| Verified artifact recompute | New TubeHaus source passed; broader script stopped on unchanged CPython release-asset TLS/SSL EOF | No full five-artifact recompute or new CPython pass is claimed. Earlier artifact evidence remains separately scoped. |
-| Current-payload scoped Windows CI | See `../extensions/tubehaus/evidence/windows-ci-main-41edb3d.json` (initially `not-run`) | Only an identified run bound to the exact commit/manifest may change it; never clean Windows 10/11 or independent review. |
+| Verified artifact recompute | New TubeHaus source passed locally; the broader local script stopped on unchanged CPython release-asset TLS/SSL EOF. The later identified CI artifact-recompute job `155947611255` passed. | The local failure is not rewritten as a pass. CI scope is separate in `windows-ci-main-41edb3d.json`; neither result is clean-target acceptance. |
+| Current-payload scoped Windows CI | **Passed** run `50540591312` at exact candidate commit `e89a8a3fcf44c10d2c524717b8556d4f27233567`; all five jobs passed | See `../extensions/tubehaus/evidence/windows-ci-main-41edb3d.json`. Any later HEAD requires separate identified evidence; this is never clean Windows 10/11 or independent review. Raw logs were unavailable, so no extra log-only claims are made. |
 | Historical scoped real Windows CI | Package `0.2.2` / v2.10.0 passed identified installer/Job Object checks on `8086` | **Not applicable to package `0.3.0`**, not a user physical machine, and not clean Windows 10/11. |
 | Historical TubeHaus exact-tag/adapted 447-test suites | Earlier baseline passed; final old-adaptation runs had one visitor-identity failure also reproduced on the unmodified control | Historical context only; no current main-snapshot full-suite pass is claimed. See `../extensions/tubehaus/evidence/test-results.md`. |
-| Clean Windows 10/11 TubeHaus acceptance for package `0.3.0` | **NOT RUN** | Windows installer/process execution, real search/playback, restart/update/rollback, SSL validation, independent reviews, and real Starter integration remain required. |
+| Clean Windows 10/11 TubeHaus acceptance for package `0.3.0` | **NOT RUN** | Clean-target installer/process acceptance, real search/playback, restart/update/rollback, SSL validation, independent reviews, and real Starter integration remain required. |
 
 Previous helper CI results and exact run/job IDs are in [CI verification](ci-verification.md). Current results and boundaries are in [the verification report](../final-report.md). The owner-authorized opt-in applies only to the explicitly identified TubeHaus reduced-core bytes and was freshly retained for package `0.3.0`; it does not waive hashes, transaction safeguards, Windows verification, independent review, or support gates. The user's separate port-`8086` request scopes configuration only. Optional helpers remain disabled, and neither Linux tests nor the separate desktop app promote support.

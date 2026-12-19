@@ -285,6 +285,13 @@ class TubeHausPackageTests(unittest.TestCase):
                 current_ci["runUrl"],
                 f"https://github.com/Deniz-1114/atlas-extensions/actions/runs/{current_ci['runId']}",
             )
+            self.assertEqual(current_ci["testedCommit"], current_ci["run"]["headSha"])
+            self.assertEqual(current_ci["runId"], current_ci["run"]["id"])
+            self.assertEqual(current_ci["runUrl"], current_ci["run"]["url"])
+            self.assertEqual(current_ci["run"]["status"], "completed")
+            self.assertEqual(current_ci["run"]["conclusion"], "success")
+            self.assertEqual(len(current_ci["jobs"]), 5)
+            self.assertTrue(all(job["conclusion"] == "success" for job in current_ci["jobs"]))
             self.assertEqual(result["currentPayloadWindowsExecution"], "passed-scoped-windows-latest")
             for name in ("install", "embeddedRuntime", "router", "serverHealth", "jobObject", "sameManifestUpdate", "corruptUpdateRefusal", "uninstall"):
                 self.assertEqual(current_ci["checks"][name], "passed", name)
