@@ -1,0 +1,39 @@
+{
+  "format": "atlas-helper-local-wheel-build-v1",
+  "ok": true,
+  "scope": "deterministic-proposal-wheel-build-and-record-verification-only",
+  "originalWheel": {
+    "sha256": "4f488008d25a715837df79472aad06ea052d20e14ad3a02609bbb0fbd746b8be",
+    "size": 12778
+  },
+  "adaptedPlugin": {
+    "path": "plugin/yt_dlp_plugins/extractor/getpot_bgutil_http.py",
+    "sha256": "8a43c6abf504e4d60bf76e042ce39446f8401dd79bf17fff64b6f8a9bea04ebc",
+    "size": 9246
+  },
+  "wheel": {
+    "sha256": "b42935cf64784d386d4b55786e9380af7b7fb174f7b5b5f55617e4c5af9e7575",
+    "size": 25357,
+    "memberCount": 5,
+    "membersSha256": "ed600b08bd76de9ccda0162f864a43741af2aa787136541a3dfe9150dbf3a254"
+  },
+  "adaptation": {
+    "path": "extensions/tubehaus/patches/bgutil-authenticated-loopback.2.0.2.proposed.json",
+    "sha256": "a00cbb2d6aa49c2989908b52a6a2600c1099b3957c157bd0e087b836472c878a"
+  },
+  "planSha256": "fa7e7f8a9658d3a12172edb46c1e076abec63c52c6bc973d9d82322d861c1924",
+  "extractedLayout": {
+    "fileCount": 5,
+    "bytes": 24491,
+    "filesSha256": "3a8b1d8cff7997407f6acf13663fac7b4f325e6a827e1884f7f136eb5941c875"
+  },
+  "excludedPaths": [
+    "yt_dlp_plugins/extractor/getpot_bgutil_script.py"
+  ],
+  "recordVerified": true,
+  "imported": false,
+  "installed": false,
+  "helperExecuted": false,
+  "installationPermissionGranted": false,
+  "note": "Local deterministic artifact construction only; not a functional bgutil, Windows, safety, or support result."
+}

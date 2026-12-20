@@ -2,9 +2,11 @@
   "format": "atlas-artifact-verification-result-v1",
   "checkedAt": "2026-12-19",
   "mode": "offline-cache-recompute-and-defensive-extract",
-  "recordScope": "Historical offline result before CPython payload verification and before the owner-authorized unverified opt-in; not current package status.",
-  "currentEvidence": "artifact-verification.md and windows-ci-install-run.json",
+  "recordScope": "Historical offline result before CPython payload verification and before the owner-authorized unverified opt-in; not current package status. Its blocked value and original evidence pointers are historical.",
+  "currentEvidence": "artifact-verification-main-41edb3d.json and windows-ci-main-41edb3d.json",
+  "historicalEvidence": "artifact-verification.md and windows-ci-install-run.json",
   "extensionStatus": "blocked",
+  "extensionStatusScope": "Historical blocked value at this record's check. Current package 0.3.0 is installable only through the owner-authorized unverified opt-in; clean-target verification remains not-run and support remains unverified.",
   "installationGateEvaluated": false,
   "installationPermissionGranted": false,
   "verified": [

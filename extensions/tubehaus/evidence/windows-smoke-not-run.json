@@ -21,15 +21,15 @@
     "No clean Windows 10 or Windows 11 machine acceptance has completed; GitHub windows-latest CI is separate scoped evidence, not either exact target.",
     "Independent source, router, artifact, adaptation, and security reviews remain incomplete with zero recorded trust reviewers.",
     "Real direct-egress search, metadata, playback/range requests, routing/authentication acceptance, and persistent library behavior have not been accepted on clean Windows 10/11.",
-    "Newer-version migration, clean Windows update/rollback acceptance, SSL certificate validation, clean restart acceptance, and real Starter integration remain not-run; historical package 0.2.2 scoped CI covered same-manifest update/restart, corrupt-update checksum refusal with prior bytes preserved, install, Job Object smoke, uninstall, and a data-preservation sentinel, while separate fault-injection tests cover synthetic swap rollback. Current-payload scoped CI is separate in windows-ci-main-41edb3d.json.",
+    "Newer-version migration, clean Windows update/rollback acceptance, SSL certificate validation, clean restart acceptance, and real Starter integration remain not-run. Historical package 0.2.2 and current package 0.3.0 scoped CI each covered same-manifest update/restart, corrupt-update checksum refusal with prior bytes preserved, install, Job Object smoke, uninstall, and a data-preservation sentinel only for their identified commits; separate fault-injection tests cover synthetic swap rollback. Current-payload run 50540591312 at e89a8a3fcf44c10d2c524717b8556d4f27233567 is separate in windows-ci-main-41edb3d.json, and any later HEAD requires separate identified evidence.",
     "Upstream SABR/BotGuard broad privileges, browser cleanup, FFmpeg/whisper/bgutil/yt-dlp/Deno/Caddy behavior, and other optional-helper risks remain excluded or unresolved.",
     "The owner-authorized unverified opt-in does not satisfy clean-machine or two-review requirements and does not promote support status."
   ],
   "procedure": "docs/smoke-tests/windows-clean-machine.md",
-  "note": "This file records clean Windows 10/11 acceptance as NOT RUN. Its currentPayloadWindowsExecution field mirrors the current-payload scoped CI receipt, initially not-run; it must not be inferred from historical package 0.2.2 evidence. GitHub windows-latest is not a clean Windows 10 or 11 target and cannot change the top-level clean-machine status by itself.",
+  "note": "This file records clean Windows 10/11 acceptance as NOT RUN. Its currentPayloadWindowsExecution field mirrors the current-payload scoped CI receipt, which records run 50540591312 at exact candidate commit e89a8a3fcf44c10d2c524717b8556d4f27233567; later HEADs require separate identified evidence. GitHub windows-latest is not a clean Windows 10 or 11 target and cannot change the top-level clean-machine status by itself.",
   "packageVersion": "0.3.0",
   "upstreamCommit": "41edb3dcc8723c8ebaa6ec9a082024735a9e9be3",
   "sourceArtifactId": "tubehaus-source-main-41edb3d",
-  "currentPayloadWindowsExecution": "not-run",
+  "currentPayloadWindowsExecution": "passed-scoped-windows-latest",
   "historicalCiResultTransferred": false
 }

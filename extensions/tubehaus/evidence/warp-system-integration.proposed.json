@@ -1,0 +1,89 @@
+{
+  "format": "atlas-warp-system-integration-v1",
+  "revision": 1,
+  "status": "proposed-blocked-no-runner-no-elevation-performed",
+  "inputRegisterRevision": 2,
+  "artifactInput": "warp-windows-x64-msi",
+  "productCode": "{31CF6907-3DED-4731-9932-37251AB4FAB4}",
+  "scope": "Separate machine-wide Cloudflare WARP integration. This document is not an executable permission and is not invoked by TubeHaus, the native router, or the per-user staging executor.",
+  "securityBoundary": {
+    "administratorRequired": true,
+    "silentElevation": false,
+    "selfElevation": false,
+    "serverMayInvoke": false,
+    "requiredCaller": "An explicitly invoked, reviewed elevated runner after every blocker is cleared; no such runner is included in this proposal.",
+    "requiredEvidence": "Process token elevation query, exact MSI size/SHA-256 CI receipt, exact-target warp-cli help, protocol probe, network-state backup, and two independent trust reviews"
+  },
+  "fixedArgvOperations": [
+    {
+      "id": "snapshot-warpcli",
+      "argv": ["<verified-warp-cli>", "status"],
+      "status": "command-shape-proposed-exact-target-help-not-captured"
+    },
+    {
+      "id": "snapshot-winhttp",
+      "argv": ["<absolute-system32>\\netsh.exe", "winhttp", "show", "proxy"],
+      "status": "receipt-only-locale-independent-restore-api-not-implemented"
+    },
+    {
+      "id": "snapshot-service",
+      "argv": ["<absolute-system32>\\sc.exe", "query", "CloudflareWARP"],
+      "status": "receipt-only-service-name-requires-exact-target-confirmation"
+    },
+    {
+      "id": "install",
+      "argv": ["<absolute-system32>\\msiexec.exe", "/i", "<verified-warp-msi>", "/qn", "/norestart"],
+      "status": "blocked-placeholder-not-executable"
+    },
+    {
+      "id": "configure-proxy-mode",
+      "argv": ["<verified-warp-cli>", "set", "mode", "proxy"],
+      "status": "unverified-exact-target-command"
+    },
+    {
+      "id": "configure-proxy-port",
+      "argv": ["<verified-warp-cli>", "set", "proxy", "port", "40000"],
+      "status": "unverified-exact-target-command"
+    },
+    {
+      "id": "connect",
+      "argv": ["<verified-warp-cli>", "connect"],
+      "status": "unverified-exact-target-command"
+    },
+    {
+      "id": "disconnect",
+      "argv": ["<verified-warp-cli>", "disconnect"],
+      "status": "unverified-exact-target-command"
+    },
+    {
+      "id": "uninstall",
+      "argv": ["<absolute-system32>\\msiexec.exe", "/x", "{31CF6907-3DED-4731-9932-37251AB4FAB4}", "/qn", "/norestart"],
+      "status": "blocked-until-network-state-restoration-is-proven"
+    }
+  ],
+  "protocolGate": {
+    "assumed": "HTTP CONNECT on 127.0.0.1:40000 only as a hypothesis",
+    "requiredProbe": "An explicit loopback urllib ProxyHandler request to https://www.cloudflare.com/cdn-cgi/trace with inherited proxy variables removed, bounded response, TLS verification enabled, and warp=on validated; raw CONNECT framing and SOCKS detection must also be recorded.",
+    "currentResult": "not-run",
+    "tubehausProxySetting": "https and http proxy URLs may use http://127.0.0.1:40000 only after that exact probe passes; no SOCKS-only or port-protocol assumption is permitted"
+  },
+  "stateAndRollback": {
+    "stateRoot": "%ProgramData%\\AtlasTubeHaus\\warp",
+    "stateAcl": "Administrators and SYSTEM only; per-user TubeHaus state must not contain registration or network credentials",
+    "beforeReceipt": "Exact installer/product version, warp-cli status/help, service state, WinHTTP default proxy via a locale-independent API, every affected user's WinINET proxy state, routes, DNS suffix/search state, and a bounded Cloudflare trace",
+    "rotation": "disconnect then connect only; never create a new registration during rotation",
+    "minimumRotationIntervalSeconds": 21600,
+    "maximumRotationsPerRollingDay": 2,
+    "failureAction": "Restore the captured mode, proxy port, connection state, WinHTTP/WinINET settings, routes and DNS state; preserve the registration; emit a failure receipt and stop further rotation",
+    "uninstallAction": "Prove restoration first, then use the pinned product code; verify service, proxy, routes, DNS and per-user settings afterward",
+    "currentResult": "not-implemented-not-run"
+  },
+  "executionBlocked": [
+    "WARP MSI payload size and recomputed SHA-256 receipt are missing",
+    "Exact 26.9.4083.0 warp-cli commands, service name, mode names, proxy listener protocol, and registration behavior are unverified",
+    "No reviewed elevated runner or process-token elevation check exists",
+    "Locale-independent WinHTTP and every-affected-user WinINET backup/restoration is not implemented",
+    "Routes, DNS, firewall, sleep/resume, restart, rollback, uninstall, and clean Windows 10/11 behavior are not tested",
+    "Two independent trust reviews are absent"
+  ]
+}

@@ -2,7 +2,7 @@
   "format": "atlas-artifact-verification-result-v1",
   "checkedAt": "2026-12-19",
   "mode": "exact-source-recompute-defensive-extract-and-git-byte-comparison",
-  "recordScope": "Current package 0.3.0 source-artifact result. The broader all-verified-artifact script stopped when the unchanged CPython download failed with TLS/SSL EOF; that is not recorded as a full-suite pass.",
+  "recordScope": "Current package 0.3.0 local source-artifact result. The broader local all-verified-artifact script stopped when the unchanged CPython download failed with TLS/SSL EOF; that local attempt is not recorded as a full-suite pass. The later identified CI artifact-recompute result is separate in windows-ci-main-41edb3d.json and does not rewrite this local failure.",
   "packageVersion": "0.3.0",
   "upstreamCommit": "41edb3dcc8723c8ebaa6ec9a082024735a9e9be3",
   "extensionStatus": "installable",

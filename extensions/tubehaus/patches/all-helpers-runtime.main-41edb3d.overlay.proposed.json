@@ -1,0 +1,224 @@
+{
+  "format": "atlas-source-adaptation-v1",
+  "id": "all-helpers-runtime-main-41edb3d-overlay",
+  "upstreamCommit": "41edb3dcc8723c8ebaa6ec9a082024735a9e9be3",
+  "baseAdaptation": {
+    "id": "native-windows-runtime-main-41edb3d",
+    "sha256": "89cbd130c35e05b611ff8261c86dd9e590c5ba86049df167b6e431a1c289a815",
+    "applicationOrder": "apply base adaptation first; every expectedSha256 in this overlay is the base-adapted or untouched-upstream hash"
+  },
+  "license": "AGPL-3.0",
+  "status": "proposed-not-reviewed-not-tested-on-windows",
+  "notice": "Proposal-only derivative overlay. Apply after native-windows-runtime-main-41edb3d. No helper is enabled by this file and no Windows/support claim is made.",
+  "tracking": "Rebase both layers manually for every upstream commit; never carry hashes forward automatically.",
+  "addedFiles": [
+    {
+      "path": "tubehaus/server/parts/helper_process.py",
+      "packagePath": "patches/all-helpers/helper_process.py",
+      "sha256": "3cbeb98a585d6965862b626dff7a9c615014b6b4c6c69e894c7236dafd16ce8a",
+      "applicationOrder": "copy before applying this overlay; helper_process loads before base; supervisor is launched externally"
+    },
+    {
+      "path": "tubehaus/server/parts/helper_job_supervisor.py",
+      "packagePath": "patches/all-helpers/helper_job_supervisor.py",
+      "sha256": "3023002da7fe4d5da79253e709bc33d1c3204a6920c6028d0581e55bf2119e6b",
+      "applicationOrder": "copy before applying this overlay; helper_process loads before base; supervisor is launched externally"
+    },
+    {
+      "path": "tubehaus/server/yt_dlp_launcher.py",
+      "packagePath": "patches/all-helpers/yt_dlp_launcher.py",
+      "sha256": "a80eeff02cf402adb3e5f4518861ba0a653eddc13288194c58b5266a75cb2b56",
+      "applicationOrder": "fixed isolated-Python launcher; fixed isolated-Python launcher under server; it derives the program root from its own reviewed location"
+    }
+  ],
+  "targets": [
+    {
+      "path": "tubehaus/server/parts/base.py",
+      "expectedSha256": "3b85927580fc5ceb1644705a77d6c2378b5de15ce5902f91c9df77809bd227d7",
+      "adaptedSha256": "9a03abc625ede8ed3dd37b107b8bb48697d5bed8fa5ac77400b25193e659eecb",
+      "reason": "Proposal-only all-helper containment, explicit paths, loopback authentication/routing, and separate WARP ownership.",
+      "replacements": [
+        {
+          "old": "YT_PROXY = env(\"HT_YT_PROXY\", \"\")                  # empty = direct egress; never assume a WARP proxy\nWARP_CLI = env(\"HT_WARP_CLI\", \"\")\ndef _absolute_file(path):\n    return (bool(path) and os.path.isabs(path) and os.path.isfile(path) and os.access(path, os.X_OK)\n            and (os.name != \"nt\" or path.lower().endswith(\".exe\")))\nWARP_ENABLED = env(\"HT_WARP\", \"0\") == \"1\" and _absolute_file(WARP_CLI)  # optional, never bundled\nWARP_ROTATE = WARP_ENABLED and env(\"HT_WARP_ROTATE\", \"0\") == \"1\"\nSABR = env(\"HT_SABR\", \"0\")                           # default off; upstream --allow-all opt-in is not approved\nif SABR not in (\"0\", \"1\", \"first\", \"only\"):\n    raise ValueError(\"HT_SABR must be 0, 1, first, or only\")\nSABR_PORT = int(env(\"HT_SABR_PORT\", \"3033\"))             # the SABR helper (server/sabr/sabr.mjs, run by deno), on 127.0.0.1\nYTDLP = env(\"HT_YTDLP\", \"\")\nYTDLP_ENABLED = env(\"HT_YTDLP_ENABLED\", \"0\") == \"1\" and _absolute_file(YTDLP)\nLIVE_STREAMS = YTDLP_ENABLED or SABR != \"0\"\nFFMPEG = env(\"HT_FFMPEG\", \"\")\nOFFLINE_SAVE = env(\"HT_OFFLINE_SAVE\", \"0\") == \"1\" and _absolute_file(FFMPEG)\nLIVE_CAPTIONS = env(\"HT_LIVE_CAPTIONS\", \"0\") == \"1\" and _absolute_file(FFMPEG) and YTDLP_ENABLED\nJS_RUNTIME = env(\"HT_JS\", \"\")\nEJS_ENABLED = env(\"HT_EJS\", \"0\") == \"1\" and _absolute_file(JS_RUNTIME) and \"deno\" in os.path.basename(JS_RUNTIME).lower()\nLT = env(\"HT_LIBRETRANSLATE\", \"\")                        # optional LibreTranslate URL (translation fallback)\nWHISPER_BIN = env(\"HT_WHISPER_BIN\", \"\")                  # whisper.cpp \"whisper-cli\"; empty = no live captions\nWHISPER_MODEL = env(\"HT_WHISPER_MODEL\", \"\")              # e.g. ggml-base-q5_1.bin\n# more live-caption engines to choose from in the player, as \"name=/path/to/cli,...\": each takes whisper-cli's\n# arguments (-m -f -l ...) and prints its \"[00:00:01.000 --> 00:00:03.000]  text\" lines\nLIVECC_ALT = env(\"HT_LIVECC_ALT\", \"\")\n",
+          "new": "YT_PROXY = env(\"HT_YT_PROXY\", \"\")                  # empty = direct; otherwise the manually managed loopback WARP proxy\nif YT_PROXY and YT_PROXY not in (\"127.0.0.1:40000\", \"[::1]:40000\"):\n    raise ValueError(\"HT_YT_PROXY must be 127.0.0.1:40000 or [::1]:40000\")\nWARP_CLI = \"\"\nWARP_ENABLED = False                               # warp-cli is owned only by the separate elevated integration\nWARP_ROTATE = False                                # no automatic registration, disconnect, or connect from TubeHaus\nif env(\"HT_WARP\", \"0\") == \"1\" or env(\"HT_WARP_ROTATE\", \"0\") == \"1\":\n    raise ValueError(\"WARP is managed separately; HT_WARP/HT_WARP_ROTATE are not server permissions\")\n\ndef _absolute_file(path):\n    return (bool(path) and os.path.isabs(path) and os.path.isfile(path) and os.access(path, os.X_OK)\n            and (os.name != \"nt\" or path.lower().endswith(\".exe\")))\ndef _absolute_existing(path):\n    return bool(path) and os.path.isabs(path) and os.path.isfile(path) and not os.path.islink(path)\ndef _absolute_directory(path):\n    return bool(path) and os.path.isabs(path) and os.path.isdir(path) and not os.path.islink(path)\ndef _unambiguous(path):\n    return not any(ord(character) < 32 or character in \",;\" for character in path)\n\nSABR = env(\"HT_SABR\", \"0\")                           # proposal default off; final enablement follows verification\nif SABR not in (\"0\", \"1\", \"first\", \"only\"):\n    raise ValueError(\"HT_SABR must be 0, 1, first, or only\")\nSABR_PORT = int(env(\"HT_SABR_PORT\", \"3033\"))\nif SABR_PORT != 3033:\n    raise ValueError(\"the proposal fixes SABR on loopback port 3033\")\nDENO_RUNTIME = env(\"HT_DENO\", \"\")\nJS_RUNTIME = DENO_RUNTIME\nYTDLP_PYTHON = env(\"HT_YTDLP_PYTHON\", \"\")\nYTDLP_LAUNCHER = env(\"HT_YTDLP_LAUNCHER\", \"\")\nYTDLP_PLUGIN_DIR = env(\"HT_YTDLP_PLUGIN_DIR\", \"\")\nBGUTIL_ENABLED = env(\"HT_BGUTIL\", \"0\") == \"1\"\nBGUTIL_VERSION = \"2.0.2\"\nBGUTIL_NODE = env(\"HT_BGUTIL_NODE\", \"\")\nBGUTIL_HOME = env(\"HT_BGUTIL_HOME\", \"\")\nBGUTIL_MAIN = env(\"HT_BGUTIL_MAIN\", \"\")\nBGUTIL_TOKEN_FILE = env(\"HT_BGUTIL_TOKEN_FILE\", \"\")\nBGUTIL_READY = (BGUTIL_ENABLED and _absolute_file(BGUTIL_NODE) and _absolute_directory(BGUTIL_HOME)\n                and _absolute_existing(BGUTIL_MAIN) and _absolute_directory(YTDLP_PLUGIN_DIR)\n                and _absolute_existing(BGUTIL_TOKEN_FILE)\n                and all(_unambiguous(path) for path in (BGUTIL_HOME, BGUTIL_MAIN, YTDLP_PLUGIN_DIR, BGUTIL_TOKEN_FILE)))\nYTDLP_ENABLED = (env(\"HT_YTDLP_ENABLED\", \"0\") == \"1\" and _absolute_file(YTDLP_PYTHON)\n                 and _absolute_existing(YTDLP_LAUNCHER) and (not BGUTIL_ENABLED or BGUTIL_READY))\nFFMPEG = env(\"HT_FFMPEG\", \"\")\nOFFLINE_SAVE = env(\"HT_OFFLINE_SAVE\", \"0\") == \"1\" and _absolute_file(FFMPEG)\nEJS_ENABLED = env(\"HT_EJS\", \"0\") == \"1\" and _absolute_file(DENO_RUNTIME) and \"deno\" in os.path.basename(DENO_RUNTIME).lower()\nWHISPER_BIN = env(\"HT_WHISPER_BIN\", \"\")\nWHISPER_MODEL = env(\"HT_WHISPER_MODEL\", \"\")\nLIVE_CAPTIONS = (env(\"HT_LIVE_CAPTIONS\", \"0\") == \"1\" and _absolute_file(FFMPEG) and YTDLP_ENABLED\n                 and _absolute_file(WHISPER_BIN) and _absolute_existing(WHISPER_MODEL))\nLIVECC_ALT = \"\"                                       # no arbitrary alternative caption executables\nCADDY_BIN = env(\"HT_CADDY\", \"\")                       # started separately with the reviewed loopback Caddyfile\nLIVE_STREAMS = YTDLP_ENABLED or SABR != \"0\"\nANY_HELPERS = any((SABR != \"0\", YTDLP_ENABLED, EJS_ENABLED, OFFLINE_SAVE, LIVE_CAPTIONS, BGUTIL_ENABLED))\nLT = env(\"HT_LIBRETRANSLATE\", \"\")                        # optional LibreTranslate URL (translation fallback)\n\nif env(\"HT_YTDLP_ENABLED\", \"0\") == \"1\" and not YTDLP_ENABLED:\n    raise ValueError(\"yt-dlp/bgutil enablement requires every reviewed absolute path and token file\")\nif SABR != \"0\" and not _absolute_file(DENO_RUNTIME):\n    raise ValueError(\"SABR requires the pinned absolute Deno executable\")\nif env(\"HT_EJS\", \"0\") == \"1\" and not EJS_ENABLED:\n    raise ValueError(\"EJS requires the pinned absolute Deno executable\")\nif env(\"HT_OFFLINE_SAVE\", \"0\") == \"1\" and not OFFLINE_SAVE:\n    raise ValueError(\"offline save requires the pinned absolute FFmpeg executable\")\nif env(\"HT_LIVE_CAPTIONS\", \"0\") == \"1\" and not LIVE_CAPTIONS:\n    raise ValueError(\"live captions require pinned FFmpeg, yt-dlp, whisper.cpp, and model paths\")\nif BGUTIL_ENABLED and not BGUTIL_READY:\n    raise ValueError(\"bgutil requires its pinned Node/server/plugin/token paths\")\n\n\ndef _ytdlp_command(proxy=None, client=None):\n    if not YTDLP_ENABLED:\n        raise RuntimeError(\"yt-dlp is disabled\")\n    command = [YTDLP_PYTHON, \"-I\", YTDLP_LAUNCHER, \"--ignore-config\", \"--no-config-locations\", \"--no-update\", \"--no-plugin-dirs\"]\n    if BGUTIL_ENABLED:\n        command += [\"--plugin-dirs\", YTDLP_PLUGIN_DIR]\n    if _absolute_file(DENO_RUNTIME):\n        if not _unambiguous(DENO_RUNTIME):\n            raise RuntimeError(\"ambiguous Deno path\")\n        command += [\"--js-runtimes\", \"deno:\" + DENO_RUNTIME]\n    else:\n        command += [\"--no-js-runtimes\"]\n    extractor_args = []\n    if client:\n        extractor_args.append(\"youtube:player_client=\" + client)\n    if BGUTIL_ENABLED:\n        extractor_args.append(\"youtubepot-bgutilhttp:token_file=\" + BGUTIL_TOKEN_FILE)\n    if extractor_args:\n        command += [\"--extractor-args\", \";\".join(extractor_args)]\n    if proxy:\n        command += [\"--proxy\", proxy if \"://\" in proxy else \"http://\" + proxy]\n    return command\n\n\ndef _ytdlp_environment(proxy=None):\n    environment = helper_environment(configured_proxy=False)\n    if proxy:\n        url = proxy if \"://\" in proxy else \"http://\" + proxy\n        for key in (\"HTTP_PROXY\", \"HTTPS_PROXY\", \"http_proxy\", \"https_proxy\"):\n            environment[key] = url\n    return environment\n\n"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/engine_tv.py",
+      "expectedSha256": "a91ed7001c28a303ce1d9ec5e5dd943a8adb4749dc7d958404fe403ec28af25b",
+      "adaptedSha256": "8ac0c68c591544287321ae38ee19fe4c226bbbf084d4666f74f293f72684daa7",
+      "reason": "Proposal-only all-helper containment, explicit paths, loopback authentication/routing, and separate WARP ownership.",
+      "replacements": [
+        {
+          "old": "EJS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), \"ejs\")",
+          "new": "EJS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), \"ejs\")"
+        },
+        {
+          "old": "cmd = [rt, \"run\", \"-q\", f\"--allow-read={EJS_DIR},{EJS_STATE}\", f\"--allow-write={EJS_STATE}\", \"--no-prompt\", script, EJS_DIR, mode, pre]",
+          "new": "cmd = [rt, \"run\", \"-q\", \"--cached-only\", \"--no-lock\", \"--no-prompt\", f\"--allow-read={EJS_DIR},{EJS_STATE}\", f\"--allow-write={EJS_STATE}\", script, EJS_DIR, mode, pre]"
+        },
+        {
+          "old": "    r = subprocess.run(cmd, input=payload, capture_output=True, text=True, timeout=90)",
+          "new": "    r = run_supervised(cmd, input_data=payload, env=helper_environment(configured_proxy=False), cwd=EJS_DIR, name=\"ejs-solver\", timeout=90, text=True)"
+        },
+        {
+          "old": "    return shutil.which(JS_RUNTIME)",
+          "new": "    return JS_RUNTIME"
+        },
+        {
+          "old": "    yt = shutil.which(YTDLP) or (YTDLP if os.path.exists(YTDLP) else \"\")",
+          "new": "    yt = YTDLP_PYTHON if YTDLP_ENABLED else \"\""
+        },
+        {
+          "old": "    out = subprocess.run([yt] + ([\"--proxy\", \"http://\" + YT_PROXY] if YT_PROXY else []) + [\n        \"--extractor-args\", \"youtube:player_client=web_embedded\", \"--no-warnings\", \"-j\", \"https://www.youtube.com/watch?v=\" + vid],\n        capture_output=True, text=True, timeout=120, env=os.environ.copy())",
+          "new": "    out = run_supervised(_ytdlp_command(YT_PROXY or None, \"web_embedded\") + [\n        \"--no-warnings\", \"-j\", \"https://www.youtube.com/watch?v=\" + vid],\n        env=_ytdlp_environment(YT_PROXY or None), cwd=STATE, name=\"yt-dlp-tv-resolve\", timeout=120, text=True, max_output=8388608)\n"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/captions_ytdlp.py",
+      "expectedSha256": "ba95fb7e00c1f8bc964028b768fe4e8480b7ec46525aacc5cb8fbbe8602e4cce",
+      "adaptedSha256": "323e03b71beb80de942e37afebee2c7723c8a7f0274b832193eb5d32be7eb5a0",
+      "reason": "Proposal-only all-helper containment, explicit paths, loopback authentication/routing, and separate WARP ownership.",
+      "replacements": [
+        {
+          "old": "cmd = [YTDLP] + ([\"--proxy\", proxy] if proxy else []) + [",
+          "new": "cmd = _ytdlp_command(proxy) + ["
+        },
+        {
+          "old": "out = subprocess.run(cmd, capture_output=True, text=True, timeout=90, env=os.environ.copy())",
+          "new": "out = run_supervised(cmd, env=_ytdlp_environment(proxy), cwd=tmp, name=\"yt-dlp-captions\", timeout=90, text=True)"
+        },
+        {
+          "old": "    out = subprocess.run([YTDLP] + ([\"--proxy\", \"http://\" + YT_PROXY] if YT_PROXY else []) + [\"--extractor-args\",\n                          \"youtube:player_client=mweb\", \"-j\", \"https://www.youtube.com/watch?v=\" + vid],\n                         capture_output=True, text=True, timeout=150, env=os.environ.copy())",
+          "new": "    out = run_supervised(_ytdlp_command(YT_PROXY or None, \"mweb\") + [\n        \"-j\", \"https://www.youtube.com/watch?v=\" + vid],\n        env=_ytdlp_environment(YT_PROXY or None), cwd=STATE, name=\"yt-dlp-live-resolve\", timeout=150, text=True, max_output=8388608)\n"
+        },
+        {
+          "old": "    # (install the bgutil-ytdlp-pot-provider plugin next to yt-dlp for the PO token)",
+          "new": "    # The adapted HTTP-only plugin and token file are supplied by _ytdlp_command."
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/engine_video.py",
+      "expectedSha256": "8d3a3e61a027ee0768be2b7a877b31da51e5b905de49d172cf63832c65fe02c4",
+      "adaptedSha256": "0146944e908fae42547c7ded8dd0b7661e9eb43bc82c08e1edc1f50a3ab4a98b",
+      "reason": "Proposal-only all-helper containment, explicit paths, loopback authentication/routing, and separate WARP ownership.",
+      "replacements": [
+        {
+          "old": "    return shutil.which(candidate)",
+          "new": "    return candidate"
+        },
+        {
+          "old": "SABR_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), \"sabr\")",
+          "new": "SABR_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), \"sabr\")"
+        },
+        {
+          "old": "    e = dict(os.environ, HT_SABR_PORT=str(SABR_PORT), HT_SABR_DIR=os.path.join(STATE, \"sabr\"),\n             DENO_DIR=env(\"DENO_DIR\", os.path.join(STATE, \"deno\")), DENO_NO_UPDATE_CHECK=\"1\", NO_COLOR=\"1\")\n    if YT_PROXY:\n        px = YT_PROXY if \"://\" in YT_PROXY else \"http://\" + YT_PROXY\n        e.update(HTTPS_PROXY=px, HTTP_PROXY=px, NO_PROXY=\"127.0.0.1,localhost\")\n",
+          "new": "    sabr_state = os.path.abspath(os.path.join(STATE, \"sabr\"))\n    e = helper_environment(configured_proxy=True)\n    e.update(HT_SABR_PORT=str(SABR_PORT), HT_SABR_DIR=sabr_state,\n             HT_SABR_PAR=\"1\", HT_SABR_DISK_MB=\"512\", HT_SABR_FAST=\"0\")\n    if any(\",\" in path or chr(13) in path or chr(10) in path for path in (SABR_DIR, EJS_DIR, sabr_state)):\n        raise RuntimeError(\"SABR permission paths must be unambiguous\")\n    permissions = [\n        \"--allow-env=HT_SABR_PORT,HT_SABR_DIR,HT_SABR_DISK_MB,HT_SABR_PAR,HT_SABR_WANT,HT_SABR_FAST,HT_SABR_DEBUG,HT_REGION,HT_HL\",\n        f\"--allow-read={SABR_DIR},{EJS_DIR},{sabr_state}\",\n        f\"--allow-write={sabr_state}\",\n        \"--allow-net=www.youtube.com,youtube.com,www.google.com,googlevideo.com,127.0.0.1:3033\",\n    ]\n"
+        },
+        {
+          "old": "            proc = subprocess.Popen([rt, \"run\", \"--allow-all\", \"--quiet\", \"--no-lock\", os.path.join(SABR_DIR, \"sabr.mjs\")], env=e,\n                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors=\"replace\")\n",
+          "new": "            proc = start_supervised(\n                [rt, \"run\", \"--quiet\", \"--cached-only\", \"--no-lock\", \"--no-prompt\", *permissions,\n                 os.path.join(SABR_DIR, \"sabr.mjs\")],\n                env=e, cwd=SABR_DIR, name=\"sabr\")\n"
+        },
+        {
+          "old": "            for line in proc.stdout:\n                line = line.rstrip()\n                if line.startswith(\"[sabr]\"):\n                    _sabr[\"ok\"] = True\n                    log(\"sabr\", line[7:][:200], every=0)\n                elif line and \"libEGL\" not in line and \"TU:\" not in line:\n                    log(\"sabr\", \"| \" + line[:200], every=60)\n            proc.wait()\n",
+          "new": "            _consume_helper_output(proc, \"sabr\")\n            proc.wait()\n"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/offline_save.py",
+      "expectedSha256": "aca422d6a36a524e8c3100eb1de5b03f00066c5b62318b9bcce9cfeddbe33a24",
+      "adaptedSha256": "800e80656fef6a25545ff8eda065087d050fd9b24b7079e38fb814fa7d7fe213",
+      "reason": "Proposal-only all-helper containment, explicit paths, loopback authentication/routing, and separate WARP ownership.",
+      "replacements": [
+        {
+          "old": "r = subprocess.run(cmd + [out], capture_output=True, text=True, timeout=3600)",
+          "new": "r = run_supervised(cmd + [out], env=helper_environment(configured_proxy=False), cwd=d, name=\"ffmpeg-merge\", timeout=3600, text=True)"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/live_captions.py",
+      "expectedSha256": "d349f019df563bf5a797ddeacf467029fb394bc28ce34b279fc1e7798a2a484a",
+      "adaptedSha256": "5e986efb5f7ff3cda9098d3374880109d63353f4ad46e6d3ec087d8c7c88f9df",
+      "reason": "Proposal-only all-helper containment, explicit paths, loopback authentication/routing, and separate WARP ownership.",
+      "replacements": [
+        {
+          "old": "        r = subprocess.run([FFMPEG, \"-nostdin\", \"-v\", \"error\", \"-y\", \"-f\", \"mpegts\", \"-i\", \"pipe:0\", \"-vn\",\n                            \"-ar\", \"16000\", \"-ac\", \"1\", wav], input=b\"\".join(blobs), capture_output=True, timeout=30)",
+          "new": "        r = run_supervised([FFMPEG, \"-nostdin\", \"-v\", \"error\", \"-y\", \"-f\", \"mpegts\", \"-i\", \"pipe:0\", \"-vn\",\n                            \"-ar\", \"16000\", \"-ac\", \"1\", wav], input_data=b\"\".join(blobs), env=helper_environment(configured_proxy=False), cwd=d, name=\"ffmpeg-caption-extract\", timeout=30)"
+        },
+        {
+          "old": "        r = subprocess.run([self.bin, \"-m\", WHISPER_MODEL, \"-f\", wav, \"-l\", WHISPER_LANG,\n                            \"-t\", \"1\", \"-ac\", \"768\", \"-np\", \"-sns\"], capture_output=True, timeout=60,\n                            creationflags=getattr(subprocess, \"CREATE_BELOW_NORMAL_PRIORITY_CLASS\", 0) if os.name == \"nt\" else 0)",
+          "new": "        r = run_supervised([self.bin, \"-m\", WHISPER_MODEL, \"-f\", wav, \"-l\", WHISPER_LANG,\n                            \"-t\", \"1\", \"-ac\", \"768\", \"-np\", \"-sns\"], env=helper_environment(configured_proxy=False), cwd=d, name=\"whisper-caption\", timeout=60, below_normal=True)"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/parts/warp.py",
+      "expectedSha256": "58ef5609c3e7c1126afe5b5b4da2cc26ff09008bde99f850d8e55087b6ce0680",
+      "adaptedSha256": "aa5310610dc99baf6e173164ba7bb977358fade92183507f7bd006d03f465121",
+      "reason": "Proposal-only all-helper containment, explicit paths, loopback authentication/routing, and separate WARP ownership.",
+      "replacements": [
+        {
+          "old": "def warp_rotate(why, started):\n    \"\"\"Get a new WARP exit address. Requests that were already waiting when another\n    thread rotated just retry instead of rotating again. Returns True if the caller\n    should retry.\"\"\"\n    if not (WARP_ENABLED and WARP_ROTATE and YT_PROXY):\n        return False\n    with rot_lock:\n        now = time.time()\n        if rot_hist and rot_hist[-1] > started:\n            return True                              # someone rotated while we waited\n        if rot_hist and now - rot_hist[-1] < ROTATE_GAP:\n            return False\n        recent = [t for t in rot_hist if now - t < ROTATE_BURST[1]]\n        if len(recent) >= ROTATE_BURST[0]:\n            log(\"warp\", f\"rotate skipped: {len(recent)} in 30 min ({why})\", every=600)\n            return False\n        old = warp_ip()\n        cli = lambda *a: subprocess.run([WARP_CLI, \"--accept-tos\", *a], capture_output=True, timeout=30)\n\n        def wait():\n            # until traffic flows again (in a container the status line can stay at\n            # \"Validating proxy configuration\" while the proxy already works)\n            for _ in range(40):\n                time.sleep(1)\n                ip = warp_ip()\n                if ip != \"?\":\n                    return ip\n            return \"?\"\n        cli(\"disconnect\")\n        time.sleep(1)\n        cli(\"connect\")\n        new = wait()\n        # a reconnect often keeps the same address: a new registration is a new one\n        if new in (old, \"?\"):\n            port = YT_PROXY.rsplit(\":\", 1)[-1]\n            cli(\"registration\", \"delete\")\n            cli(\"registration\", \"new\")\n            cli(\"mode\", \"proxy\")\n            cli(\"proxy\", \"port\", port)\n            cli(\"connect\")\n            new = wait()\n        rot_hist.append(time.time())\n        del rot_hist[:-20]\n        log(\"warp\", f\"rotated {old} -> {new} ({why}) in {time.time() - now:.1f}s\", every=0)\n        return True\n",
+          "new": "def warp_rotate(why, started):\n    \"\"\"The separate elevated, manual integration owns every WARP state change.\"\"\"\n    return False\n"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/sabr/sabr.mjs",
+      "expectedSha256": "1155b298c0a38ed30be842e417263f9ebfe78525d9c4d0c6740264d11fa3fafc",
+      "adaptedSha256": "a955a7c5e1591317c142b120df8e9026265c7f383571475129c5dece4f24c488",
+      "reason": "Proposal-only all-helper containment, explicit paths, loopback authentication/routing, and separate WARP ownership.",
+      "replacements": [
+        {
+          "old": "const DIR = (Deno.env.get(\"HT_SABR_DIR\") || \"/tmp/tubehaus-sabr\").replace(/\\/+$/, \"\");",
+          "new": "const DIR = (Deno.env.get(\"HT_SABR_DIR\") || \"\").replace(/\\/+$/, \"\");\nif (!DIR) throw new Error(\"HT_SABR_DIR must be an explicit per-user absolute directory\");"
+        },
+        {
+          "old": "const DISK_MAX = +(Deno.env.get(\"HT_SABR_DISK_MB\") || 3000) * 1e6;",
+          "new": "const DISK_SETTING = +(Deno.env.get(\"HT_SABR_DISK_MB\") || 512);\nif (!Number.isInteger(DISK_SETTING) || DISK_SETTING < 64 || DISK_SETTING > 1024) throw new Error(\"invalid SABR disk budget\");\nconst DISK_MAX = DISK_SETTING * 1e6;"
+        },
+        {
+          "old": "// A browser's BotGuard, when Chrome or Chromium is on the machine: the same steps in YouTube's own page.\n// Headless, with the browser's ordinary user agent (\"HeadlessChrome\" is refused).\nconst CHROME = Deno.env.get(\"HT_SABR_CHROME\") ?? [\"/usr/bin/chromium\", \"/usr/bin/chromium-browser\", \"/snap/bin/chromium\", \"/usr/bin/google-chrome\",\n  \"C:/Program Files/Google/Chrome/Application/chrome.exe\"].find((p) => { try { return Deno.statSync(p).isFile; } catch { return false; } });\nconst CHROME_PID = DIR + \"-chrome.pid\";\nlet chrome = null;   // {proc, ws, call}\nconst SETUP = `(async () => {\n  const html = await (await fetch(\"/\", { credentials: \"omit\" })).text();\n  const i = html.indexOf(\"ytcfg.set({\"), cfg = i < 0 ? {} : JSON.parse(html.slice(i + 10, html.indexOf(\"});\", i) + 1));\n  window.yt = { config_: cfg };\n  const a0 = html.indexOf(\"window.ytAtN({\"); if (a0 < 0) throw new Error(\"no BotGuard challenge\");\n  let R = (0, eval)(\"(\" + html.slice(a0 + 13, html.indexOf(\"',})\", a0) + 3) + \")\").R; if (typeof R === \"string\") R = JSON.parse(R);\n  const ch = R.bgChallenge, challenge = R.challenge;\n  if (!window[ch.globalName]) await new Promise((ok, no) => { const el = document.createElement(\"script\");\n    el.src = \"https:\" + ch.interpreterUrl.privateDoNotAccessOrElseTrustedResourceUrlWrappedValue; el.onload = ok; el.onerror = () => no(new Error(\"BotGuard script\")); document.head.appendChild(el); });\n  const snap = await new Promise((ok) => window[ch.globalName].a(ch.program, (s) => ok(s), true, undefined, () => {}, [[], []]));\n  const out = [];\n  const resp = await new Promise((ok) => snap(ok, [{ e: \"ENGAGEMENT_TYPE_INTEGRITY_GENERATION\", c: challenge }, undefined, out, undefined]));\n  const vd = cfg.VISITOR_DATA || \"\", ver = cfg.INNERTUBE_CLIENT_VERSION || \"2.20261202.10.00\";\n  const j = await (await fetch(\"/youtubei/v1/att/log?prettyPrint=false\", { method: \"POST\", credentials: \"omit\",\n    headers: { \"Content-Type\": \"application/json\", \"X-Goog-Visitor-Id\": vd, \"X-Youtube-Client-Name\": \"1\", \"X-Youtube-Client-Version\": ver },\n    body: JSON.stringify({ context: { client: { hl: \"en\", gl: \"US\", visitorData: vd, clientName: \"WEB\", clientVersion: ver, platform: \"DESKTOP\" } },\n      challenge, engagementType: \"ENGAGEMENT_TYPE_INTEGRITY_GENERATION\", webResponse: resp, returnIntegrityToken: true }) })).json();\n  const t = j.integrityToken; if (!t || !t.integrityToken) throw new Error(\"no integrity token\");\n  const it = Uint8Array.from(atob(t.integrityToken.replace(/-/g, \"+\").replace(/_/g, \"/\")), (c) => c.charCodeAt(0));\n  const m = await out[0](it); if (typeof m !== \"function\") throw new Error(\"no minter\");\n  window.__thMint = async (id) => { const b = await m(new TextEncoder().encode(id)); let s = \"\"; for (const x of b) s += String.fromCharCode(x);\n    return btoa(s).replace(/\\\\+/g, \"-\").replace(/\\\\//g, \"_\").replace(/=+$/, \"\"); };\n  return t.estimatedTtlSecs || 3600;\n})()`;\nasync function startChrome() {\n  // one left by a helper that did not end cleanly holds the profile: ended, if it is still that browser\n  try { const old = +(await Deno.readTextFile(CHROME_PID));\n    if (old && (await Deno.readTextFile(`/proc/${old}/cmdline`)).includes(DIR + \"-chrome\")) Deno.kill(old, \"SIGKILL\"); } catch { /* none left */ }\n  const l = Deno.listen({ hostname: \"127.0.0.1\", port: 0 }); const port = l.addr.port; l.close();\n  const proc = new Deno.Command(CHROME, { args: [\"--headless=new\", \"--remote-debugging-port=\" + port, \"--user-data-dir=\" + DIR + \"-chrome\",\n    \"--no-first-run\", \"--no-default-browser-check\", \"--mute-audio\", \"--disable-extensions\", \"--disable-sync\", \"--disable-gpu\",\n    ...(Deno.uid?.() === 0 ? [\"--no-sandbox\"] : []), \"about:blank\"], stdin: \"null\", stdout: \"null\", stderr: \"null\" }).spawn();\n  await Deno.writeTextFile(CHROME_PID, String(proc.pid)).catch(() => {});\n  let url = null;\n  for (let i = 0; i < 100 && !url; i++) {\n    await new Promise((r) => setTimeout(r, 200));\n    try { url = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === \"page\")?.webSocketDebuggerUrl; } catch { /* not up yet */ }\n  }\n  if (!url) { try { proc.kill(\"SIGKILL\"); } catch { /* gone */ } throw new Error(\"browser did not start\"); }\n  const ws = new WebSocket(url); let id = 0; const wait = new Map();\n  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = () => no(new Error(\"browser socket\")); });\n  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && wait.has(m.id)) { wait.get(m.id)(m); wait.delete(m.id); } };\n  const c = { proc, ws };\n  ws.onclose = () => { if (chrome === c) chrome = null; try { proc.kill(\"SIGKILL\"); } catch { /* gone */ } };\n  c.call = (method, params = {}, ms = 30e3) => new Promise((ok, no) => { const n = ++id; wait.set(n, ok); ws.send(JSON.stringify({ id: n, method, params }));\n    setTimeout(() => { if (wait.delete(n)) no(new Error(method + \" timed out\")); }, ms); });\n  c.ev = async (expr, ms) => { const r = await c.call(\"Runtime.evaluate\", { expression: expr, awaitPromise: true, returnByValue: true }, ms);\n    if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text); return r.result?.result?.value; };\n  const ua = String(await c.ev(\"navigator.userAgent\")).replace(\"HeadlessChrome\", \"Chrome\");\n  await c.call(\"Emulation.setUserAgentOverride\", { userAgent: ua });\n  return c;\n}\nasync function browserMinter() {\n  if (!chrome) chrome = await startChrome();\n  const c = chrome;\n  try {\n    await c.call(\"Page.navigate\", { url: \"https://www.youtube.com/robots.txt\" });\n    for (let i = 0; i < 100; i++) { await new Promise((r) => setTimeout(r, 100)); if (await c.ev(\"location.href === 'https://www.youtube.com/robots.txt' && document.readyState === 'complete'\").catch(() => false)) break; }\n    const ttl = await c.ev(SETUP, 60e3);\n    const mintStr = (id) => c.ev(\"window.__thMint(\" + JSON.stringify(id) + \")\");\n    const m = { mintAsWebsafeString: mintStr, mint: async (id) => Uint8Array.from(atob((await mintStr(id)).replace(/-/g, \"+\").replace(/_/g, \"/\")), (x) => x.charCodeAt(0)) };\n    return { m, at: Date.now(), ttl: ttl * 1000, good: false, browser: true };\n  } catch (e) { try { c.ws.close(); } catch { /* closed */ } if (chrome === c) chrome = null; throw e; }\n}\nglobalThis.addEventListener(\"unload\", () => { try { chrome?.proc.kill(\"SIGKILL\"); } catch { /* gone */ } });\nfor (const s of [\"SIGTERM\", \"SIGINT\"]) try { Deno.addSignalListener(s, () => { try { chrome?.proc.kill(\"SIGKILL\"); } catch { /* gone */ } Deno.exit(0); }); } catch { /* not on this system */ }\n\n",
+          "new": "// Host browser discovery, debugging sockets, /proc kills, and browser children are forbidden.\nconst CHROME = null;\nasync function browserMinter() { throw new Error(\"host browser integration is disabled\"); }\n\n"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/sabr/botguard.mjs",
+      "expectedSha256": "6102b38861d07f215f46bf1d7f23303cd09e4f85616a574878a0ab946014ab90",
+      "adaptedSha256": "1d23301727df3ae9f815d980b50f02141e3d56540b63924f132008d5a0c854e2",
+      "reason": "Proposal-only all-helper containment, explicit paths, loopback authentication/routing, and separate WARP ownership.",
+      "replacements": [
+        {
+          "old": "const PAR = Math.max(1, +(Deno.env.get(\"HT_SABR_PAR\") || 3));",
+          "new": "const PAR = 1; // Sequential in-process JSDOM only; no child process tree."
+        },
+        {
+          "old": "async function parallelMinter(log) {\n  const page = await fetchPage(CHROME_UA);\n  const me = new URL(import.meta.url), script = new URL(\"./bgproc.mjs\", me);\n  const procs = [...Array(PAR)].map(() => {\n    const c = new Deno.Command(Deno.execPath(), { args: [\"run\", \"-A\", \"--quiet\", script.href], stdin: \"piped\", stdout: \"piped\", stderr: \"null\" }).spawn();\n    const w = c.stdin.getWriter(), enc = new TextEncoder();\n    const send = (o) => w.write(enc.encode(JSON.stringify(o) + \"\\n\"));\n    const r = c.stdout.pipeThrough(new TextDecoderStream()).getReader();\n    let buf = \"\";\n    const read = async () => { for (;;) { const i = buf.indexOf(\"\\n\"); if (i >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); return JSON.parse(l); } const { value, done } = await r.read(); if (done) throw new Error(\"BotGuard process ended\"); buf += value; } };\n    send({ page, tries: Math.ceil(60 / PAR), want: WANT, until: Date.now() + WAIT });\n    return { c, send, read, first: read() };\n  });\n  // the first answer as small as wanted; else, once all have answered, the smallest\n  const t0 = Date.now();\n  const win = await new Promise((done) => {\n    let left = procs.length, best = null;\n    for (const p of procs) p.first.then((a) => {\n      p.size = a.size; p.ttl = a.ttl;\n      if (a.size && a.size <= WANT) return done(p);\n      if (a.size && (!best || a.size < best.size)) best = p;\n      if (--left === 0) done(best);\n    }, () => { if (--left === 0) done(best); });\n  });\n  for (const p of procs) if (p !== win) { try { p.c.kill(); } catch { /* gone */ } }\n  if (!win) throw new Error(\"no BotGuard answer from \" + PAR + \" processes\");\n  win.send({ win: true });\n  log((win.size <= 65 ? \"trusted\" : \"no trusted\") + \" integrity token (\" + win.size + \" bytes) from \" + PAR + \" at once in \" + (Date.now() - t0) + \" ms\");\n  let id = 0; const waiting = new Map();\n  (async () => { try { for (;;) { const a = await win.read(); const w = waiting.get(a.id); waiting.delete(a.id); if (w) a.err ? w[1](new Error(a.err)) : w[0](a.tok); } }\n    catch (e) { for (const w of waiting.values()) w[1](e); waiting.clear(); } })();\n  const mintStr = (vid) => new Promise((ok, no) => { const k = ++id; waiting.set(k, [ok, no]); win.send({ id: k, vid }).catch(no); });\n  const m = { mintAsWebsafeString: mintStr, mint: async (vid) => Uint8Array.from(atob((await mintStr(vid)).replace(/-/g, \"+\").replace(/_/g, \"/\")), (x) => x.charCodeAt(0)) };\n  return { m, ttl: (win.ttl || 3600) * 1000, trusted: win.size <= 65 };\n}\n\n",
+          "new": "async function parallelMinter() { throw new Error(\"parallel BotGuard children are disabled\"); }\n\n"
+        }
+      ]
+    },
+    {
+      "path": "tubehaus/server/tubehaus_server.py",
+      "expectedSha256": "4d10cbd8fb768f43d455857de52ac6f7240e556f9140b5730ac878626d95c988",
+      "adaptedSha256": "a01465e682982e0a51ed3d271a521c3e3aafd72357cb61fdb1324f90b8d4eee7",
+      "reason": "Proposal-only all-helper containment, explicit paths, loopback authentication/routing, and separate WARP ownership.",
+      "replacements": [
+        {
+          "old": "    \"base\", \"video_cache\", \"hls\", \"logs_caches\", \"translate\", \"captions_ytdlp\",",
+          "new": "    \"helper_process\", \"base\", \"video_cache\", \"hls\", \"logs_caches\", \"translate\", \"captions_ytdlp\","
+        },
+        {
+          "old": "def main():\n    import sys\n    if \"--doctor\" in sys.argv:\n        return 1 if doctor() else 0\n    os.makedirs(STATE, exist_ok=True)\n    setup_init()\n    feed_load()\n    threading.Thread(target=yt_feed_loop, daemon=True).start()\n    if SABR != \"0\":\n        threading.Thread(target=sabr_loop, name=\"sabr\", daemon=True).start()\n    if OFFLINE_SAVE:\n        threading.Thread(target=ytdl_gc_loop, daemon=True).start()\n        threading.Thread(target=autosave_loop, name=\"autosave\", daemon=True).start()\n    threading.Thread(target=mem_gc_loop, name=\"mem-gc\", daemon=True).start()\n    threading.Thread(target=stats_loop, daemon=True).start()\n    log(\"start\", \"TubeHaus server on %s:%d, built-in YouTube engine%s\" % (BIND[0], BIND[1], \", through \" + YT_PROXY if YT_PROXY else \"\"), every=0)\n    server = Server(BIND, H)\n    try:\n        server.serve_forever()\n    finally:\n        server.server_close()\n    return 0\n",
+          "new": "def main():\n    import sys\n    if \"--doctor\" in sys.argv:\n        return 1 if doctor() else 0\n    helpers_requested = ANY_HELPERS\n    server = None\n    if helpers_requested:\n        enter_helper_job()\n    try:\n        os.makedirs(STATE, exist_ok=True)\n        setup_init()\n        feed_load()\n        if BGUTIL_ENABLED:\n            threading.Thread(target=bgutil_loop, name=\"bgutil\", daemon=True).start()\n            wait_for_bgutil()\n        threading.Thread(target=yt_feed_loop, daemon=True).start()\n        if SABR != \"0\":\n            threading.Thread(target=sabr_loop, name=\"sabr\", daemon=True).start()\n        if OFFLINE_SAVE:\n            threading.Thread(target=ytdl_gc_loop, daemon=True).start()\n            threading.Thread(target=autosave_loop, name=\"autosave\", daemon=True).start()\n        threading.Thread(target=mem_gc_loop, daemon=True).start()\n        threading.Thread(target=stats_loop, daemon=True).start()\n        log(\"start\", \"TubeHaus server on %s:%d, built-in YouTube engine%s\" % (BIND[0], BIND[1], \", through \" + YT_PROXY if YT_PROXY else \"\"), every=0)\n        server = Server(BIND, H)\n        server.serve_forever()\n        return 0\n    finally:\n        if helpers_requested:\n            stop_supervised_processes()\n        if server is not None:\n            server.server_close()\n        if helpers_requested:\n            close_helper_job()\n"
+        }
+      ]
+    }
+  ]
+}

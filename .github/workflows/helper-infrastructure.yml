@@ -1,0 +1,131 @@
+name: TubeHaus helper infrastructure proposal
+
+on:
+  push:
+    paths:
+      - .github/workflows/helper-candidate-audit.yml
+      - .github/workflows/helper-infrastructure.yml
+      - scripts/audit_helper_candidates.py
+      - scripts/probe_artifact_candidate.py
+      - scripts/recompute_helper_inputs.py
+      - scripts/execute_helper_plan.py
+      - scripts/validate_repository.py
+      - tests/test_audit_helper_candidates.py
+      - tests/test_helper_infrastructure.py
+      - tests/test_probe_artifact_candidate.py
+      - tools/**
+      - requirements-dev.txt
+      - extensions/tubehaus/tubehaus.manifest.json
+      - extensions/tubehaus/patches/native_router.py
+      - extensions/tubehaus/patches/native-windows-runtime*.json
+      - extensions/tubehaus/patches/all-helpers-runtime*.json
+      - extensions/tubehaus/patches/all-helpers/**
+      - extensions/tubehaus/patches/bgutil-authenticated-loopback*.json
+      - extensions/tubehaus/evidence/all-helper*
+      - extensions/tubehaus/evidence/bgutil-*
+      - extensions/tubehaus/evidence/helper-*
+      - extensions/tubehaus/evidence/npm-layout-local-validation.json
+      - extensions/tubehaus/evidence/caddy-route-parity-plan.md
+      - extensions/tubehaus/evidence/warp-system-integration*
+  pull_request:
+    paths:
+      - .github/workflows/helper-candidate-audit.yml
+      - .github/workflows/helper-infrastructure.yml
+      - scripts/audit_helper_candidates.py
+      - scripts/probe_artifact_candidate.py
+      - scripts/recompute_helper_inputs.py
+      - scripts/execute_helper_plan.py
+      - scripts/validate_repository.py
+      - tests/test_audit_helper_candidates.py
+      - tests/test_helper_infrastructure.py
+      - tests/test_probe_artifact_candidate.py
+      - tools/**
+      - requirements-dev.txt
+      - extensions/tubehaus/tubehaus.manifest.json
+      - extensions/tubehaus/patches/native_router.py
+      - extensions/tubehaus/patches/native-windows-runtime*.json
+      - extensions/tubehaus/patches/all-helpers-runtime*.json
+      - extensions/tubehaus/patches/all-helpers/**
+      - extensions/tubehaus/patches/bgutil-authenticated-loopback*.json
+      - extensions/tubehaus/evidence/all-helper*
+      - extensions/tubehaus/evidence/bgutil-*
+      - extensions/tubehaus/evidence/helper-*
+      - extensions/tubehaus/evidence/npm-layout-local-validation.json
+      - extensions/tubehaus/evidence/caddy-route-parity-plan.md
+      - extensions/tubehaus/evidence/warp-system-integration*
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: tools
+
+concurrency:
+  group: tubehaus-helper-infrastructure-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  static-tests:
+    name: Offline tests and static proposal gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install exact hashed dependencies
+        run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-dev.txt
+      - name: Validate active repository
+        run: python scripts/validate_repository.py
+      - name: Run all offline tests
+        run: python -W error::ResourceWarning -m unittest discover -v
+      - name: Compile proposal scripts
+        run: python -m compileall -q scripts extensions/tubehaus/patches/all-helpers tests
+      - name: Check plan structure and record closed execution gates
+        run: >-
+          python scripts/execute_helper_plan.py
+          --plan extensions/tubehaus/evidence/all-helper-staging-plan.json
+          --output "$RUNNER_TEMP/all-helper-plan-check.json"
+          --require-current-bindings
+
+  input-recompute:
+    name: Recompute every selected payload on Windows without execution
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install exact hashed dependencies
+        run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-dev.txt
+      - name: Recompute exact input bytes and bind this plan
+        id: recompute
+        continue-on-error: true
+        run: >-
+          python scripts/recompute_helper_inputs.py
+          --cache "$env:RUNNER_TEMP/tubehaus-helper-input-cache"
+          --output "$env:RUNNER_TEMP/tubehaus-helper-recompute/receipt.json"
+          --all-primary --all-npm --ci-receipt
+          --plan extensions/tubehaus/evidence/all-helper-staging-plan.json
+      - name: Upload receipt only; never upload payloads
+        if: always() && steps.recompute.outcome != 'skipped'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tubehaus-helper-input-recompute-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tubehaus-helper-recompute/receipt.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Preserve fail-closed recompute status
+        if: always() && steps.recompute.outcome == 'failure'
+        run: python -c "import sys; sys.exit(1)"

@@ -110,6 +110,6 @@ test_supported_platform_requires_passed_evidence (tests.test_validation.Validati
 test_unverified_policy_enforces_its_acknowledgement_choice (tests.test_validation.ValidationTests.test_unverified_policy_enforces_its_acknowledgement_choice) ... ok
 
 ----------------------------------------------------------------------
-Ran 110 tests in 19.500s
+Ran 110 tests in 20.522s
 
 OK
