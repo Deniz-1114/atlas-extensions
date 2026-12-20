@@ -22,7 +22,7 @@
     "scripts/probe_artifact_candidate.py": "f09c56fbdb11356333d1989e3331e5625bd8c0bb642028af18e7e3b6d967f255",
     "scripts/recompute_helper_inputs.py": "0a0a89aa9a729f10575d688303db3576d67334f58686ae2cc487480868b65a9e",
     "tests/test_audit_helper_candidates.py": "906321d723ae16f3e5e08d17b878dc9c6aeeb34e27dea21b89549dcf879ad7fe",
-    "tests/test_helper_infrastructure.py": "eab679d3d4ca60dc0ce2255f9593c2ad88d35fd836f245e60a3692a9553633cb",
+    "tests/test_helper_infrastructure.py": "bafee710309107b83ee961644fc34554ad5dcfd91c57de9d4fdb2f3cf9d4f0ea",
     "tests/test_probe_artifact_candidate.py": "fd4a9210d18d529f16fb212303a19bf2e5c49d707606a1d4a648e2de71dfbdb5"
   },
   "scope": "External temporary all-helper staging proposal only; active package 0.3.0 and native router remain unchanged; no installation or elevation.",
@@ -47,7 +47,7 @@
   "independentReviews": [],
   "executionBlocked": [
     "selected Node and WARP payloads lack sizes and local/CI payload verification",
-    "multiple archive layouts and executable hashes are not yet inspected",
+    "multiple archive layouts and executable hashes are not yet inspected; hosted Caddy candidate probing exceeded the active 50000000-byte extraction cap and the proposal layout remains unverified",
     "Canvas prebuild mapping and native module load are not tested",
     "bgutil, SABR, EJS, and yt-dlp evaluate remote interpreter/player code; Job Objects are lifecycle controls, not security sandboxes; restricted-process design and independent security review are absent",
     "real Windows helper behavior, WARP protocol/elevation/rollback, clean Windows 10/11 acceptance, and two independent trust reviews are not run",

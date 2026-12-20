@@ -537,7 +537,7 @@ class AdaptationTests(unittest.TestCase):
             program = root / "program"
             target = program / "tubehaus/server/parts/base.py"
             target.parent.mkdir(parents=True)
-            target.write_text("VALUE = 1\n")
+            target.write_bytes(b"VALUE = 1\n")
             compiled = root / "compiled"
             compiled.mkdir()
             commit = "a" * 40
@@ -579,7 +579,7 @@ class AdaptationTests(unittest.TestCase):
             applied = {}
             executor._apply_adaptation(repo, program, step(base_path), applied, compiled, commit)
             executor._apply_adaptation(repo, program, step(overlay_path), applied, compiled, commit)
-            self.assertEqual(target.read_text(), "VALUE = 3\n")
+            self.assertEqual(target.read_bytes(), b"VALUE = 3\n")
             self.assertEqual((program / "tubehaus/server/parts/added.py").read_bytes(), b"ADDED = True\n")
             with self.assertRaisesRegex(ValueError, "base adaptation"):
                 executor._apply_adaptation(repo, program, step(overlay_path), {}, compiled, commit)

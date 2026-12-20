@@ -3,7 +3,7 @@
   "ok": true,
   "reportedAt": "2026-12-19",
   "scope": "offline-local-validation-and-construction-only-no-helper-execution",
-  "planSha256": "8ecec55ed2614d7774c920244134d967f26efd3f9986239b7bb12713a20b1e38",
+  "planSha256": "fa7e7f8a9658d3a12172edb46c1e076abec63c52c6bc973d9d82322d861c1924",
   "registerSha256": "7e215d888770e7487e60e3ba9ae5a563e3d008ef98294b2022e2a5bf8550435c",
   "pythonVersion": "3.11.2",
   "fullRepositoryTests": {
@@ -41,13 +41,13 @@
       "helper-infrastructure.yml"
     ],
     "helperPushAndPullRequestPathFiltersMatch": true,
-    "hostedCiSemanticValidation": "initial 3d55aa5 runs failed; follow-up pending at receipt generation",
+    "hostedCiSemanticValidation": "initial and be04b1f runs completed with identified failures; LF follow-up pending at receipt generation",
     "gitHubActionsExecutedForThisProposal": true
   },
   "package": {
     "fileName": "atlas_extension_tools-1.2.0-py3-none-any.whl",
     "bytes": 37166,
-    "sha256": "a6faab220f48cd19be659bc49f6412c7925a4f29c9da93f37870c287d66be826",
+    "sha256": "7e097960f62d76b0de2dbf101a474c80c2ed8da81dcbdefa775d4a6a7951d373",
     "cleanExternalBuild": true,
     "cleanExternalInstall": true,
     "installedCliValidate": true,
@@ -61,7 +61,9 @@
     "blockingGateCount": 24,
     "staleBindingGateCount": 0,
     "strictCiFlag": "--require-current-bindings",
-    "note": "Pre-commit local check includes the expected dirty-worktree gate; static mode never performs GitHub review API verification. The initial hosted run did not reach the strict step; follow-up hosted CI was pending at receipt generation."
+    "note": "Local pre-commit check includes the expected dirty-worktree gate and performs no review API request. Hosted static/strict steps passed in run 50549412099; its payload recompute failed closed. The LF follow-up hosted rerun was pending at receipt generation.",
+    "hostedStrictStepRunId": "50549412099",
+    "hostedStrictStepPassed": true
   },
   "partialOfflineCoverage": {
     "availableInputCount": 370,
@@ -83,19 +85,19 @@
   },
   "constructionEvidence": {
     "all-helper-local-recompute.json": {
-      "sha256": "bd580eb24f08a13ca11bb0b3579a9d4910f95045c6032149760ef42f82e75c9e",
+      "sha256": "53fd72053235f6f0c7904ab94328f6c4ac8c36d65f46683159a3ef1c4b0413f8",
       "bytes": 294853
     },
     "bgutil-adapted-wheel-local-recompute.json": {
-      "sha256": "ce579705ac19c9f6ceff51f6dedf0532cfe5f470ca19d870a357661b14760892",
+      "sha256": "8047205bda72f80a6feceed350cf4b711c2c6107ece47acbec1256a23f7fb10b",
       "bytes": 1469
     },
     "helper-adaptation-local-validation.json": {
-      "sha256": "ea500566cddd2430517cd6d7108854f848faff7518b04787497890c08c461a68",
+      "sha256": "17211a7a4ab033faa38e11a9e3930aaf881ad5966f7dd76b20af813e95b6bb80",
       "bytes": 4522
     },
     "npm-layout-local-validation.json": {
-      "sha256": "b6880267f39288982f704aec4e4d48ec484f94b6a7eaacb2f12ad7864a85e13c",
+      "sha256": "0b65668a66a5d2552b1093d571c83b660a93370e43b912e9cd9fe65e5742ff94",
       "bytes": 661
     }
   },
@@ -119,7 +121,7 @@
   "independentTrustReviewCount": 0,
   "installationPermissionGranted": false,
   "supportPromoted": false,
-  "note": "These are local offline/static/construction results with pinned dependencies. They are not hosted CI, real Windows 10/11 acceptance, functional helper evidence, genuine independent review, elevation, installation permission, or support promotion.",
+  "note": "Fresh local tests/package results and preserved construction receipts are not hosted acceptance. Separately identified hosted runs are exact-run evidence only; none establishes real helper behavior, clean Windows acceptance, genuine independent review, elevation, installation permission, or support promotion.",
   "windowsPayloadExecutionPerformed": false,
   "downloadedPayloadHelpersImported": false,
   "downloadedPayloadHelpersInstalled": false,
@@ -140,7 +142,7 @@
       "passed": 15,
       "failed": 0
     },
-    "note": "Local Linux reproduction only; not hosted Windows acceptance."
+    "note": "Fresh local Linux reproduction after sandbox recovery; not hosted Windows acceptance."
   },
   "hostedCiDiagnosis": {
     "initialHead": "3d55aa55b4856344b002079659c8aa08fd961de7",
@@ -157,6 +159,57 @@
       "unresolved synthetic repository fixtures"
     ],
     "rawLogDownload": "TLS EOF; exact Windows failures obtained from Actions annotations",
-    "followUpHostedResult": "pending at receipt generation"
-  }
+    "followUpHostedResult": "Static/strict and Ubuntu jobs passed; Windows then exposed an LF-vs-CRLF fixture; candidate audit returned Caddy ARCHIVE_TOO_LARGE. LF follow-up pending at receipt generation.",
+    "followUpHead": "be04b1f836a5e2571a191a53cd6e99295f07c542",
+    "followUpRunIds": {
+      "infrastructure": "50549412099",
+      "candidateAudit": "50549412111",
+      "validateAndTest": "50549412130"
+    },
+    "followUpWindowsFailure": "Adaptation fixture used write_text LF expectation, which becomes CRLF on Windows; changed to explicit bytes and byte assertion."
+  },
+  "constructionEvidenceProvenance": "Preserved pre-recovery construction receipts; exact hashes and plan bindings reverified after /tmp scratch loss. Full tests and package build/install were rerun in a fresh venv.",
+  "hostedCandidateAudit": {
+    "runId": "50549412111",
+    "commitSha": "fe2882fc596f72e39652596a7a0855d0788ab768",
+    "event": "pull_request",
+    "commentId": "7876062468",
+    "manifestSha256": "e9519ba56347e5db41f0a6d68b059a6f00a1307df62d052957585e120e25070b",
+    "ok": false,
+    "livePublisherMetadataChecked": true,
+    "passedCandidates": [
+      {
+        "artifactId": "deno-windows-x64",
+        "actualSha256": "efdeb5d780faba02b4af2dddaaae6b360c188f97f0e43774df56e0240b7aeade",
+        "actualSize": 44360302,
+        "extractedFileCount": 1,
+        "extractedFilesSha256": "674b00a45a0ad6e7f467198c069d9730e45bad047e4841cea7f499f9ab4a7116"
+      },
+      {
+        "artifactId": "yt-dlp-windows-exe",
+        "actualSha256": "4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6",
+        "actualSize": 23676803,
+        "extractedFileCount": 1,
+        "extractedFilesSha256": "be2dfb234656119a7be71fe839463ad2083e628cc8650f749857a661a6c165f9"
+      },
+      {
+        "artifactId": "ffmpeg-windows-x64",
+        "actualSha256": "275ecd881e628915b1f3d523d2bff857139cd63de43ff7c1d97b43ea62732f50",
+        "actualSize": 81419728,
+        "extractedFileCount": 223,
+        "extractedFilesSha256": "8c3980277cf13a5dc3ea5266f8ee195d4cd9a2feba28cdc3551baebf8ec2fd1b"
+      }
+    ],
+    "blockedCandidates": [
+      {
+        "artifactId": "caddy-windows-x64",
+        "code": "ARCHIVE_TOO_LARGE",
+        "message": "Archive exceeds maxExtractedBytes"
+      }
+    ],
+    "activeCaddyMaxExtractedBytes": 50000000,
+    "proposalCaddyMaxExtractedBytes": 209715200,
+    "note": "Exact hosted pull-request merge-commit receipt only. Publisher confirmation and defensive extraction are not functional helper evidence, current-head CI, promotion, installation, or execution."
+  },
+  "hostedEvidenceScope": "Exact identified runs only; not current-head acceptance or complete CI recompute"
 }

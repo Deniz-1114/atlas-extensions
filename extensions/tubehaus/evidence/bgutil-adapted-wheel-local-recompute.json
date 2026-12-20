@@ -21,7 +21,7 @@
     "path": "extensions/tubehaus/patches/bgutil-authenticated-loopback.2.0.2.proposed.json",
     "sha256": "a00cbb2d6aa49c2989908b52a6a2600c1099b3957c157bd0e087b836472c878a"
   },
-  "planSha256": "8ecec55ed2614d7774c920244134d967f26efd3f9986239b7bb12713a20b1e38",
+  "planSha256": "fa7e7f8a9658d3a12172edb46c1e076abec63c52c6bc973d9d82322d861c1924",
   "extractedLayout": {
     "fileCount": 5,
     "bytes": 24491,
